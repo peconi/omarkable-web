@@ -12,6 +12,9 @@ headless Chrome through tools/shoot.mjs, once in each look, and checks:
   zoomable screenshot). In Paper each one is drawn in grayscale (or is a Paper capture itself, NAME-paper); in
   Color none is. No look adds any other filter (no invert in the dark looks), and every one keeps its multiply blend;
 - the drawn tablets: their ink, bezel and panel are the light look's in every look (#000, #e6e5e1, #f3f2ee);
+- the screenshot look (the owner's Lab pick, 2026-12-29): in Color Light and Color Dark every tablet screen (the
+  lightbox's too) carries the Paper Pro color e-ink filter and the paper grain (an inline SVG noise at 0.06,
+  multiplied); in Paper no screen carries a filter or a grain;
 - the page: white in the light looks, near-black (not pure black) in the dark ones;
 - the credits: each look shows exactly one app badge and one workplace logo in the footer and in the Project by
   card (the other look's file is display: none): the light looks the WHITE badge on an opaque white fill and the
@@ -72,6 +75,12 @@ PROBE = r"""(async () => {
   const tablets = [...document.querySelectorAll('.tablet')].map((t) => {
     const s = t.querySelector('.screen');
     return [cs(t).borderTopColor, cs(t).backgroundColor, s ? cs(s).backgroundColor : ''];
+  });
+  const screens = [...document.querySelectorAll('.tablet .screen')].map((s) => {
+    const a = getComputedStyle(s, '::after');
+    return [cs(s).filter, a.content, a.opacity, a.mixBlendMode,
+      /feTurbulence/.test(a.backgroundImage) && !/assets\/lab/.test(a.backgroundImage) ? 'grain' : a.backgroundImage.slice(0, 60),
+      s.closest('.lb-tablet') ? 'lightbox' : 'page'];
   });
   const sponsors = [...document.querySelectorAll('img.sp-1pa, img.sp-cp')].filter((i) => i.getClientRects().length)
     .map((i) => [i.className, cs(i).filter, cs(i).backgroundColor, name(i)]);
@@ -161,8 +170,20 @@ PROBE = r"""(async () => {
       pen.strokes = omkInk.strokes(); pen.color = omkInk.color();
     }
   }
-  return { theme: d.dataset.theme, mode: d.dataset.mode, page: cs(d).backgroundColor, imgs, tablets, sponsors, avatars,
-           text: { n, min: +min.toFixed(2), bad: bad.slice(0, 12), nbad: bad.length }, field, pen };
+  /* the Lab (assets/js/look.js) at its defaults: a closed tab that is a button, Paper Pro color e-ink chosen, no pick
+     drawn over the look, Advanced closed, no pen, no ink canvas; the hand-written features only on the hero's slide 2 */
+  const lt = document.querySelector('.lk-tab'), lc = document.querySelector('.lk-card');
+  const feats = document.querySelector('.hero-feats');
+  const lab = { tab: lt ? lt.tagName + ' ' + lt.getAttribute('aria-expanded') + ' ' + lt.textContent : '',
+    card: lc ? lc.hidden : null, pressed: [...document.querySelectorAll('.lk-presets [aria-pressed="true"]')].map((b) => b.dataset.preset),
+    adv: (document.querySelector('.lk-adv') || {}).getAttribute ? document.querySelector('.lk-adv').getAttribute('aria-expanded') : '',
+    cls: ['look-pick', 'look-plain', 'look-nograin', 'lk-pen'].filter((c) => d.classList.contains(c)),
+    vars: ['--lk-sat', '--lk-grain', '--lk-cursor'].filter((v) => d.style.getPropertyValue(v)),
+    inks: document.querySelectorAll('canvas.lk-ink').length,
+    feats: feats ? [cs(feats).opacity, feats.previousElementSibling && feats.previousElementSibling.classList.contains('is-on'),
+                    feats.closest('.hero-deck') ? 'hero' : 'elsewhere', document.querySelectorAll('.hero-feats-list li').length] : null };
+  return { theme: d.dataset.theme, mode: d.dataset.mode, page: cs(d).backgroundColor, imgs, tablets, screens, sponsors, avatars,
+           text: { n, min: +min.toFixed(2), bad: bad.slice(0, 12), nbad: bad.length }, field, pen, lab };
 })()"""
 
 # Behavior on the home page: the system's preference with nothing saved, T's order, the sun and moon buttons.
@@ -184,6 +205,9 @@ BEHAVIOR = r"""(async () => {
 })()"""
 
 TABLET = ["rgb(0, 0, 0)", "rgb(230, 229, 225)", "rgb(243, 242, 238)"]
+# the owner's pick (2026-12-29, the Lab's Paper Pro color e-ink): the Color looks' screen filter and grain; Paper has neither
+EINK = "saturate(0.55) contrast(0.92) brightness(1.02) sepia(0.08) hue-rotate(0deg)"
+SCREEN_COLOR = [EINK, '""', "0.06", "multiply", "grain"]
 
 
 def main():
@@ -223,6 +247,14 @@ def main():
                 fails.append(f"{name} ({where}) filtered: {flt}")
             if where != "lightbox" and blend != "multiply":
                 fails.append(f"{name} ({where}) blend {blend}")
+        for flt, content, op, blend, img, where in res["screens"]:
+            got = [flt, content, op, blend, img]
+            if not paper and got != SCREEN_COLOR:
+                fails.append(f"a tablet screen ({where}) is not the Color e-ink look: {got}")
+            if paper and (flt != "none" or content != "none"):
+                fails.append(f"a tablet screen ({where}) is filtered in Paper: {flt}, grain {content} {op}")
+        if page == "index.html" and not any(w == "lightbox" for *_, w in res["screens"]):
+            fails.append("the lightbox's screen was not checked")
         for t in res["tablets"]:
             if t != TABLET:
                 fails.append(f"a drawn tablet is not the light look's: {t}")
@@ -274,10 +306,22 @@ def main():
             want_ink = "#e4e4e0" if dark else "#000"
             if pen["color"] != want_ink:
                 fails.append(f"the ink is {pen['color']}, want the look's ink {want_ink}")
+        lab = res["lab"]
+        if lab["tab"] != "BUTTON false Lab" or lab["card"] is not True:
+            fails.append(f"the Lab tab is not a closed button labelled Lab: {lab['tab']!r}, card hidden {lab['card']}")
+        if lab["pressed"] != ["paperpro"] or lab["adv"] != "false":
+            fails.append(f"the Lab does not start at Paper Pro color e-ink with Advanced closed: {lab['pressed']}, {lab['adv']}")
+        if lab["cls"] or lab["vars"] or lab["inks"]:
+            fails.append(f"the Lab draws over the look before any pick: {lab['cls']} {lab['vars']} {lab['inks']} ink canvases")
+        if page == "index.html":
+            if not lab["feats"] or lab["feats"][1] or lab["feats"][0] != "0" or lab["feats"][2] != "hero" or lab["feats"][3] != 16:
+                fails.append(f"the hero's hand-written features show off their slide or lack their list: {lab['feats']}")
+        elif lab["feats"]:
+            fails.append("hand-written features outside the home page's hero")
         if res["text"]["nbad"]:
             fails.append(f"{res['text']['nbad']} text pieces below WCAG AA: " + "; ".join(res["text"]["bad"]))
         bad += len(fails)
-        print(f"{page:13} {look:11}: {len(res['imgs'])} tablet pictures, {len(res['tablets'])} tablets, "
+        print(f"{page:13} {look:11}: {len(res['imgs'])} tablet pictures, {len(res['tablets'])} tablets ({len(res['screens'])} screens), "
               f"{res['text']['n']} texts (lowest {res['text']['min']}:1), {len(fails)} failures"
               + "".join(f"\n    {f}" for f in fails))
     order = ["color-dark", "paper-light", "paper-dark", "color-light"]

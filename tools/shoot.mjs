@@ -13,6 +13,7 @@
 //        [--prewait MS] [--clicks '["sel"]']      (real CDP pointer clicks, after an optional wait)
 //        [--swipes '[{"sel":"a.tablet","dx":-160}]'] (real CDP touch drags; with --mobile)
 //        [--keys '["ArrowRight","Escape"]']    (key presses)
+//        [--reload --after "js"]                  (reload the page, storage kept, then evaluate js: prints 'after:')
 //        [--drags '[{"at":[300,400],"by":[[80,10],[160,-20]],"type":"pen"}]'] (real CDP mouse/pen drags; "dbl":true double-clicks)
 //
 // --serve DIR serves DIR from this process; job URLs written "serve:/path" point at it, so no
@@ -198,7 +199,7 @@ async function runJob(b, job) {
   }
   if (job.keys) {
     // Key presses through CDP: --keys '["ArrowRight","Escape"]'.
-    const codes = { ArrowRight: 39, ArrowLeft: 37, ArrowUp: 38, ArrowDown: 40, Escape: 27, Enter: 13, t: 84 };
+    const codes = { ArrowRight: 39, ArrowLeft: 37, ArrowUp: 38, ArrowDown: 40, Escape: 27, Enter: 13, Tab: 9, t: 84 };
     for (const key of (typeof job.keys === 'string' ? JSON.parse(job.keys) : job.keys)) {
       for (const type of ['keyDown', 'keyUp']) {
         await send('Input.dispatchKeyEvent', { type, key, code: key.length === 1 ? 'Key' + key.toUpperCase() : key, windowsVirtualKeyCode: codes[key] || 0 });
@@ -245,6 +246,17 @@ async function runJob(b, job) {
   if (job.eval) {
     const v = await evaluate(send, job.eval);
     if (v !== undefined) console.log('eval:', JSON.stringify(v));
+  }
+  if (job.reload) {
+    // --reload: reload the page as a visitor does (the browser's storage is kept), then run --after "js".
+    const again = new Promise((r) => { const l = (m) => { if (m.method === 'Page.loadEventFired') r(); }; listeners.push(l); });
+    await send('Page.reload', { ignoreCache: true });
+    await Promise.race([again, sleep(15000)]);
+    await sleep(+(job.reloadwait || 700));
+    if (job.after) {
+      const v = await evaluate(send, job.after);
+      if (v !== undefined) console.log('after:', JSON.stringify(v));
+    }
   }
   await sleep(+(job.wait || 900));
   let measure;

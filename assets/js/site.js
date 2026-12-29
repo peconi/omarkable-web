@@ -125,10 +125,37 @@
        mouse over it, focus inside) keeps it open. Reduced motion: it simply shows and hides (no slide, see the CSS).
        A page opened in a background tab waits until it is seen. sessionStorage remembers it for the session. */
     var PEEK_KEY = 'omk-sp-peek', PEEK_DELAY = 600, PEEK_MS = 4000;
+    var spCard = sp.querySelector('.sp-card');
+    /* It shows itself only where the open card has room beside the logo (the owner, 2026-12-29: "do not expand
+       project on mobile devices. It covers the logo ... Only if enough room then auto expand"): never below 600 px
+       wide, and never when the open card's box, with 16 px to spare, would meet the header or a logo (the header's
+       mark and name, the hero's mark and wordmark, the footer's mark). Measured when it would open and again on any
+       scroll or resize while it shows; a tap on the tab opens it everywhere as before. */
+    var SP_MIN_W = 600, SP_ROOM = 16;
+    var spFits = function () {
+      if (window.innerWidth < SP_MIN_W) return false;
+      var c = spCard.getBoundingClientRect();
+      if (!c.width || !c.height) return false;
+      /* the closed card sits 10 px left of where it opens (its slide): measure out to the open edge */
+      var l = 0, t = c.top - SP_ROOM, r = c.right + 10 + SP_ROOM, b = c.bottom + SP_ROOM;
+      var avoid = document.querySelectorAll('header, .brand, .lockup .mark-box, .lockup .wordmark');
+      for (var i = 0; i < avoid.length; i++) {
+        var a = avoid[i].getBoundingClientRect();
+        if (a.width && a.height && a.left < r && a.right > l && a.top < b && a.bottom > t) return false;
+      }
+      return true;
+    };
+    var peekCheck = function () {
+      if (!sp.classList.contains('is-peek') || pinned || hovering || sp.contains(document.activeElement)) return;
+      if (!spFits()) { sp.classList.remove('is-peek'); setSp(false); }
+    };
+    window.addEventListener('scroll', peekCheck, { passive: true });
+    window.addEventListener('resize', peekCheck);
     var peekSeen = '1';
     try { peekSeen = sessionStorage.getItem(PEEK_KEY); } catch (e) {}
     var peek = function () {
       if (sp.classList.contains('is-open')) return;   /* the visitor got there first */
+      if (!spFits()) return;   /* no room beside the logo: the tab stays closed (a later page may have room) */
       try { sessionStorage.setItem(PEEK_KEY, '1'); } catch (e) {}
       setSp(true);
       sp.classList.add('is-peek');
@@ -148,6 +175,57 @@
       document.addEventListener('visibilitychange', whenSeen);
       whenSeen();
     }
+    /* A swipe toward the left edge closes the open card at once on a touch screen or with a pen (the owner,
+       2026-12-29: "users can swipe on mobile and tablets to dismiss it without waiting for it auto-hides"). The first
+       10 px decide: mostly sideways is a swipe (the card follows the finger, leftward only), mostly up or down is the
+       page's own scroll (touch-action: pan-y in the CSS, the browser then cancels the pointer). Let go past 30 px and
+       it slides out and closes; short of that it springs back. A swipe never follows a link in the card. Reduced
+       motion: the card does not follow, it simply closes past 30 px. */
+    var SWIPE_PX = 30, SWIPE_DECIDE = 10;
+    var sw = null, swipedAt = 0;
+    var swipeReset = function () {
+      sp.classList.remove('is-swiping');
+      spCard.style.transform = ''; spCard.style.opacity = '';
+    };
+    spCard.addEventListener('pointerdown', function (e) {
+      if (e.pointerType === 'mouse' || !sp.classList.contains('is-open')) return;
+      sw = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, axis: '' };
+    });
+    spCard.addEventListener('pointermove', function (e) {
+      if (!sw || e.pointerId !== sw.id) return;
+      var dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+      if (!sw.axis) {
+        if (Math.abs(dx) < SWIPE_DECIDE && Math.abs(dy) < SWIPE_DECIDE) return;
+        sw.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+        if (sw.axis === 'y') { sw = null; return; }   /* the page scrolls; the card stays */
+        sp.classList.add('is-swiping');
+        try { spCard.setPointerCapture(e.pointerId); } catch (err) {}
+      }
+      sw.dx = Math.min(0, dx);
+      if (!(reduced && reduced.matches)) {
+        spCard.style.transform = 'translateX(' + sw.dx + 'px)';
+        spCard.style.opacity = String(Math.max(0.35, 1 + sw.dx / (spCard.offsetWidth || 280)));
+      }
+    });
+    var swipeEnd = function (e) {
+      if (!sw || e.pointerId !== sw.id) return;
+      var s = sw; sw = null;
+      if (s.axis !== 'x') return;
+      swipedAt = Date.now();
+      if (s.dx > -SWIPE_PX || e.type === 'pointercancel') { swipeReset(); return; }   /* springs back (the CSS transition) */
+      if (reduced && reduced.matches) { swipeReset(); sp.classList.remove('is-peek'); setSp(false); return; }
+      sp.classList.remove('is-swiping');
+      spCard.style.transform = 'translateX(calc(-100% - 40px))';
+      spCard.style.opacity = '0';
+      sp.classList.remove('is-peek');
+      setSp(false);
+      setTimeout(function () { if (!sp.classList.contains('is-open')) swipeReset(); }, 220);
+    };
+    spCard.addEventListener('pointerup', swipeEnd);
+    spCard.addEventListener('pointercancel', swipeEnd);
+    spCard.addEventListener('click', function (e) {
+      if (Date.now() - swipedAt < 500) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
     sp.addEventListener('focusout', function (e) { if (e.relatedTarget && !sp.contains(e.relatedTarget)) setSp(false); });
     document.addEventListener('click', function (e) { if (!sp.contains(e.target)) setSp(false); });
     document.addEventListener('keydown', function (e) {
@@ -444,7 +522,10 @@
       /* Back in a carousel, show the screenshot the visitor ended on. */
       var od = opener && opener.hasAttribute('data-deck-link') ? deckOf(opener.closest('[data-deck]')) : null;
       if (od) od.go(pos - od.at());
-      if (opener) opener.focus();
+      /* Focus goes back without scrolling, as a dialog's own close does (HTML: "the viewport should not be scrolled"):
+         the visitor clicked the opener where it is. A scroll here also shows macOS's overlay scrollbar for about 1 s,
+         and Safari gives a press there to the scrollbar (a page down, no click), right where the Lab tab sits. */
+      if (opener) opener.focus({ preventScroll: true });
     });
   }
 

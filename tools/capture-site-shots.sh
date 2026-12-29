@@ -103,7 +103,10 @@ bt_noscan_off() {
 release() {
   wifi_off
   bt_alias_off
-  "${SSH[@]}" 'pkill -f /run/omk-site-vmouse.py; rm -f /run/omk-site-vmouse.py /run/omk-site-vmouse.log' 2>/dev/null || true
+  # pkill -f matches whole command lines, so a remote shell whose line names the file would match and kill itself
+  # before its rm: the pattern's [o] never matches its own text, and the rm runs in an ssh command of its own
+  "${SSH[@]}" "pkill -f '[o]mk-site-vmouse[.]py'" 2>/dev/null || true
+  "${SSH[@]}" 'rm -f /run/omk-site-vmouse.py /run/omk-site-vmouse.log' 2>/dev/null || true
   bt_noscan_off
   if [ "$took" = 1 ]; then
     took=0
@@ -174,11 +177,11 @@ for s in $SCENES; do
     "${SSH[@]}" "nohup su omk -c 'bash /tmp/omk-site/scene.sh shot $s' >/tmp/omk-site/usb-drive.log 2>&1 &" || true
     sleep 30
     for _ in $(seq 30); do ssh ${CFG[@]+"${CFG[@]}"} -o BatchMode=yes -o ConnectTimeout=5 "$HOST" true 2>/dev/null && break; sleep 6; done
-    "${SSH[@]}" 'for _ in $(seq 30); do pgrep -f "scene.sh shot settings-usb-drive" >/dev/null || break; sleep 2; done' || true
+    "${SSH[@]}" 'for _ in $(seq 30); do pgrep -f "[s]cene.sh shot settings-usb-drive" >/dev/null || break; sleep 2; done' || true
   else
     "${SSH[@]}" "su omk -c 'bash /tmp/omk-site/scene.sh shot $s'" || true
   fi
-  case "$s" in mouse | printers) "${SSH[@]}" 'pkill -f /run/omk-site-vmouse.py; rm -f /tmp/omk-site/mouse-off; sleep 1' || true ;; esac
+  case "$s" in mouse | printers) "${SSH[@]}" "pkill -f '[o]mk-site-vmouse[.]py'; rm -f /tmp/omk-site/mouse-off; sleep 1" || true ;; esac
   case "$s" in bar-bluetooth | settings-bluetooth | bluetui) bt_noscan_off ;; esac
   [ "$s" = bar-wifi ] && wifi_off
   if "${SCP[@]}" "$HOST:/tmp/omk-site/out/$s.png" "$RAW/$s.png" 2>/dev/null; then

@@ -1127,3 +1127,20 @@ html.inking, html.inking * { cursor: var(--omk-pen) 3 21, default !important; -w
 @media (max-width: 340px) {
   .keys-group { font-size: 0.8rem; }
 }
+
+/* The hand-written features on the hero's slide 2 (the owner, 2026-12-29: "around our omarkable logo, add all those
+   features that the intro was showing, as if hand written with stylus"): assets/brand/hero-feats.svg
+   (tools/make-hero-feats.py), in the capture's own coordinates over the desktop slide so it scales with the tablet,
+   shown only while that slide is on, fading with it. On the screen, so the screen's look applies to it as well: a
+   pen green in Color, ink in Paper. Decorative (aria-hidden); the words are once in a visually hidden list. */
+:root { --feat-ink-color: #46652f; }
+.hero-feats { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; opacity: 0; color: var(--feat-ink-color); }
+.deck .screen .deck-img.is-on + .hero-feats { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) { .deck .screen .hero-feats { transition: opacity .28s ease; } }
+[data-theme="paper"] .hero-feats { color: #3a3a3a; }
+
+/* The Project by card on a touch screen (the owner, 2026-12-29): a swipe toward the left edge closes it (site.js).
+   pan-y keeps the page's own up and down scroll on the card; while a finger drags it sideways the card follows with
+   no transition, and springs back or slides out when let go. */
+.sp-card { touch-action: pan-y; }
+.sp-tab.is-swiping .sp-card { transition: none; }

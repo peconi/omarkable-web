@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the site: index.html from index.src.html, and the pages in the home page's own wrapper.
 
-    python3 tools/build.py [--check] [--repo PATH] [--dev | --public]
+    python3 tools/build.py [--check] [--repo PATH] [--public]
 
 - Fills the {{...}} slots in index.src.html: the wordmark's two paths (assets/brand/wordmark-omarchy.svg, the
   default "omarchy" style from branding/dist/style2), the mark's paths, and the words agreed with Astra (COPY, FAQ,
@@ -22,10 +22,9 @@
 - Fills {{RELEASE}}, the hero pill's "Version 1.0.1", from the product's latest release (latest_release()).
 - --check: exits 1 if a generated file would change (for a pre-commit check), or if a built page names an older
   release than the latest one (a stale site).
-- --dev (the default where assets/lab/lab.js exists, the private checkout) adds one line to every page's head, the
-  loader of the owner's Lab panel (assets/lab/: live screenshot-look sliders and intro variants to try; never
-  shipped). --public (the default where assets/lab/ is missing, the public export) leaves it out, and with --check
-  also fails when a page carries 'assets/lab' or the loader's mark (data-omk-lab).
+- The Lab (assets/js/look.js, assets/css/look.css) is public and loads from every page's head. The dev-only Lab is
+  retired: --check fails with 'lab: ...' when a built page carries a trace of it (DEV_MARKS); --public is accepted
+  and changes nothing (the export script passes it), --dev is refused.
 """
 import datetime
 import html
@@ -682,6 +681,9 @@ def deck_html(key, extra_class=""):
         hidden = "" if k == 0 else ' aria-hidden="true"'
         imgs.append(f'<img class="{cls}" {src} sizes="{sizes}" width="1440" height="1080" alt="{html.escape(alt)}"{hidden} '
                     f'data-big="assets/img/{name}-1440.png" data-caption="{html.escape(cap)}">')
+        if key == "HERO" and name == HERO_FEATS_SLIDE:
+            # the hand-written features, right after their slide: shown only while it is on (site.css)
+            imgs.append(hero_feats()[0])
     first = slides[0] if slides else ("", "", "")
     href = f' href="assets/img/{first[0]}-1440.png"' if slides else ""
     bar = ('\n          <div class="deck-bar">'
@@ -691,7 +693,8 @@ def deck_html(key, extra_class=""):
            if len(slides) > 1 else "")
     return (f'<figure class="show-media deck{extra_class}" data-deck aria-roledescription="carousel" '
             f'aria-label="Screenshots: {html.escape(label)}">\n'
-            f'          <a class="tablet zoom"{href} data-deck-link><span class="screen">{"".join(imgs)}</span></a>{bar}\n'
+            f'          <a class="tablet zoom"{href} data-deck-link><span class="screen">{"".join(imgs)}</span></a>'
+            f'{hero_feats()[1] if key == "HERO" and any(n == HERO_FEATS_SLIDE for n, _, _ in slides) else ""}{bar}\n'
             f'          <figcaption aria-live="polite">{first[2]}</figcaption>{dual_keys_html() if key == "DUAL" else ""}\n'
             f'        </figure>')
 
@@ -827,6 +830,21 @@ def hero_note():
     return svg
 
 
+def hero_feats():
+    """The hand-written features on the hero's slide 2 (the desktop): assets/brand/hero-feats.svg, made by
+    tools/make-hero-feats.py, and the same words once as a visually hidden list for screen readers."""
+    with open(os.path.join(WEB, "assets", "brand", "hero-feats.svg"), encoding="utf-8") as f:
+        svg = f.read().strip()
+    m = re.search(r' data-labels="([^"]+)"', svg)
+    if not svg.startswith('<svg class="hero-feats"') or not m:
+        sys.exit("build: assets/brand/hero-feats.svg is not the hero's features (run tools/make-hero-feats.py)")
+    items = "".join(f"<li>{html.escape(t)}</li>" for t in m.group(1).split("|"))
+    return svg, f'<ul class="sr-only hero-feats-list">{items}</ul>'
+
+
+HERO_FEATS_SLIDE = "desktop"   # the hero's slide 2, the desktop with the omarkable logo
+
+
 def fork_me():
     """The fork stuck into the hero's GitHub button: assets/brand/fork-me.svg, made by tools/make-fork-me.py."""
     with open(os.path.join(WEB, "assets", "brand", "fork-me.svg"), encoding="utf-8") as f:
@@ -836,35 +854,28 @@ def fork_me():
     return svg
 
 
-# ---------------------------------------------------------------- the Lab (dev only, never in the public export)
-# The owner's Lab panel (the owner, 2026-12-28: "add a 'control' on the mid right of the site for me to test new
-# features ... when we ship we do not ship the tool piece only the final thing we pick"): assets/lab/lab.js loads its
-# own stylesheet and modules. Only a --dev build writes its loader; the public export (claude/launch/
-# make-web-export.sh) leaves assets/lab/ out and builds --public, and --check --public fails on any trace of it.
-LAB_JS = os.path.join(WEB, "assets", "lab", "lab.js")
-LAB_TAG = '\n<script src="assets/lab/lab.js" defer data-omk-lab></script>'
-LAB_MARKS = ("assets/lab", "data-omk-lab")
+# ---------------------------------------------------------------- the Lab (public) and the retired dev Lab
+# The owner, 2026-12-29: the Lab tab stays on the right for every visitor (assets/js/look.js and assets/css/look.css,
+# loaded by every page's head like site.js; nothing it does is stored). The dev-only Lab it grew from (its intro
+# variants, its scope picker, its saved picks and its local save server) is retired: git history keeps it. No built
+# page may carry a trace of it, and --check fails with 'lab: ...' when one does (claude/launch/make-web-export.sh
+# checks the whole published tree for the same marks).
+DEV_MARKS = ("assets/lab", "data-omk-lab", "lab-serve", "lab-picks", "Save pick", "Copy settings")
 
 
 def lab_mode():
-    """True for a dev build (the Lab's loader in every page), False for a public one."""
-    if "--public" in sys.argv and "--dev" in sys.argv:
-        sys.exit("build: --dev and --public exclude each other")
-    if "--public" in sys.argv:
-        return False
+    """The dev Lab is retired: --dev is refused, --public is the only build (kept as a flag for the export script)."""
     if "--dev" in sys.argv:
-        if not os.path.exists(LAB_JS):
-            sys.exit("build: --dev needs assets/lab/lab.js")
-        return True
-    return os.path.exists(LAB_JS)
+        sys.exit("build: --dev is gone: the dev Lab is retired (the public Lab is assets/js/look.js)")
+    return False
 
 
-LAB = False   # set by main()
+LAB = False   # set by main(); always False now
 
 
 def lab_traces(texts):
-    """[(file, mark)] for every generated text that carries a trace of the Lab."""
-    return [(f, m) for f, t in texts.items() for m in LAB_MARKS if m in t]
+    """[(file, mark)] for every generated text that carries a trace of the retired dev Lab."""
+    return [(f, m) for f, t in texts.items() for m in DEV_MARKS if m in t]
 
 
 def base_slots():
@@ -889,7 +900,6 @@ def base_slots():
     slots["DUAL_ROW"] = band_row_html(DUAL, DUAL_POINTS) + "\n" + band_row_html(SECURE, SECURE_POINTS, band=False)
     slots["RISK"] = disclaimer_html(REPO)
     slots["RELEASE"] = RELEASE
-    slots["LAB"] = LAB_TAG if LAB else ""
     return slots
 
 
@@ -1564,15 +1574,15 @@ def main():
             if not check:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(text)
-    if check and not LAB:
-        # the public build: no page, crawler file or favicon may carry the Lab (built now or on disk)
+    if check:
+        # no page, crawler file or favicon may carry the retired dev Lab (built now or on disk)
         texts = {os.path.relpath(p, WEB): t for p, t in outputs.items()}
         for p in outputs:
             if os.path.exists(p):
                 texts[os.path.relpath(p, WEB) + " (on disk)"] = open(p, encoding="utf-8").read()
         traces = lab_traces(texts)
         for f, m in traces:
-            print(f"lab: {f} carries '{m}': the public build must never ship the Lab")
+            print(f"lab: {f} carries '{m}': the retired dev Lab must never ship")
         if traces:
             sys.exit(1)
     if check:
@@ -1582,7 +1592,7 @@ def main():
             print(f"stale: {p} shows Version {v}, the latest release is {RELEASE} (rebuild and redeploy the site)")
         print("out of date: " + ", ".join(changed) if changed else "up to date")
         sys.exit(1 if changed or stale else 0)
-    print("wrote: " + (", ".join(changed) if changed else "nothing changed") + (" (dev: with the Lab)" if LAB else " (public)"))
+    print("wrote: " + (", ".join(changed) if changed else "nothing changed"))
     if MISSING:
         print("pictures not taken yet (left out): " + ", ".join(sorted(MISSING)))
 

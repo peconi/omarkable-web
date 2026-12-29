@@ -1,0 +1,112 @@
+/* assets/css/look.css: the Lab, for every visitor (assets/js/look.js builds it; the owner, 2026-12-29).
+   1. the panel: a tab at the middle of the right edge (the Project by tab's twin), its card an overlay (no layout
+      shift); on narrow screens the card sits at the bottom, so the tablet above it stays free to draw on
+   2. the screenshot look a visitor picked: html.look-pick, drawn over site.css's own look on every tablet screen
+      (the hero, every row, the figures, the lightbox); without a pick nothing here applies
+   3. the pen: its ink canvas over a tablet's screen, and the pen cursor while a color is picked */
+
+/* ---------- 1. the panel ---------- */
+.lk {
+  --lk-w: clamp(15px, calc(var(--gutter) - 6px), 30px);
+  position: fixed; right: 0; top: 0; bottom: 0; z-index: 30;
+  display: flex; flex-direction: row-reverse; align-items: center; pointer-events: none;
+  font: 400 12px/1.35 var(--mono); color: var(--ink); text-align: left;
+}
+.lk-tab {
+  pointer-events: auto; appearance: none; cursor: pointer; margin: 0; width: var(--lk-w); padding: 14px 0;
+  display: grid; place-items: center; border: 0; border-radius: 8px 0 0 8px;
+  background: var(--accent); color: var(--on-accent);
+  font: 700 clamp(0.6rem, calc(var(--lk-w) * 0.4), 0.76rem)/1 var(--mono); letter-spacing: 0.04em;
+}
+.lk-tab span { writing-mode: vertical-rl; white-space: nowrap; }
+.lk-tab:hover, .lk.is-open .lk-tab { background: var(--accent-hover); }
+.lk-card {
+  pointer-events: auto; box-sizing: border-box; width: 272px; max-width: calc(100vw - var(--lk-w) - 24px);
+  max-height: calc(100vh - var(--header-h) - 28px); overflow: auto; overscroll-behavior: contain;
+  margin-right: 8px; padding: 12px 14px 14px;
+  background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius);
+  box-shadow: 0 18px 36px -22px rgba(0, 0, 0, .45);
+}
+.lk-card[hidden] { display: none; }
+.lk p { margin: 0; }
+.lk-head strong { font: 700 0.95rem/1.2 var(--sans); color: var(--heading); }
+.lk p.lk-help { margin: 3px 0 10px; font-size: 11px; color: var(--muted); }
+.lk-presets { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.lk-btn {
+  appearance: none; cursor: pointer; margin: 0; padding: 5px 11px;
+  font: 600 11.5px/1.25 var(--mono); color: var(--ink); background: var(--paper);
+  border: 1.5px solid var(--ink); border-radius: 999px;
+}
+.lk-btn:hover { background: var(--soft); }
+.lk-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.lk-btn[aria-pressed="true"]:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+.lk-adv {
+  appearance: none; cursor: pointer; margin: 12px 0 0; padding: 3px 0; border: 0; background: transparent;
+  display: inline-flex; align-items: center; gap: 6px;
+  font: 600 10.5px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.lk-adv::before {
+  content: ""; width: 6px; height: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg); transition: transform .15s ease;
+}
+.lk-adv[aria-expanded="true"]::before { transform: rotate(45deg) translate(-1px, -1px); }
+.lk-adv:hover { color: var(--ink); }
+.lk-more { margin-top: 8px; padding-top: 9px; border-top: 1px solid var(--line); }
+.lk-more[hidden] { display: none; }
+.lk-sl { display: grid; grid-template-columns: 7.2em minmax(0, 1fr) 3.4em; align-items: center; gap: 6px; margin: 2px 0; }
+.lk-sl input[type="range"] { width: 100%; min-width: 0; margin: 0; accent-color: var(--accent); }
+.lk-sl output { text-align: right; font-variant-numeric: tabular-nums; color: var(--heading); }
+.lk-sl.is-off { opacity: .45; }
+.lk-check { display: flex; align-items: center; gap: 6px; margin: 7px 0 2px; cursor: pointer; }
+.lk-check input { margin: 0; accent-color: var(--accent); }
+.lk-penhead {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 11px 0 7px; padding-top: 9px; border-top: 1px solid var(--line);
+  font: 600 10.5px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+.lk-clear { padding: 3px 10px; font-size: 10.5px; letter-spacing: 0; text-transform: none; }
+.lk-pens { display: flex; flex-wrap: wrap; gap: 5px; }
+.lk-sw {
+  appearance: none; cursor: pointer; margin: 0; padding: 0; width: 21px; height: 21px; border-radius: 50%;
+  background: var(--sw); border: 1.5px solid var(--ink); box-shadow: inset 0 0 0 1.5px var(--paper);
+}
+.lk-sw[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lk p.lk-penhelp { margin: 8px 0 0; }
+.lk-tab:focus-visible, .lk-btn:focus-visible, .lk-adv:focus-visible, .lk-sw:focus-visible, .lk input:focus-visible {
+  outline: 2px dashed var(--focus); outline-offset: 2px;
+}
+@media (max-width: 599.98px) {
+  .lk-card {
+    position: fixed; left: 8px; right: calc(var(--lk-w) + 6px); bottom: 10px; width: auto; max-width: none;
+    max-height: 46vh; margin: 0;
+  }
+  /* while the pen is on, only the pen's row stays, so the screen above is free to draw on */
+  html.lk-pen .lk-card > :not(.lk-more), html.lk-pen .lk-more > :not(.lk-penhead):not(.lk-pens) { display: none; }
+  html.lk-pen .lk-more { margin: 0; padding: 0; border: 0; }
+  html.lk-pen .lk-penhead { margin-top: 0; padding-top: 0; border: 0; }
+}
+@media print { .lk, .lk-ink { display: none; } }
+
+/* ---------- 2. the screenshot look a visitor picked (look.js sets the variables) ---------- */
+html.look-pick .tablet .screen {
+  filter: saturate(var(--lk-sat, 1)) contrast(var(--lk-con, 1)) brightness(var(--lk-bri, 1)) sepia(var(--lk-warm, 0))
+          hue-rotate(var(--lk-hue, 0deg)) var(--lk-eink,);
+}
+html.look-pick.look-plain .tablet .screen { filter: none; }
+/* the paper grain: the same inline SVG noise as site.css's Color look, multiplied over the screen */
+html.look-pick .tablet .screen::after {
+  content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: var(--lk-grain, 0);
+  mix-blend-mode: multiply; background-size: 180px 180px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html.look-pick.look-nograin .tablet .screen::after { content: none; }
+/* a pick draws every look's screenshots the same way: Paper's own gray steps aside for it */
+html.look-pick[data-theme="paper"] .tablet .screen img { filter: none; }
+html.look-pick[data-theme="paper"] .hero-feats { color: var(--feat-ink-color); }
+
+/* ---------- 3. the pen ---------- */
+.lk-ink { position: absolute; z-index: 6; display: block; pointer-events: none; border-radius: 3px; }
+html.lk-pen .tablet, html.lk-pen .tablet .screen, html.lk-pen .tablet .lk-ink { cursor: var(--lk-cursor, crosshair); }
+html.lk-pen .tablet .screen, html.lk-pen .deck.is-live .tablet .screen, html.lk-pen .lb-tablet .screen,
+html.lk-pen .tablet .lk-ink { touch-action: none; }
+html.lk-pen .tablet { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
