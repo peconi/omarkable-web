@@ -46,7 +46,7 @@ REPO = os.path.join(WEB, "..", "repo")     # the product repository (--repo PATH
 # remote, else this pin (with a warning). Keep the pin at the newest release. assets/js/release.js asks GitHub
 # once per page load and shows a newer number in place when a release came out after the last rebuild.
 RELEASE_API = "repos/peconi/omarkable/releases/latest"
-RELEASE_PIN = "v1.0.5"
+RELEASE_PIN = "v1.0.6"
 RELEASE = None                              # set by main()
 
 LIGHT = '<span class="mode-tag">Light mode</span>'
@@ -161,8 +161,8 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 1320 1320"
 # docs/install.md "How long it takes" and docs/install-speed.md section 8, install test 2 with image v1.0.736):
 # the image install 957 s with the image cached (915 s with v1.0.605), its first 1.8 GB download 60 s more;
 # --method tablet 1728 s from a plain tablet, about 13 minutes with light mode installed; the first-run screens 64 s
-# and about 70 s; 29 s from the restart command to the lock screen (v1.0.5, median of 3, 2026-12-29, as FACTS below;
-# the earlier 26.3 s to the complete desktop, v1.0.400, did not hold); omarkable update
+# and about 70 s; 25 s from the restart command to the lock screen (v1.0.6, median of 3, 2026-12-29, as FACTS below;
+# v1.0.5's 29 s and the earlier 26.3 s to the complete desktop, v1.0.400, gave way); omarkable update
 # 22 to 37 s (install test 2: 37 s to v1.0.746, 22 s to v1.0.748; 32 s in the first test); the Type Folio shortcut to the desktop 56 s once the reMarkable OS has run 2 minutes
 # (docs/stock-launcher.md; 57.7 s from the computer, docs/benchmarks.md); uninstall --all 186 to 213 s.
 # Power-on to the desktop was never timed: no row claims it. "16 to 17 min": 16.0 min with the image on the computer,
@@ -172,7 +172,7 @@ TIMES = [
     ("Build on a fresh tablet", "About 29 min", "page"),
     ("Build with light mode installed", "About 13 min", "page"),
     ("First start setup", "About 1 min", "both"),
-    ("Restart to the lock screen", "29 s", "both"),
+    ("Restart to the lock screen", "25 s", "both"),
     ("Update over Wi-Fi", "22 to 37 s", "both"),
     ("Back via Type Folio", "About 1 min", "both"),
     ("Remove omarkable", "About 3 to 3.5 min", "both"),
@@ -190,22 +190,25 @@ def times_html(where, indent):
 # desktop"; words with Astra). ~16 min: the whole ./install-omarchy-full.sh from
 # the base image (the default), 957 s with image v1.0.736 already on the computer (install test 2, 2026-12-28; the
 # desktop was up at 776 s, the rest is the installer's updates and apps), 915 s with v1.0.605 (the product's
-# docs/install-speed.md section 8); the first 1.8 GB download added 60 s. 29 s: from the restart command to the lock
-# screen with v1.0.5's restart fix (product d4434c9), median of 3 runs 28.5 s (28.50, 28.28, 28.83 s), 2026-12-29,
-# full mode on the USB cable with a PIN set, timed on the Mac's clock (the lock frame read with grim); the desktop
-# and the bar are already complete under the lock, and typing the PIN is the user's own time. A confirming run on
-# the published v1.0.5 (v1.0.823-ab5346f) gave 29.14 s. The earlier 26 s (26.3 s to the complete desktop, v1.0.400,
+# docs/install-speed.md section 8); the first 1.8 GB download added 60 s. 25 s: from the restart command to the lock
+# screen with v1.0.6's faster start (product dea4f33: the home unlock 6.1 s -> 3.0 s, the lock screen drawn sooner, no
+# wait from the lock screen), median of 3 runs 24.79 s (24.88, 24.79, 24.63 s), 2026-12-29, full mode on the USB cable
+# with a PIN set, timed on the Mac's clock (the lock frame read with grim; the product's docs/hardware.md 5.4); the
+# desktop and the bar are already complete under the lock, and typing the PIN is the user's own time. Confirming runs
+# on the published v1.0.6 (v1.0.833-dc9360c) from the unlocked desktop: 27.72, 24.00, 24.78 s (median 24.78 s; the
+# first was the first start after the update), and 25.06 s for a restart from the lock screen. v1.0.5 took 28.5 s
+# (median of 3; 29.14 s confirming). The earlier 26 s (26.3 s to the complete desktop, v1.0.400,
 # 2026-12-26, one run) did not hold: v1.0.4 took 32.1 s (median of 3, same method). A power-on was never timed, so
 # the label names the restart. "|" marks the
 # line break on desktops (the owner, 2026-12-26: "make it so all descriptions fit into two rows"), phones wrap freely.
 FACTS = [
     ("~16 min", "One command installs|the full system"),
-    ("29 s", "From a restart|to the lock screen"),
+    ("25 s", "From a restart|to the lock screen"),
     ("Read", "Books & PDFs|in KOReader"),
     ("Scribble", "Handwritten notes|in Xournal++"),
 ]
 
-# Fast enough to use: measured in full mode: 29 s from the restart command to the lock screen (v1.0.5, median of 3,
+# Fast enough to use: measured in full mode: 25 s from the restart command to the lock screen (v1.0.6, median of 3,
 # 2026-12-29, as FACTS above); pen_latency_p50 68.8 ms (pen event to the bridge's swap, at Interface
 # size Medium with color on; docs/pen.md's 55.8 ms was at scale 2 with color off); docs/guide/display-and-power.md a typed key reached the screen in about 31 ms (software);
 # docs/benchmarks.json mem_total 1962 MB (2 GB fitted), mem_available_idle 1288 MB, mem_available_brave 918 MB.
@@ -213,7 +216,7 @@ FACTS = [
 # ESTIMATE of 28.9 s in benchmarks.json, never timed) gave way to the update (2026-12-28: only measured numbers).
 # Big numbers stay at most 7 characters: "Under 30 s" and "1.3 of 2 GB" wrapped at 1440 px.
 SPEED = [
-    ("29 s", "Restart to lock screen"),
+    ("25 s", "Restart to lock screen"),
     ("<40 s", "Update over Wi-Fi"),
     ("≈16 min", "Full install after download"),
     ("69 ms", "Pen to ink sent, median"),

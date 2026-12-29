@@ -6,7 +6,7 @@
 
 Page: Home (https://omarkable.org/)
 
-Version 1.0.5 · Dual boot with the reMarkable OS
+Version 1.0.6 · Dual boot with the reMarkable OS
 
 Omarchy on Paper Pro
 
@@ -16,7 +16,7 @@ Get started [GitHub](https://github.com/peconi/omarkable) [](https://github.com/
 
 - ~16 min One command installs the full system
 
-- 29 s From a restart to the lock screen
+- 25 s From a restart to the lock screen
 
 - Read Books & PDFs in KOReader
 
@@ -78,7 +78,7 @@ Speed
 
 The screen draws in fast black and white while you type, then cleans up in gray when you pause.
 
-- 29 s Restart to lock screen
+- 25 s Restart to lock screen
 
 - <40 s Update over Wi-Fi
 
@@ -194,7 +194,7 @@ About 1 min
 
 Restart to the lock screen
 
-29 s
+25 s
 
 Update over Wi-Fi
 
@@ -388,7 +388,7 @@ About 1 min
 
 Restart to the lock screen
 
-29 s
+25 s
 
 Update over Wi-Fi
 
@@ -404,7 +404,7 @@ About 3 to 3.5 min
 
 ### From then on
 
-The tablet starts straight into omarkable. The first time, setup takes about a minute. After that, a restart takes about 29 seconds to reach the lock screen. If omarkable does not start, the tablet goes back to the reMarkable OS by itself and the installer stops with exit code 17. To log in from your computer:
+The tablet starts straight into omarkable. The first time, setup takes about a minute. After that, a restart takes about 25 seconds to reach the lock screen. If omarkable does not start, the tablet goes back to the reMarkable OS by itself and the installer stops with exit code 17. To log in from your computer:
 
 ```
 ssh -i ~/.ssh/omarkable_ed25519 -o HostKeyAlias=omarkable-full -o UserKnownHostsFile=~/.ssh/omarkable_known_hosts root@10.11.99.1
