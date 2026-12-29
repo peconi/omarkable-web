@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the site: index.html from index.src.html, and the pages in the home page's own wrapper.
 
-    python3 tools/build.py [--check] [--repo PATH]
+    python3 tools/build.py [--check] [--repo PATH] [--dev | --public]
 
 - Fills the {{...}} slots in index.src.html: the wordmark's two paths (assets/brand/wordmark-omarchy.svg, the
   default "omarchy" style from branding/dist/style2), the mark's paths, and the words agreed with Astra (COPY, FAQ,
@@ -16,11 +16,16 @@
   data/commands.json, a copy of the product's docs/commands.json that the build compares with the product's.
 - Writes assets/favicon.svg from the mark.
 - Writes what search engines and AI readers fetch (the SEO section): robots.txt, sitemap.xml (each page's lastmod is
-  the day its built file last changed in a commit), llms.txt and llms-full.txt (the pages as Markdown), and
-  404.html in the home page's wrapper; the front page's schema.org JSON-LD comes from jsonld_html().
+  the day its built file last changed in a commit of this repository's own history, WEB_ROOT; any other checkout,
+  the public export included, keeps the committed sitemap.xml's dates), llms.txt and llms-full.txt (the pages as
+  Markdown), and 404.html in the home page's wrapper; the front page's schema.org JSON-LD comes from jsonld_html().
 - Fills {{RELEASE}}, the hero pill's "Version 1.0.1", from the product's latest release (latest_release()).
 - --check: exits 1 if a generated file would change (for a pre-commit check), or if a built page names an older
   release than the latest one (a stale site).
+- --dev (the default where assets/lab/lab.js exists, the private checkout) adds one line to every page's head, the
+  loader of the owner's Lab panel (assets/lab/: live screenshot-look sliders and intro variants to try; never
+  shipped). --public (the default where assets/lab/ is missing, the public export) leaves it out, and with --check
+  also fails when a page carries 'assets/lab' or the loader's mark (data-omk-lab).
 """
 import datetime
 import html
@@ -41,7 +46,7 @@ REPO = os.path.join(WEB, "..", "repo")     # the product repository (--repo PATH
 # remote, else this pin (with a warning). Keep the pin at the newest release. assets/js/release.js asks GitHub
 # once per page load and shows a newer number in place when a release came out after the last rebuild.
 RELEASE_API = "repos/peconi/omarkable/releases/latest"
-RELEASE_PIN = "v1.0.2"
+RELEASE_PIN = "v1.0.3"
 RELEASE = None                              # set by main()
 
 LIGHT = '<span class="mode-tag">Light mode</span>'
@@ -823,6 +828,37 @@ def fork_me():
     return svg
 
 
+# ---------------------------------------------------------------- the Lab (dev only, never in the public export)
+# The owner's Lab panel (the owner, 2026-12-28: "add a 'control' on the mid right of the site for me to test new
+# features ... when we ship we do not ship the tool piece only the final thing we pick"): assets/lab/lab.js loads its
+# own stylesheet and modules. Only a --dev build writes its loader; the public export (claude/launch/
+# make-web-export.sh) leaves assets/lab/ out and builds --public, and --check --public fails on any trace of it.
+LAB_JS = os.path.join(WEB, "assets", "lab", "lab.js")
+LAB_TAG = '\n<script src="assets/lab/lab.js" defer data-omk-lab></script>'
+LAB_MARKS = ("assets/lab", "data-omk-lab")
+
+
+def lab_mode():
+    """True for a dev build (the Lab's loader in every page), False for a public one."""
+    if "--public" in sys.argv and "--dev" in sys.argv:
+        sys.exit("build: --dev and --public exclude each other")
+    if "--public" in sys.argv:
+        return False
+    if "--dev" in sys.argv:
+        if not os.path.exists(LAB_JS):
+            sys.exit("build: --dev needs assets/lab/lab.js")
+        return True
+    return os.path.exists(LAB_JS)
+
+
+LAB = False   # set by main()
+
+
+def lab_traces(texts):
+    """[(file, mark)] for every generated text that carries a trace of the Lab."""
+    return [(f, m) for f, t in texts.items() for m in LAB_MARKS if m in t]
+
+
 def base_slots():
     letters, pen = wordmark_paths()
     slots = {"WM_LETTERS": letters, "WM_PEN": pen, "GITHUB": GITHUB, "MARK_PATHS": MARK_PATHS,
@@ -845,6 +881,7 @@ def base_slots():
     slots["DUAL_ROW"] = band_row_html(DUAL, DUAL_POINTS) + "\n" + band_row_html(SECURE, SECURE_POINTS, band=False)
     slots["RISK"] = disclaimer_html(REPO)
     slots["RELEASE"] = RELEASE
+    slots["LAB"] = LAB_TAG if LAB else ""
     return slots
 
 
@@ -1188,16 +1225,27 @@ def git(*args):
     return r.stdout if r.returncode == 0 else None
 
 
+# The first commit of the web repository. The sitemap's dates come from that history only: the public export has
+# commits of its own (on other days, in UTC), so dates read from its log would differ from the ones it publishes.
+WEB_ROOT = "8d9c3855da24a0c70ee6c3123e2dc3c7dae1d197"
+
+
+def web_history():
+    """True in a checkout of the web repository itself (a history that starts at WEB_ROOT)."""
+    return WEB_ROOT in (git("rev-list", "--max-parents=0", "HEAD") or "").split()
+
+
 def lastmods(texts):
-    """file -> YYYY-MM-DD: the day the built file last changed in a commit, today when this build changes it. In a
-    checkout without that history (the public export's single commit, an archive) the committed sitemap.xml keeps
-    the dates the private history gave."""
+    """file -> YYYY-MM-DD: the day the built file last changed in a commit of the web repository, today when this
+    build changes it. Any other checkout (the public export and its own commits, make-web-export.sh's staging
+    folder, an archive) keeps the committed sitemap.xml's dates, the ones the web repository's history gave, so
+    --check agrees in both."""
     today = datetime.date.today().isoformat()
     kept = {}
     path = os.path.join(WEB, "sitemap.xml")
     if os.path.exists(path):
         kept = dict(re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>", open(path, encoding="utf-8").read()))
-    history = int((git("rev-list", "--count", "HEAD") or "0").strip() or 0) > 1
+    history = web_history()
     out = {}
     for name, url_path, _, _ in SEO_FILES:
         if not history:
@@ -1486,7 +1534,8 @@ def main():
     if "--repo" in sys.argv:
         REPO = sys.argv[sys.argv.index("--repo") + 1]
     repo = REPO
-    global RELEASE
+    global RELEASE, LAB
+    LAB = lab_mode()
     RELEASE = latest_release(repo)
     index = build_index()
     w = wrapper(index)
@@ -1507,6 +1556,17 @@ def main():
             if not check:
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(text)
+    if check and not LAB:
+        # the public build: no page, crawler file or favicon may carry the Lab (built now or on disk)
+        texts = {os.path.relpath(p, WEB): t for p, t in outputs.items()}
+        for p in outputs:
+            if os.path.exists(p):
+                texts[os.path.relpath(p, WEB) + " (on disk)"] = open(p, encoding="utf-8").read()
+        traces = lab_traces(texts)
+        for f, m in traces:
+            print(f"lab: {f} carries '{m}': the public build must never ship the Lab")
+        if traces:
+            sys.exit(1)
     if check:
         stale = [(os.path.relpath(p, WEB), built_release(p)) for p in outputs if p.endswith(".html")]
         stale = [(p, v) for p, v in stale if v is not None and (version_key(v) is None or version_key(v) < version_key(RELEASE))]
@@ -1514,7 +1574,7 @@ def main():
             print(f"stale: {p} shows Version {v}, the latest release is {RELEASE} (rebuild and redeploy the site)")
         print("out of date: " + ", ".join(changed) if changed else "up to date")
         sys.exit(1 if changed or stale else 0)
-    print("wrote: " + (", ".join(changed) if changed else "nothing changed"))
+    print("wrote: " + (", ".join(changed) if changed else "nothing changed") + (" (dev: with the Lab)" if LAB else " (public)"))
     if MISSING:
         print("pictures not taken yet (left out): " + ", ".join(sorted(MISSING)))
 
