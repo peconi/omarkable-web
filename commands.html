@@ -1,0 +1,1286 @@
+<!doctype html>
+<!-- Built by tools/build.py; edit commands.src.html, then rebuild. -->
+<html lang="en" data-theme="color" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commands | omarkable</title>
+<meta name="description" content="Every command omarkable adds, on the reMarkable Paper Pro and on your computer: what it does, where it runs and its own help.">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://omarkable.org/commands.html">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="omarkable for AI agents (llms.txt)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="omarkable">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://omarkable.org/commands.html">
+<meta property="og:title" content="omarkable: Commands">
+<meta property="og:description" content="Every command omarkable adds, on the reMarkable Paper Pro and on your computer: what it does, where it runs and its own help.">
+<meta property="og:image" content="https://omarkable.org/assets/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The omarkable mark and wordmark over a drawn Paper Pro showing About this tablet in omarkable over Kanagawa&#39;s Great Wave.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="omarkable: Commands">
+<meta name="twitter:description" content="Every command omarkable adds, on the reMarkable Paper Pro and on your computer: what it does, where it runs and its own help.">
+<meta name="twitter:image" content="https://omarkable.org/assets/img/og-card.png">
+<meta name="twitter:image:alt" content="The omarkable mark and wordmark over a drawn Paper Pro showing About this tablet in omarkable over Kanagawa&#39;s Great Wave.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* The look before first paint: Color (the Paper Pro is a color device) unless the visitor picked Paper, light unless
+   the visitor picked dark or, with no pick, the system prefers dark; site.js keeps both in sync from here on. */
+(function () {
+  var d = document.documentElement, t = 'color', m = null;
+  try { if (localStorage.getItem('omk-theme') === 'paper') t = 'paper'; m = localStorage.getItem('omk-mode'); } catch (e) {}
+  if (m !== 'dark' && m !== 'light') m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  d.setAttribute('data-theme', t);
+  d.setAttribute('data-mode', m);
+  if (m === 'dark') {
+    var q = function (n) { return document.querySelector('meta[name="' + n + '"]'); };
+    if (q('theme-color')) q('theme-color').setAttribute('content', '#131313');
+    if (q('color-scheme')) q('color-scheme').setAttribute('content', 'dark');
+  }
+  d.classList.add('js');
+  /* The logo's pixels settle in on load (site.js), unless the visitor asks for less motion. */
+  if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('fx', 'fx-wait');
+})();
+</script>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/release.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html" aria-label="omarkable, home">
+      <svg class="brand-mark" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false"><path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/><path class="m-accent" d="M880 0L1200 320H880Z"/><path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/><circle class="m-ink" cx="440" cy="480" r="80"/><path class="m-accent-line" d="M690 410L790 480L690 550"/><path class="m-ink-line" d="M440 720Q600 860 760 720"/></svg>
+      <span>omarkable</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#dualboot">Dual boot</a>
+      <a href="install.html">Install</a>
+      <a href="guide.html">Guide</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <div class="looks">
+      <div class="look" role="group" aria-label="Look of this page: Color or Paper. Press T to go through the four looks.">
+        <button type="button" data-look="color" aria-pressed="true"><span class="swatch" aria-hidden="true"><i></i><i></i><i></i></span>Color</button>
+        <button type="button" data-look="paper" aria-pressed="false">Paper</button>
+        <kbd class="look-key" aria-hidden="true" title="Press T to switch">T</kbd>
+      </div>
+      <div class="shade" role="group" aria-label="Light or dark page">
+        <button type="button" data-shade="light" aria-pressed="true" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        <button type="button" data-shade="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8Z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <a class="gh-icon" href="https://github.com/peconi/omarkable" aria-label="omarkable on GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-top" aria-labelledby="page-title">
+    <div class="wrap page-top-in">
+      <div class="mark-box page-mark" data-wink-trigger aria-hidden="true">
+        <svg class="mark wink first" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false" data-wink>
+            <g class="m-head">
+              <path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/>
+              <path class="m-accent" d="M880 0L1200 320H880Z"/>
+              <path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/>
+              <circle class="m-ink m-eye-l" cx="440" cy="480" r="80"/>
+              <circle class="m-ink m-eye-r" cx="745" cy="480" r="80"/>
+              <path class="m-accent-line m-wink" d="M690 410L790 480L690 550"/>
+              <path class="m-ink-line m-smile" d="M440 720Q600 860 760 720"/>
+            </g>
+          </svg>
+      </div>
+      <div class="page-title-box">
+        <h1 id="page-title" class="page-title">Commands</h1>
+        <p class="page-lede">Every command omarkable adds: what it does, where it runs, and the help it prints. Settings, the bar and the menus run these same commands.</p>
+      </div>
+    </div>
+  </section>
+
+<section class="doc doc-first doc-toc">
+    <div class="wrap">
+      <nav class="toc" aria-labelledby="toc-title">
+        <div class="toc-head"><h2 class="small-title toc-label" id="toc-title">On this page</h2><p class="toc-hint">Most commands run in a terminal on the tablet. The last group runs on your computer, from the omarkable folder.</p></div>
+        <ol class="toc-list"><li><a href="#everyday"><span>Everyday</span></a></li><li><a href="#display"><span>Display and power</span></a></li><li><a href="#network"><span>Network and devices</span></a></li><li><a href="#updates"><span>Updates and recovery</span></a></li><li><a href="#apps"><span>Apps</span></a></li><li><a href="#install"><span>Install from your computer</span></a></li></ol>
+      </nav>
+    </div>
+  </section>
+
+  <section id="everyday" class="doc band" aria-labelledby="everyday-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="everyday-title">Everyday</h2>
+        <p>12 commands.</p>
+      </div>
+      <div class="cmd-list">
+        <div class="cmd" id="omarkable">
+          <h3><code>omarkable</code></h3>
+          <p>The omarkable command: update, version, SSH keys, and a PIN reset for root. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable --help"><code>omarkable: the omarkable command inside the omarkable root (full mode&#x27;s system, the light-mode
+session&#x27;s terminal). On the reMarkable side of light mode, /home/root/omarkable/bin/omarkable is the
+session launcher and knows the same update verbs.
+
+  omarkable update [OPTIONS]       update omarkable (omarkable-update: --yes, --channel C, --from FILE,
+  omarkable --update [OPTIONS]     --rollback, --system, --kernel, --dry-run; see omarkable-update --help)
+  omarkable update tui             the touch menu (Omarchy menu &gt; Update &gt; omarkable)
+  omarkable update check           is there a newer version? (omarkable-update check; no PIN asked)
+  omarkable --version              the installed version
+  omarkable pin reset              root only (SSH from the computer you installed from): forget the
+  omarkable pinreset, resetpin     PIN; the lock screen asks for a new one on the tablet at once, and
+  omarkable pin --reset            that new PIN unlocks it. Nothing else changes
+  omarkable pin restore            root only: undo the reset while no new PIN is set
+  omarkable pin status             is a PIN set, or a reset waiting for a new one?
+  omarkable keys list|remove N     the SSH keys that may log in as root (omarkable-keys)
+Root runs the updater directly; the session user through sudo (it asks for the PIN where one is set).</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-light">
+          <h3><code>omarkable</code></h3>
+          <p>Light mode&#x27;s launcher on the reMarkable side: start and stop the desktop, status, update. <span class="cmd-where">Tablet: light mode, reMarkable side (root over SSH)</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable --help"><code>omarkable: light-mode session launcher (runs on the stock reMarkable OS as root).
+
+  omarkable start [--timeout SECS]   stop the reMarkable UI (xochitl) and start the desktop
+  omarkable stop                     end the desktop and give the reMarkable UI back
+  omarkable status                   session, xochitl and chroot state
+  omarkable exec CMD [ARGS...]       run CMD in the running session as the session user
+                                     (screenshots: omarkable exec grim /tmp/shot.png)
+  omarkable test-headless [SECS]     start sway off-screen (xochitl keeps running), open a
+                                     terminal, take a screenshot, measure memory, stop again
+                                     (exit 3 = skipped because another sway runs in the chroot)
+  omarkable --version                the omarkable version in the root (v1.0.612-3eae645)
+  omarkable update [OPTIONS]         update omarkable with the root&#x27;s updater (omarkable-update:
+                                     --yes, --channel C, --from FILE, --rollback, --system;
+                                     docs/update.md); restarts a running session when needed
+  omarkable --update [OPTIONS]       the same
+  omarkable pin reset|restore|status forget a forgotten PIN: the lock screen asks for a new one at
+  omarkable pinreset, resetpin       once (the root&#x27;s omarkable pin; restore undoes it)
+  omarkable keys list|remove N       the SSH keys that may log in as root here
+
+The session runs as the transient systemd unit omarkable-session.service. Its ExecStopPost
+restarts xochitl after systemd has killed every process of the session, so the reMarkable UI
+comes back on a clean exit, on any crash and on `omarkable stop`, also if this script itself
+is killed. Settings: $OMK_HOME/state/session.conf (see docs/rootfs.md).</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-grid">
+          <h3><code>omarkable-grid</code></h3>
+          <p>The touch app grid and the Settings screen. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-grid --help"><code>omarkable-grid: the touch launcher and Settings screen of the omarkable session.
+
+  omarkable-grid [apps]       full-screen grid of the installed apps
+  omarkable-grid settings [TAB]
+                              Settings, opened on TAB (general, display, network, bluetooth, usb,
+                              update; without one, the last tab used). Six tabs: General (style,
+                              keyboard, hand, tools, help, time zone, PIN, power menu), Display &amp; power
+                              (refresh level, color, rotation, interface size, menu text, power
+                              profile, auto-sleep, front light), Network (Wi-Fi: On, Off, the networks
+                              and joining one; Wake on LAN), Bluetooth (On, Off, scan, pair with the
+                              passkey shown, connect, disconnect, forget), USB (what the cable offers
+                              a computer) and Update (omarkable: version, channel, last check, check,
+                              update, roll back, the daily check; Omarchy: version, channel, last
+                              system update, upstream&#x27;s check and upstream&#x27;s own update)
+  omarkable-grid update       Settings, opened on the Update tab (also `settings update`)
+  omarkable-grid wifi         Settings, opened on the Network tab
+  omarkable-grid bluetooth    Settings, opened on the Bluetooth tab
+  omarkable-grid power        Settings, opened on the Display &amp; power tab (the battery status item)
+  omarkable-grid goodbye      the lock screen artwork, then the session ends (power off)
+  omarkable-grid sleep        the sleep screen (the lock screen artwork) until `omarkable-grid wake`
+                              (omarkable-display shows it before the tablet suspends)
+  omarkable-grid palm auto|on omarkable-display&#x27;s palm rejection changed outside Settings (the
+                              reMarkable key, the command line): an open Settings page on General
+                              redraws its Palm rejection row; nothing opens, nothing without a resident grid
+  omarkable-grid --daemon     stay resident and hidden: the calls above then only show or hide it
+
+Opened by the Apps and Settings buttons and the status items of the bar, Super+Space (apps) and
+Super+Ctrl+Escape (settings). A second call while one is open closes it; a call for the other page
+replaces it.
+
+The session starts one resident grid (--daemon, from omarkable-session-init): a call then sends its
+page name over $XDG_RUNTIME_DIR/omarkable-grid.sock and the hidden window is shown at once, instead of
+Python and GTK starting for every tap (2.3 s). Without a resident grid a call runs a grid of its own.
+
+GTK3 with gtk-layer-shell on the overlay layer, covering the whole output (the bar too). Tiles are
+176 x 160 logical px, 352 x 320 panel pixels (39 x 36 mm at 229 ppi), names at 22 px (cap height
+3.6 mm, for arm&#x27;s length), glyphs from JetBrainsMono
+Nerd Font, black on white, no animations. Finger (wl_touch), pen (tablet-v2) and mouse all work;
+Escape closes; typing filters the app grid and Return starts the first match. An app starts
+detached in sway&#x27;s session and the grid closes.</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-keybindings">
+          <h3><code>omarkable-keybindings</code></h3>
+          <p>The key bindings in large type (Super+K). <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-keybindings --help"><code>omarkable-keybindings: the key bindings, grouped, in large text for the e-ink screen (Super+K).
+
+  omarkable-keybindings            open the screen in its own full-screen window; a second call
+                                   (Super+K again) closes it
+  omarkable-keybindings --screen   draw the screen in the current terminal
+  omarkable-keybindings --print    the same list as plain text
+  omarkable-keybindings --sway     the sway bindings the list names, one per line (tests)
+
+Super reads as Cmd in Mac style (OMK_CMD_STYLE=mac in state/session.conf). The last group lists the
+user&#x27;s own bindsym lines from ~/.config/sway/config. On the screen: q, Esc, Return or a tap on Close
+closes it, T or a tap on Tour starts the shortcut tour, arrows or a tap on the page link turn pages
+when the list needs more than one.</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-firstrun">
+          <h3><code>omarkable-firstrun</code></h3>
+          <p>The first-run questions again, or only the PIN or the time zone. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-firstrun --help"><code>omarkable-firstrun: the first-run wizard, inside the sway session. Like reMarkable&#x27;s own first
+start it shows the omarkable logo, then asks a 6-digit PIN (or a passphrase, or no PIN for now),
+the keyboard shortcut style (Mac: the Cmd key is Super, or PC: Ctrl plus a Super key), the Super key
+(PC style), the keyboard layout, the writing hand and the time zone, then offers a short tour of the
+shortcuts.
+
+  omarkable-firstrun --startup       session start: the wizard on the first start, else omarkable-lock
+  omarkable-firstrun [--if-needed]   the wizard, only when state/firstrun.done is missing
+  omarkable-firstrun --reconfigure   change the PIN and the answers (asks the current PIN first,
+                                     or sets a first one when none was set)
+  omarkable-firstrun --pin           only the PIN: set one, or change it after the current one
+                                     (Settings &gt; General &gt; PIN, Omarchy menu &gt; Setup &gt; Change PIN)
+  omarkable-firstrun --remove-pin    remove the PIN after the current one (Settings &gt; General &gt; PIN)
+  omarkable-firstrun --tour          the shortcut tour again (Settings &gt; Help, the Super+K screen)
+  omarkable-firstrun --timezone      only the time zone question (Settings, the Omarchy menu)
+  omarkable-firstrun --status        print &quot;done&quot; or &quot;needed&quot;
+
+The wizard opens its own fullscreen foot window (app_id omarkable-firstrun, config/firstrun/foot.ini).
+Started from inside a terminal it runs in that terminal instead. Answers are saved by
+omarkable-firstrun-root (through sudo) to state/ (/var/lib/omarkable/state in the chroot):
+session.conf keys OMK_MOD_KEY, OMK_CMD_STYLE, OMK_HANDEDNESS, OMK_XKB_LAYOUT, OMK_TIMEZONE,
+pin.hash (mode 0600, only when a PIN was chosen), firstrun.done.
+Exit 0 when the answers were saved or nothing was needed, 1 otherwise.
+set -u</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-keyboard">
+          <h3><code>omarkable-keyboard</code></h3>
+          <p>The Type Folio&#x27;s shortcut style and Super key: show, describe, apply. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-keyboard --help"><code>omarkable-keyboard: the Type Folio modifier mapping chosen in the first-run wizard.
+
+  omarkable-keyboard options        print the xkb_options for the current settings
+  omarkable-keyboard sway-config    print the sway `input type:keyboard` block (the launcher
+                                    writes it into /etc/omarkable/session.conf before sway starts)
+  omarkable-keyboard apply          apply the settings to the running sway (wizard, Settings, and
+                                    sway&#x27;s exec_always, so a `swaymsg reload` keeps them)
+  omarkable-keyboard show           the style, the Super key and the xkb options
+  omarkable-keyboard describe       one line for people: what the shortcut keys do</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-theme">
+          <h3><code>omarkable-theme</code></h3>
+          <p>The e-ink themes and their backgrounds. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-theme --help"><code>omarkable-theme: e-ink themes for the Omarchy Shell session.
+
+Every theme comes in two variants, and the color level picks one (state/session.conf OMK_COLOR: off
+means paper, any other level color):
+
+  paper  grayscale-safe: white page, black text, no meaning in hue alone, no light-gray text, flat
+         fills only (the panel draws fast updates in black and white with ordered dithering, so a
+         tinted page or a gray text color turns into dots)
+  color  the same page and text, plus a muted accent and terminal palette the color panel
+         reproduces (the bridge draws color only where the color level puts a zone)
+
+The themes are omarkable&#x27;s own (rootfs/themes/omarkable.toml) and a curated set of Omarchy&#x27;s
+(rootfs/themes/*.toml name the upstream folder): their palettes are derived on the tablet from
+upstream&#x27;s colors.toml, so no upstream file is copied into omarkable. Each becomes an Omarchy theme
+folder in ~/.config/omarchy/themes/&lt;folder&gt; (colors.toml, a few shell.toml sections, its
+backgrounds), switched with Omarchy&#x27;s own omarchy-theme-set; omarkable&#x27;s parts (wallpaper, terminal
+colors, GTK selection colors, lock screen, app grid, bar accent) follow from
+~/.local/state/omarkable/theme/current.json.
+
+  omarkable-theme list                    id, folder, installed or missing, name
+  omarkable-theme current                 the current theme as JSON
+  omarkable-theme install [--quiet]       write every theme folder (the variant of the color level);
+                                          set the omarkable theme once on a new profile; fast when
+                                          nothing changed
+  omarkable-theme set NAME [--variant V]  switch live (NAME: id, folder or name); V auto|paper|color
+  omarkable-theme variant [auto|paper|color]  the current theme again in the variant of the color level
+  omarkable-theme sync                    omarkable&#x27;s own parts only (Omarchy&#x27;s theme-set hook)
+  omarkable-theme refresh                 the current theme&#x27;s art again (after a branding style change)
+  omarkable-theme art ID VARIANT          after a switch: the chosen background first (shown the moment it is
+                                          made), then its portrait file and the lock screens, then a prebuild
+  omarkable-theme background [current|list|next|prev|set NAME]
+                                          the current theme&#x27;s backgrounds, Omarchy&#x27;s way: the user&#x27;s
+                                          own pictures, then the theme&#x27;s; next shows the next one
+  omarkable-theme backgrounds build [ID ...|all] [--variant paper|color|both] [--offline]
+                                          make every background up front (Omarchy&#x27;s own stills
+                                          from the installed package; the brand wallpapers)
+  omarkable-theme backgrounds credits     every picture with its credit and license
+  omarkable-theme backgrounds prebuild    make every background file ahead of time, on idle CPU only
+                                          (resumable; exits at once while another one runs; log:
+                                          ~/.local/state/omarkable/theme/backgrounds.log)
+  omarkable-theme backgrounds kick        start that prebuild detached (as the session user when root
+                                          runs it: the pacman hook after omarchy-themes-backgrounds changes)
+  omarkable-theme bar-tone top SIZE TEXT BACKGROUND [--background FILE] [--screen WxH]
+                                          a Transparent bar&#x27;s glyph color over the shown wallpaper:
+                                          #ffffff on a dark strip, #000000 on a light one (the
+                                          omarchy-bar-text-color shim; prints TEXT when it cannot tell)
+  omarkable-theme bar-mark FILE           a white copy of a black bar picture (the logo over a dark strip)
+  omarkable-theme palette ID VARIANT      print the generated colors.toml (tests)
+  omarkable-theme menu-rows               the Omarchy menu rows for Style &gt; Theme (JSONC lines)
+  omarkable-theme size                    bytes per installed theme folder</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-launch">
+          <h3><code>omarkable-launch</code></h3>
+          <p>Open a terminal, an editor, a file manager or the browser (Omarchy&#x27;s app keys). <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-launch --help"><code>usage: omarkable-launch tmux|editor|files|browser</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-osk">
+          <h3><code>omarkable-osk</code></h3>
+          <p>Show, hide or toggle the on-screen keyboard. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-osk --help"><code>omarkable-osk: the on-screen keyboard (wvkbd) for touch typing, started hidden; toggle it from the
+bar or with Super+Ctrl+K.
+
+  omarkable-osk [toggle]   show it, or hide it when it is shown (starts it first when needed)
+  omarkable-osk show|hide  show or hide it
+  omarkable-osk start      start it hidden</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-screenshot">
+          <h3><code>omarkable-screenshot</code></h3>
+          <p>A screenshot of the whole screen into ~/Pictures and the clipboard. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-screenshot --help"><code>omarkable-screenshot: a screenshot of the whole desktop into ~/Pictures (and the clipboard).
+
+  omarkable-screenshot   save ~/Pictures/screenshot-YYYYmmdd-HHMMSS.png, copy it, print its path</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-bar">
+          <h3><code>omarkable-bar</code></h3>
+          <p>Restart, hide or show the status bar, or open the Omarchy menu. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-bar --help"><code>omarkable top bar and desktop shell. OMK_SHELL in state/session.conf picks it:
+  omarchy (default)  upstream&#x27;s Omarchy Shell (Quickshell, Qt Quick&#x27;s software renderer): bar, Omarchy
+                     menu, notifications, with omarkable&#x27;s tablet profile (omarkable-shell-profile)
+  waybar             the fallback: waybar with the user&#x27;s config if present, else omarkable&#x27;s, with
+                     the branding images (mark and wordmark, @2x files on the scale-2 output)
+omarchy falls back to waybar by itself when Omarchy Shell is not installed.
+
+  omarkable-bar               run the bar once (foreground)
+  omarkable-bar --supervise   keep it running: restart it whenever it exits (sway autostart)
+  omarkable-bar restart       restart the bar (the supervisor starts a fresh one)
+  omarkable-bar toggle        hide or show the bar (Super+Shift+Space)
+  omarkable-bar menu [ROUTE]  open the Omarchy menu at ROUTE (root, system, ...); with waybar:
+                              Settings, or the fuzzel system menu for ROUTE system
+  omarkable-bar kind          print the shell in use: omarchy or waybar</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-version">
+          <h3><code>omarkable-version</code></h3>
+          <p>The omarkable version this tablet runs. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-version --help"><code>omarkable-version: the omarkable version this system runs. The one source is the VERSION file
+beside the root&#x27;s omarkable files (/usr/local/share/omarkable/VERSION, one line vTRAIN.N-SHA7, for
+example v1.0.612-3eae645), which the host installer and the dev loop write from tools/version.sh;
+the tablet has no .git. POSIX sh: it also runs from the stock side (BusyBox) with --root.
+
+  omarkable-version                      v1.0.612-3eae645
+  omarkable-version --pretty             omarkable v1.0.612-3eae645
+  omarkable-version --train | --n | --sha | --id      1.0 | 612 | 3eae645 | 1.0.612
+  omarkable-version --json               {&quot;version&quot;:&quot;v1.0.612-3eae645&quot;,&quot;train&quot;:&quot;1.0&quot;,&quot;n&quot;:612,...}
+  omarkable-version --os-release         /etc/os-release as it should read: rootfs/os-release with
+                                         PRETTY_NAME=&quot;omarkable v1.0.612-3eae645&quot;,
+                                         VERSION=&quot;1.0.612 (3eae645)&quot;, VERSION_ID=1.0.612, BUILD_ID=3eae645
+  omarkable-version --write-os-release   write that to /etc/os-release when it differs (setup, the
+                                         pacman hook, install-light.sh); refuses the stock OS&#x27;s file
+  --root DIR                             the root at DIR (light mode from the stock side)
+Exit: 0; 1 no VERSION file or not a version (the os-release forms then keep rootfs/os-release&#x27;s
+lines and exit 0); 2 usage; 3 refused (the target is the reMarkable OS&#x27;s own os-release).
+ROOT=
+WHAT=version</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="display" class="doc" aria-labelledby="display-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="display-title">Display and power</h2>
+        <p>8 commands.</p>
+      </div>
+      <div class="cmd-list">
+        <div class="cmd" id="omarkable-display">
+          <h3><code>omarkable-display</code></h3>
+          <p>Display and power settings, live: refresh level, color, rotation, size, power profile, sleep. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-display --help"><code>omarkable-display: the tablet&#x27;s display and power settings, live in the running session.
+
+  omarkable-display daemon        the session daemon (omarkable-session-init starts it)
+  omarkable-display status        the current state as JSON
+  omarkable-display level calm|balanced|crisp|next
+                                  refresh level: when the panel&#x27;s cleanup redraws run (bridge timings);
+                                  calm until you choose another
+  omarkable-display color bar|wallpaper|apps on|off
+                                  what is in color, three ticks (Settings &gt; Display &amp; power &gt; Color):
+                                  the status bar, the wallpaper wherever no window covers it, the color
+                                  apps&#x27; windows. New installs tick Apps only
+  omarkable-display color off|toggle
+                                  off: the bar and the wallpaper unticked (apps stay as they are);
+                                  toggle: everything off, or back to the ticks before (OMK_COLOR_LAST)
+  omarkable-display color bar|wallpaper|all|next
+                                  the color levels of older builds: the bar, the bar and the wallpaper,
+                                  everything (all = the three ticks and every window a color app)
+  omarkable-display color-apps auto|all|off
+                                  which windows count as color apps: auto = the list below, all = every
+                                  window (&quot;All apps&quot; in the list&#x27;s editor), off = none (Apps unticked)
+  omarkable-display color-apps [edit]|list|known|add APP|remove APP|reset
+                                  the color apps: omarkable&#x27;s list (OMK_COLOR_APP_LIST: drawing, image,
+                                  PDF and comic apps, the photo viewer, the browser, About this tablet)
+                                  with your additions and removals on top (OMK_COLOR_APPS_ADD and
+                                  OMK_COLOR_APPS_REMOVE), so an app omarkable adds later still comes
+                                  unless you removed it; reset drops yours. edit (or no word) is a TUI
+                                  with a checkbox per known app; known prints them as JSON (Settings)
+  omarkable-display rotation auto|locked|toggle
+                                  follow the motion sensor, or keep the orientation shown now
+  omarkable-display keyboard-landscape on|off
+                                  the Type Folio attached keeps the folio&#x27;s landscape orientation
+  omarkable-display profile saver|balanced|performance
+                                  power profile (CPU limits, Wi-Fi power save, Bluetooth, refresh
+                                  level, bar timers)
+  omarkable-display size compact|medium|large|next
+                                  Interface size: sway&#x27;s output scale 1.5, 1.75 or 2 (everything on
+                                  screen: bar, app grid, Settings, terminals, browser, keyboard)
+  omarkable-display menu-text small|medium|large
+                                  Menu text: Omarchy Shell&#x27;s font base (the Omarchy menu, its panels
+                                  and notifications; the bar keeps its size)
+  omarkable-display bar transparent|solid
+                                  Status bar: the wallpaper shows through the bar, or the theme&#x27;s
+                                  background color behind it (upstream&#x27;s bar background none|opaque)
+  omarkable-display autosleep 5|15|30|45|60|off   (off = never)
+                                  sleep after that many idle minutes (full mode)
+  omarkable-display wake-net on|off
+                                  Wake from the network: Wake-on-WLAN armed for each sleep, so a
+                                  magic packet or an SSH attempt wakes the tablet (full mode; off by
+                                  default, and on by itself while an agent&#x27;s stay-awake hold is set)
+  omarkable-display palm auto|on|next
+                                  palm rejection: auto = touch pauses while the pen is near (libinput&#x27;s
+                                  own pen and touch arbitration), on = touch off (pen and keys only);
+                                  next switches between them (the reMarkable key, tapped alone) and
+                                  shows an Omarchy notification &quot;Palm rejection: Auto&quot; or &quot;... On&quot;
+  omarkable-display sleep [SECS]  sleep now: the sleep screen, then suspend to RAM (full mode); wakes
+                                  on the power key and on opening the folio (SECS: also on the RTC
+                                  alarm after that many seconds, for tests)
+  omarkable-display power-key     the power key: sleep in full mode, else the lock screen
+  omarkable-display orient landscape|portrait|landscape-flipped|portrait-flipped|sensor
+                                  act as if the motion sensor reported this (tests); sensor = the
+                                  real sensor again
+  omarkable-display reapply       orientation and color zones again (sway runs it after a reload)
+
+The daemon owns the state: commands go to it over $XDG_RUNTIME_DIR/omarkable-display.sock; it
+writes $XDG_RUNTIME_DIR/omarkable-display.json for the bar and Settings, keeps the choices in
+state/session.conf (through omarkable-settings-root) and talks to the panel bridge through its
+control FIFO (docs/bridge.md). Without a running daemon a command only saves the setting.
+
+How each part works (docs/rootfs.md &quot;Display and power settings&quot;):
+- Refresh level: the bridge&#x27;s idle-ms, max-age-ms and full-after (docs/hardware.md 8.5).
+- Color: sets of rectangles for the bridge in compositor pixels (docs/bridge.md, bridge 0.5.0):
+  zones (always color: the bar&#x27;s strip when ticked, the color apps&#x27; windows), wallpaper (the
+  workspace when ticked) and covers (every other window). The bridge decides per change: a key typed
+  in a terminal stays black and white even over a color wallpaper, and what a closed window uncovers
+  gets one color pass. It draws color only where the image really holds color. An older bridge gets
+  the visible wallpaper as zones (zones_for).
+- Rotation: the motion sensor&#x27;s orientation events (a root helper reads them), the Type Folio&#x27;s
+  presence from sway&#x27;s input list; a change switches the headless output between 2160x1620 and
+  1620x2160, the touch and pen matrices and the bridge&#x27;s rotation together, behind the bridge&#x27;s
+  hold, so the panel gets one full refresh instead of the steps in between.
+- Interface size: `output HEADLESS-1 scale S` behind the bridge&#x27;s hold (one full refresh), saved
+  as OMK_SCALE, which omarkable-session-conf gives sway at every session start. Qt (the shell),
+  foot and Brave draw at a fractional scale themselves (wp-fractional-scale); GTK 3 (the grid,
+  Settings) draws at 2 and sway shrinks it, always with bilinear filtering whatever `scale_filter`
+  says (the output reports &quot;nearest&quot; only at a whole scale, where nothing is resampled): on the
+  panel the grid&#x27;s text at Medium has no dropped strokes and fewer gray edge pixels than Qt&#x27;s own
+  (0.46 against 0.57 per black pixel; 0.27 at Large).
+- Menu text: OMK_MENU_TEXT, turned into [font] base-size of ~/.config/omarchy/shell.toml by
+  omarkable-shell-profile; Omarchy Shell watches that file and reflows at once.
+- Status bar: OMK_BAR_BACKGROUND, turned into shell.json&#x27;s bar.background (transparent: &quot;none&quot;, as
+  upstream ships it; solid: &quot;opaque&quot;) by omarkable-shell-profile --bar; the shell watches the file.
+- Auto-sleep: swayidle runs `omarkable-display sleep` after the chosen idle time.</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-refresh">
+          <h3><code>omarkable-refresh</code></h3>
+          <p>A full refresh now, or the panel&#x27;s refresh policy. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-refresh --help"><code>usage: omarkable-refresh [full|clean|cycle|auto|fast|quality]</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-power">
+          <h3><code>omarkable-power</code></h3>
+          <p>Lock, restart, power off, or go to the reMarkable software. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-power --help"><code>omarkable-power: the power menu&#x27;s actions, shared by the Omarchy menu (System), Settings
+(omarkable-grid) and the keys. The menus ask for the confirmation; this command does not.
+
+  omarkable-power lock         lock the session (omarkable-lock: the PIN screen)
+  omarkable-power reboot       restart the tablet
+  omarkable-power remarkable   go to the reMarkable software
+  omarkable-power poweroff     power the tablet off
+  omarkable-power mode         print light or full</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-lock">
+          <h3><code>omarkable-lock</code></h3>
+          <p>Lock the screen until the PIN is entered. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-lock --help"><code>omarkable-lock: lock the desktop until the PIN (or passphrase) is entered, on the large number pad
+(touch, pen) or the keyboard. Run it inside the sway session on start and on wake.
+
+- Nothing set up yet (no state/firstrun.done or no PIN): exits 0 at once.
+- Already locked: exits 0 (one lock at a time).
+- Switches sway to the mode &quot;omarkable-locked&quot; (config/firstrun/sway.conf, which has no desktop
+  bindings) and shows a fullscreen foot window (app_id omarkable-lock); if that window dies it comes
+  back. Only the right PIN ends the loop and returns sway to the &quot;default&quot; mode.
+- Nothing covers it: sway draws layer-shell overlays (Omarchy Shell&#x27;s menus, the bar&#x27;s panels, the
+  apps grid, notifications; fuzzel in the waybar fallback) above any fullscreen window, so while the
+  lock is up it (1) writes its pid to $XDG_RUNTIME_DIR/omarkable-locked, which makes omarkable&#x27;s
+  omarchy-shell shim refuse every call that would open something; (2) closes what is open (Omarchy
+  Shell&#x27;s hideAll, fuzzel, wmenu) when it locks and whenever its window comes back; (3) turns on
+  Omarchy Shell&#x27;s Do Not Disturb, so notifications wait in the list instead of popping up over it,
+  and turns it off again after the right PIN (only when it was off before; a mark in
+  ~/.local/state/omarkable/lock-dnd survives a crash, so a later unlock still restores it); (4) every
+  2 s closes what took the keyboard anyway (sway&#x27;s seat focus is 0 while a layer surface holds it),
+  and cancels Omarchy Shell&#x27;s authentication dialog with Escape when it is what holds it.
+- Never a way to lose the tablet: the lock lives inside the omarkable session only, and restarting
+  the tablet always returns to the stock reMarkable software (the screen says so in small print).</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-gpu">
+          <h3><code>omarkable-gpu</code></h3>
+          <p>Graphics acceleration: what runs now, or switch the GPU on or off. <span class="cmd-where">Tablet: full mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-gpu --help"><code>omarkable-gpu: Graphics acceleration in full mode (Settings &gt; Display &amp; power).
+
+  omarkable-gpu status        what runs now: the kernel the slot starts, the device tree, the GPU
+                              (etnaviv render node), the renderer sway was started with
+  omarkable-gpu status --json the same for the Settings screen, one JSON object
+  omarkable-gpu renderer      pixman or gles2: what the full-mode session starts sway with
+                              (read by /usr/lib/omarkable/full/session before each start)
+  omarkable-gpu on|off        switch, in a terminal: on = the omarkable-gpu kernel (omarkable&#x27;s
+                              kernel with the device trees that switch the Vivante GPU on), off =
+                              the plain omarkable kernel. It shows omarkable-kernel&#x27;s plan, asks
+                              for the typed phrase KERNEL root_b, and restarts the tablet; that
+                              start gets one attempt, a failure falls back to the reMarkable.
+
+The GPU needs a kernel switch and a restart because only the device tree a kernel is started
+with can enable it (docs/full-mode.md section 14). Light mode keeps reMarkable&#x27;s kernel, so it
+has no GPU. Which renderer the session uses with the GPU on: OMK_RENDERER in
+/var/lib/omarkable/state/session.conf (auto, pixman or gles2). auto means pixman: the panel bridge
+reads every frame back into shared memory, and with the GLES2 renderer on etnaviv that readback
+made each update 2.6 times slower and cost sway 44 % more CPU (docs/hardware.md, GPU rows).
+MIT License, part of omarkable (https://github.com/peconi/omarkable).
+set -u</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-reboot">
+          <h3><code>omarkable-reboot</code></h3>
+          <p>Restart omarkable on the same slot (root). <span class="cmd-where">Tablet: full mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-reboot --help"><code>usage: omarkable-reboot [--yes]</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-reboot-to-remarkable">
+          <h3><code>omarkable-reboot-to-remarkable</code></h3>
+          <p>Restart into the reMarkable software; omarkable stays on its slot (root). <span class="cmd-where">Tablet: full mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-reboot-to-remarkable --help"><code>usage: omarkable-reboot-to-remarkable [--yes] [--no-reboot] [--warning]</code></pre>
+        </div>
+        <div class="cmd" id="tools-wake-tablet-sh">
+          <h3><code>tools/wake-tablet.sh</code></h3>
+          <p>Wake a sleeping tablet over Wi-Fi. <span class="cmd-where">Your computer (macOS or Linux)</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="tools/wake-tablet.sh --help"><code>wake-tablet.sh: wake a sleeping omarkable tablet over Wi-Fi. Needs Settings &gt; General &gt; Wake from
+the network on the tablet (full mode), or an agent&#x27;s stay-awake hold, which turns it on by itself.
+
+  tools/wake-tablet.sh [--via HOST | --local] [--magic-only | --tcp-only] [--wait SECS]
+  tools/wake-tablet.sh --setup TABLET_SSH_HOST [--via HOST]
+
+Sends a magic packet (UDP port 9, to the broadcast address and the tablet&#x27;s IP) and a TCP
+connection attempt to the tablet&#x27;s SSH port (reMarkable&#x27;s Wi-Fi driver wakes the tablet on any TCP
+frame), from this computer or, with --via HOST, from HOST over ssh (a computer on the tablet&#x27;s
+network, for example the Mac mini: `--via macmini`). Only `ssh HOST python3 -` runs there; the
+sender is tools/wake-tablet.py, fed on stdin. --wait SECS then waits until the tablet&#x27;s SSH port
+answers (exit 1 if it does not).
+
+The tablet&#x27;s Wi-Fi MAC and IP come from a private config outside the repository, never from the
+command line and never committed (the MAC identifies one tablet):
+  ${OMK_WAKE_CONF:-$HOME/.config/omarkable/wake.conf}, mode 600, lines KEY=value:
+  MAC (required), IP, VIA (default sending host), BROADCAST (default 255.255.255.255),
+  PORT (default 9), SSH_PORT (default 22).
+--setup TABLET_SSH_HOST writes it: reads the address and IP of the tablet&#x27;s Wi-Fi interface over
+ssh while the tablet is awake, and saves them without printing them.
+
+Exit status: 0 sent (and, with --wait, the tablet answered), 1 no answer or ssh failed, 2 usage
+or config error. Runs on macOS (bash 3.2) and Linux.</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="network" class="doc band" aria-labelledby="network-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="network-title">Network and devices</h2>
+        <p>5 commands.</p>
+      </div>
+      <div class="cmd-list">
+        <div class="cmd" id="omarkable-bt">
+          <h3><code>omarkable-bt</code></h3>
+          <p>Bluetooth keyboards, mice and headphones: scan, pair, connect, forget. <span class="cmd-where">Tablet: full mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-bt --help"><code>omarkable-bt: Bluetooth keyboards, mice and other devices for omarkable.
+
+Usage (add --json to any command for machine output; the Settings page uses it):
+  omarkable-bt status            hardware, power, paired and connected devices
+  omarkable-bt on | off          bring Bluetooth up (and keep it on for later sessions) or down
+  omarkable-bt scan [SECONDS]    discover nearby devices (default 10 s); --all adds unnamed ones
+  omarkable-bt list              paired devices
+  omarkable-bt pair ADDR         pair, trust and connect; shows the passkey or PIN to type on a
+                                 keyboard (put the device in pairing mode first)
+  omarkable-bt connect ADDR | disconnect ADDR | forget ADDR
+  omarkable-bt bar [--follow]    status for the bar: waybar JSON (text, tooltip, class, alt);
+                                 --text for one plain line; --follow prints a line on each change
+  omarkable-bt autostart         (session) bring Bluetooth up when it was left on
+
+Light mode: talks to the stock OS&#x27;s bluetoothd (BlueZ) over the system bus that omk-chroot binds
+into the root; the host bus refuses the session user&#x27;s uid, so every command but `bar` re-runs itself
+as root through sudo (rule /etc/sudoers.d/40-omarkable-bluetooth). Hardware up/down is done by the
+stock-side helper omarkable-bt-hw (/home/root/omarkable/bt, reached through /proc/1/root).
+Full mode (a booted root with its own BlueZ): the radio comes up at boot (omarkable-bluetooth-hw.service
+loads the stock driver, bluetooth.service is upstream&#x27;s), and on/off is the rfkill soft block through
+upstream&#x27;s omarchy-bluetooth-power, the same switch the bar&#x27;s Bluetooth panel moves; systemd-rfkill keeps
+it across restarts.
+Paired HID devices reach sway through uhid: bluetoothd creates the input nodes, udev announces them and
+libinput adds them live.
+Exit codes: 0 ok, 1 failed, 2 usage, 3 Bluetooth is off.</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-nettui">
+          <h3><code>omarkable-nettui</code></h3>
+          <p>Wi-Fi, Bluetooth and audio in a terminal UI (impala, bluetui, wiremix). <span class="cmd-where">Tablet: full mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-nettui --help"><code>usage: omarkable-nettui wifi|bluetooth|audio</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-usbmode">
+          <h3><code>omarkable-usbmode</code></h3>
+          <p>What the USB-C cable offers a computer: the network, a drive, or your reMarkable files. <span class="cmd-where">Tablet: full mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-usbmode --help"><code>omarkable-usbmode: what the USB-C cable offers a Mac or PC. Full mode only (light mode leaves the
+cable to the reMarkable system, and its kernel has no USB drive function); Drive and reMarkable
+files need omarkable&#x27;s kernel v6.12.49-omk3 or later, which has that function built in.
+
+  omarkable-usbmode status [--json]    the current mode, the time left before the automatic
+                                       return, the drive and its files, the sizes that fit
+  omarkable-usbmode network            the USB network (default; the 10.11.99.1 link SSH uses)
+  omarkable-usbmode drive [--size MB]  a USB drive the computer can read and write: an exFAT image
+                                       on the reMarkable&#x27;s data partition, made on first use
+                                       (1024, 4096, 8192 or 16384 MB; 8 GB by default, less when
+                                       that would leave under 2 GB free); back in Network mode its
+                                       files are in ~/Drive on the tablet
+  omarkable-usbmode drive-resize MB [--plan|--yes]
+                                       another size, keeping the files (Network mode): a new drive,
+                                       the files copied and checked (count and sha256), then the
+                                       old drive deleted; smaller only when the files fit, with --yes
+  omarkable-usbmode drive-move         an older drive (FAT on the system slot) to an exFAT drive on
+                                       the data partition, its files copied and checked (also at
+                                       start and on the way back to Network)
+  omarkable-usbmode files              the reMarkable mirror (~/reMarkable) as a read-only USB
+                                       drive (a copy made in memory at each switch)
+                                       (refused until omarkable-rmsync sync has put the
+                                       library there: a restored pairing starts empty)
+  omarkable-usbmode keep               keep Drive or reMarkable files (stops the automatic return)
+  omarkable-usbmode drive-remove [--yes]
+                                       delete the drive and ~/Drive&#x27;s files (Network mode); without
+                                       --yes it only says what it would delete
+  omarkable-usbmode tui                the terminal menu (the same choices as Settings &gt; USB)
+  omarkable-usbmode boot               at start (omarkable-usbmode.service): ~/Drive mounted
+  omarkable-usbmode auto-return        run by the timer: back to Network unless kept
+
+Drive and reMarkable files drop the USB network, so each switch arms a timer first (a systemd
+timer, 120 s): unless Keep is tapped in Settings (or `keep` runs), the tablet goes back to Network
+by itself. A switch whose timer cannot be armed is refused. Runs as root; the session user gets
+here through sudo (/etc/sudoers.d/50-omarkable-usbmode). docs/usb.md has the design and tests.</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-tailscale">
+          <h3><code>omarkable-tailscale</code></h3>
+          <p>Tailscale&#x27;s daemon on the tablet. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-tailscale --help"><code>usage: omarkable-tailscale start|stop|status|autostart|mode|socket</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-speedtest">
+          <h3><code>omarkable-speedtest</code></h3>
+          <p>Omarchy&#x27;s network and disk speed tests, in large type. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-speedtest --help"><code>usage: omarkable-speedtest [network|disk]</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="updates" class="doc" aria-labelledby="updates-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="updates-title">Updates and recovery</h2>
+        <p>7 commands.</p>
+      </div>
+      <div class="cmd-list">
+        <div class="cmd" id="omarkable-update">
+          <h3><code>omarkable-update</code></h3>
+          <p>Update omarkable, check for a new version, or roll back. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-update --help"><code>omarkable-update: keep omarkable current on the tablet, in full and light mode. Runs inside the
+omarkable root (the booted slot, or the light chroot through `omarkable update` on the stock side).
+
+  omarkable update [--yes] [--channel C] [--dry-run] [--reinstall]
+                                 fetch the channel (default main: a branch name, or a tag), show the
+                                 installed and the new version and the changelog, ask, then apply it
+                                 the way the dev loop does (device/omk-apply.sh from the new tree), and
+                                 restart what changed
+  omarkable update --from FILE|DIR [--yes] [--allow-dirty]
+                                 the same from a payload a computer copied here (tools/push-update.sh)
+                                 or from a checkout; the way updates arrive with no network route to GitHub
+  omarkable update --rollback [--yes]    back to the version before the last update (run it again
+                                 to return); the previous files are kept until the next update
+  omarkable update --system [--yes] [--refresh]   Omarchy and the system packages: runs `omarchy update`,
+                                 Omarchy&#x27;s supported update (as the desktop&#x27;s user; root hands it to that user);
+                                 --refresh first moves every package to the channel&#x27;s versions (pacman -Syyuu,
+                                 marked as Omarchy&#x27;s), once after the package sources changed
+  omarkable-update system-channel [stable|rc|edge]   the packages&#x27; channel (Omarchy&#x27;s; default stable)
+  omarkable update --kernel              a newly pinned kernel (full mode): the existing kernel choice,
+                                 with its plan, the typed confirmation and one armed attempt
+  omarkable-update check [--quiet]       is there a newer version? exit 0 yes, 1 no, 2 the check failed
+                                 (also `omarkable update check`). Only a newer build of the channel is
+                                 offered: when the installed build is newer (a branch build), it says
+                                 so; going back takes `omarkable update --channel C` or --rollback
+  omarkable-update status [--json]       installed version, channel, last check, rollback (no network)
+  omarkable-update changelog             the changes the last check found
+  omarkable-update channel [NAME]        show, or switch to NAME (checked against the repository)
+  omarkable-update auto-check on|off|status   a daily check from the bar (on unless turned off; it never installs)
+  omarkable-update tui [rollback]        the touch menu (Omarchy menu &gt; Update &gt; omarkable, Settings &gt; Update);
+                                 rollback goes straight to the rollback (Settings &gt; Update &gt; Roll back)
+  omarkable-update bar                   the bar&#x27;s notice (empty unless an update waits); starts a due check
+
+How an update is fetched: a partial git clone of the repository (blobs only for the folders the
+tablet needs) kept in /var/lib/omarkable/update/repo, so git checks every object against its hash,
+the commit is exact, the changelog and the version (tools/version.sh of the fetched tree) come
+from the history, and the next fetch is small. The new tree is laid out by its own
+device/omk-tree.sh, checked (layout, every script parses, the version), the files it replaces are
+kept as /var/lib/omarkable/update/rollback, and only then does omk-apply swap them in. A failed
+apply puts the kept files back. /home/omk is never touched.
+Exit: 0 done (or up to date), 1 failed, 2 usage, 3 refused (not root, unknown or bad channel, a dirty
+or broken payload, another update running), 4 the repository cannot be reached (offline, or private).
+Test hooks: OMK_UPDATE_TEST_ROOT (prefix of every system path, no root needed), OMK_UPDATE_URL,
+OMK_UPDATE_APPLY, OMK_UPDATE_KERNEL_CMD, OMK_UPDATE_KERNEL_URL, OMK_UPDATE_OMARCHY_CMD, OMK_UPDATE_UI=plain.</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-pkg">
+          <h3><code>omarkable-pkg</code></h3>
+          <p>Install or remove packages the Omarchy way. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-pkg --help"><code>omarkable-pkg: install and remove packages from the Omarchy menu (Install &gt; Package, Remove &gt;
+Package, Update &gt; Packages) the Omarchy way, with what this tablet has.
+
+  omarkable-pkg install    refresh the package lists, then upstream&#x27;s omarchy-pkg-install (fzf over
+                           every package in the repositories, the selection installed with pacman)
+  omarkable-pkg remove     fzf over the explicitly installed packages, minus the ones the desktop
+                           itself needs; the selection removed with pacman -Rns
+  omarkable-pkg update     hands over to omarchy update, Omarchy&#x27;s supported update of Omarchy and every
+                           system package (a bare pacman -Syu is refused by Omarchy&#x27;s update guard)
+
+Why not upstream&#x27;s commands unchanged: omarchy-pkg-install reads the local package lists, which on
+a tablet that has not updated for a while name versions the mirrors no longer have (every download
+then fails with 404), and omarchy-pkg-remove lists packages with yay, which is not installed here.
+The repositories are the root&#x27;s own (Arch Linux ARM and Omarchy&#x27;s aarch64 repository, pacman.conf).</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-pacman">
+          <h3><code>omarkable-pacman</code></h3>
+          <p>The package sources for an Omarchy channel. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-pacman --help"><code>omarkable-pacman: this root&#x27;s package sources, the way upstream Omarchy sets them on aarch64: its
+pacman.conf and mirrorlist for a channel (stable by default: Omarchy&#x27;s tested snapshot of Arch Linux
+ARM on arm-stable-mirror.omarchy.org and its own packages at pkgs.omarchy.org/stable; rc and edge
+selectable), rendered from upstream&#x27;s templates (rootfs/config/pacman/omarchy-aarch64, copied from the
+pinned submodule by tools/pacman-templates.sh) plus omarkable&#x27;s lines in [options]:
+  - pacman&#x27;s download sandbox off (reMarkable&#x27;s kernel has no Landlock)
+  - full mode&#x27;s guard (NoExtract, IgnorePkg: the kernel, modules and firmware stay the stock slot&#x27;s),
+    carried over from the conf it replaces, and put back in full mode when that conf lost it (an Omarchy
+    migration that rewrote pacman.conf from upstream&#x27;s template; `omarchy update` runs omarkable&#x27;s
+    post-update hook, which runs `omarkable-pacman apply`)
+Signature checks stay upstream&#x27;s (SigLevel Required DatabaseOptional; archlinuxarm-keyring, Omarchy&#x27;s key).
+
+  omarkable-pacman render CHANNEL OUTDIR [CURRENT_CONF]   write OUTDIR/pacman.conf and OUTDIR/mirrorlist
+  omarkable-pacman apply [CHANNEL]        install them when they differ (keeps .omk-bak copies); the
+                                          channel defaults to the recorded one, else stable
+  omarkable-pacman channel [stable|rc|edge]   show, or switch (apply and record)
+  omarkable-pacman repair                 put omarkable&#x27;s [options] lines back into /etc/pacman.conf when
+                                          they are missing (the sandbox lines; full mode&#x27;s guard), changing
+                                          nothing else: never the template, the mirrors or the channel
+  omarkable-pacman status                 the channel and whether /etc/pacman.conf is the rendered one
+  omarkable-pacman keyring                trust Omarchy&#x27;s packaging key in pacman&#x27;s keyring when it is not
+                                          (only the pinned fingerprint, fetched from the Web Key Directory of
+                                          pkgs@omarchy.org, keys.openpgp.org as the fallback, then signed
+                                          locally, as upstream&#x27;s omarchy-update-keyring does). A fresh root needs
+                                          it before its first transaction: the [omarchy] repository signs
+                                          packages the stable channel takes (expat, wlroots)
+Exit: 0 done, 1 failed, 2 usage or unknown channel. OMK_PACMAN_TEMPLATES and OMK_UPDATE_TEST_ROOT: tests.
+set -u
+export LC_ALL=C</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-left-out">
+          <h3><code>omarkable-left-out</code></h3>
+          <p>Install what a base image left out (1Password, Claude Code) from their official sources. <span class="cmd-where">Tablet: full mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-left-out --help"><code>omarkable-left-out: install what a base image left out (docs/images.md section 4b). A base image built
+with --proprietary leave-out (tools/image/build.sh, the default) carries no third-party software we may
+not pass on (packages/proprietary.txt: 1Password, Claude Code) and lists it in
+/var/lib/omarkable/image-left-out.txt. This runs the apps&#x27; own installers again, as root, without
+that list, so they fetch those from their official sources exactly as the on-tablet install does
+([omarchy] for the packages). In full mode the large apps land on the
+data partition by omarkable-storage&#x27;s pacman hooks. The computer&#x27;s installer runs it after the first
+start when the tablet is online; offline, run it later on the tablet.
+
+  omarkable-left-out           show what is left out, then ask before installing
+  omarkable-left-out --yes     install without asking
+  omarkable-left-out --check   only show it (exit 0 when nothing is pending, 1 when something is)
+Environment: OMK_ROOT (a scratch root for the tests; empty on a tablet), OMK_USER (default omk).
+When every installer succeeds the list becomes image-left-out.done.</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-keys">
+          <h3><code>omarkable-keys</code></h3>
+          <p>The SSH keys that may log in as root: list, remove. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-keys --help"><code>  omarkable keys list                  every key: number, type, size, comment, fingerprint; the
+                                       installer&#x27;s own key (state/install.env) is marked
+  omarkable keys remove N [--yes]      take key number N away (asks first; --yes does not ask).
+                                       The last key is never removed: full mode accepts only keys,
+                                       so that would lock root out for good</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-kernel">
+          <h3><code>omarkable-kernel</code></h3>
+          <p>Which kernel this slot starts, and changing it (root). <span class="cmd-where">Tablet: full mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-kernel --help"><code>omarkable-kernel: which kernel this omarkable slot starts (reMarkable&#x27;s stock kernel,
+omarkable&#x27;s own, or omarkable&#x27;s own with the GPU switched on), and changing it. The same
+command as install-full.sh kernel on the reMarkable side; docs/full-mode.md section 14.
+  omarkable-kernel status
+  omarkable-kernel set stock|omarkable|omarkable-gpu   the plan (writes nothing)
+  omarkable-kernel set omarkable --execute --plan-id ID --confirm &quot;KERNEL root_b&quot;
+    changes /boot/fitImage and the module tree, records them in the slot&#x27;s manifests, arms one
+    attempt and restarts: a kernel that does not come up falls back to the reMarkable software.
+omarkable-gpu is omarkable&#x27;s kernel started with the device trees that switch the GPU on
+(fitImage-gpu of the same release, the same modules); omarkable-gpu switches between it and
+the plain kernel from Settings &gt; Graphics acceleration.
+omarkable&#x27;s kernel files must be in /var/lib/omarkable/kernel/&lt;tag&gt; (or --artifacts DIR);
+going back to the stock kernel needs nothing else (the slot keeps it as /boot/fitImage.stock).</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-storage">
+          <h3><code>omarkable-storage</code></h3>
+          <p>Where full mode keeps your home folder, and how much space is left (root). <span class="cmd-where">Tablet: full mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-storage --help"><code>omarkable-storage: where full mode keeps the session user&#x27;s home (docs/storage.md).
+
+The 4 GiB slot holds the system; the home of the session user (omk), with the reMarkable sync&#x27;s
+token and mirror, the browser&#x27;s profile and every cache, lives on the reMarkable&#x27;s own 48 GB data
+partition (the stock /home, encrypted with a key only this tablet&#x27;s CAAM unseals). Full mode opens
+it the way the reMarkable software does at every start: the stock tee-supplicant and homekey,
+run from the reMarkable slot mounted read-only, load the stock key, and dm-crypt maps the
+partition with it (never `keystore init` or `homecryptor`, which can provision keys or encrypt).
+Only omarkable/ on that partition is written: full-home/omk is bound to /home/omk,
+full-cache/pacman to /var/cache/pacman/pkg, and full-apps/&lt;dir&gt; to each app directory in
+data-apps.txt (Codex and 1Password, too large for the slot).
+
+  omarkable-storage status [--json]   where the home lives, free space, what is left in the slot
+  omarkable-storage setup             move /home/omk to the data partition (plan; then
+                                      --execute --plan-id ID --confirm &quot;HOME root_b&quot;)
+  omarkable-storage free-old          remove the old copy of /home/omk and the package cache
+                                      from the slot, after checking the copy and the reMarkable
+                                      sync (plan; then --execute --plan-id ID --confirm &quot;FREE root_b&quot;)
+  omarkable-storage apps              move the app directories of data-apps.txt that are still in
+                                      the slot to the data partition (plan; then --execute
+                                      --plan-id ID --confirm &quot;APPS root_b&quot;)
+  omarkable-storage retry             forget an earlier failed unlock and try again
+  omarkable-storage bar               one short warning for the bar (empty when all is well)
+  omarkable-storage boot | shutdown   omarkable-storage.service (at start and at shutdown)
+  omarkable-storage ensure-home       the session&#x27;s last check before it starts the desktop
+  omarkable-storage apps-guard        pacman hook before a transaction: refuse to write an app
+                                      directory of data-apps.txt while it is not bound; unbind a
+                                      bound file the transaction replaces
+  omarkable-storage apps-post         pacman hook after it: move a file entry pacman wrote into
+                                      the slot to the data partition, bind it
+
+The start never hangs and never stops the desktop: every step has a time limit, and when the
+data partition cannot be used the session gets a small temporary home (tmpfs) and the bar says
+so. A failed unlock is not retried at the next start (each failed key login counts against the
+reMarkable&#x27;s key store) until `omarkable-storage retry`.
+Exit codes: 0 done (or plan printed, or nothing to do), 2 usage, 3 refused by a check, 4 plan id
+mismatch, 5 confirmation missing or wrong, 6 a step or the check after it failed.</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="apps" class="doc band" aria-labelledby="apps-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="apps-title">Apps</h2>
+        <p>8 commands.</p>
+      </div>
+      <div class="cmd-list">
+        <div class="cmd" id="omarkable-pen">
+          <h3><code>omarkable-pen</code></h3>
+          <p>KOReader and Xournal++ with the tablet&#x27;s defaults. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-pen --help"><code>  omarkable-pen koreader [FILE]    KOReader: EPUB, PDF, CBZ, DjVu reader with highlights and notes
+  omarkable-pen notes [FILE]       Xournal++: handwritten notes and PDF annotation
+  omarkable-pen handedness         prints right or left (state/session.conf OMK_HANDEDNESS)</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-rmsync">
+          <h3><code>omarkable-rmsync</code></h3>
+          <p>The reMarkable cloud: pair, sync, upload. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-rmsync --help"><code>usage: omarkable-rmsync [-h] [--version]
+                        {pair,unpair,status,auto,background,ls,get,put,sync,new,append-page,add-layer,rename,move,mkdir,edit,write-back,restore,backups,tui,open}
+                        ...
+
+the reMarkable cloud on omarkable
+
+positional arguments:
+  {pair,unpair,status,auto,background,ls,get,put,sync,new,append-page,add-layer,rename,move,mkdir,edit,write-back,restore,backups,tui,open}
+    pair                pair with a reMarkable account (one-time code)
+    unpair              forget the pairing on this side
+    status              pairing, last sync, mirror
+    auto                the quiet sync: daily (the default) or off
+    background          one quiet sync (the timer, the session start, a new pairing)
+    ls                  list a cloud folder
+    get                 download a document and render it to PDF
+    put                 upload a PDF, EPUB or .rmdoc as a new document
+    sync                mirror the cloud to ~/reMarkable (one way, incremental)
+    new                 write a new notebook (v6 pages) and upload it
+    append-page         add a page at the end of a notebook (in place)
+    add-layer           add strokes to a notebook page as a new layer (in place)
+    rename              rename a document (in place)
+    move                move a document to a folder (in place; / is the top level)
+    mkdir               make a cloud folder
+    edit                write on a notebook page in the pen app, then write it back
+    write-back          write a pen-app page (edit session) back to the cloud
+    restore             put a document back the way a backup has it (in place)
+    backups             list the backups taken before in-place writes
+    tui                 browse the mirror (fzf)
+    open                the TUI in a terminal window
+
+options:
+  -h, --help            show this help message and exit
+  --version             show program&#x27;s version number and exit</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-localsend">
+          <h3><code>omarkable-localsend</code></h3>
+          <p>LocalSend: receive and send files with phones and computers nearby. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-localsend --help"><code>omarkable-localsend: LocalSend in the omarkable session, built on the official LocalSend CLI.
+  omarkable-localsend start             start the receiver (a detached tmux session); safe to repeat
+  omarkable-localsend stop              stop the receiver
+  omarkable-localsend restart           stop, then start
+  omarkable-localsend status            one short line for the bar (&quot;LS&quot;, &quot;LS? Phone 2 files&quot;, &quot;LS +2 Phone&quot;, &quot;LS off&quot;)
+  omarkable-localsend open              a terminal on the receiver: Y/N/P answers a request,
+                                        D lists devices, 1-9 sends to that device through the file picker
+  omarkable-localsend accept | decline  answer the pending request without opening the window
+  omarkable-localsend send [--to DEVICE] PATH...      send files or folders (no --to: pick the device)
+  omarkable-localsend send --to DEVICE --text TEXT    send a text message
+Received files go to ~/Downloads. A request from an unpaired sender always waits for Y (accept),
+N (decline) or P (accept and pair: that sender&#x27;s certificate is auto-accepted from then on).
+set -euo pipefail
+shopt -s extglob</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-signal">
+          <h3><code>omarkable-signal</code></h3>
+          <p>Signal in a terminal window (gurk). <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-signal --help"><code>omarkable-signal: Signal on the tablet, through gurk (a Signal client for the terminal) in its own
+terminal window. The app grid&#x27;s Signal tile runs it.
+
+  omarkable-signal             open Signal; when its window is open already, focus it
+  omarkable-signal --linked    exit 0 when this tablet is linked (gurk&#x27;s message store exists)
+  omarkable-signal --command   print the window command it would run, one argument per line
+
+The first start (not linked yet) opens the link window, full screen and white on black: gurk asks</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-discord">
+          <h3><code>omarkable-discord</code></h3>
+          <p>Discord in a terminal window (discordo). <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-discord --help"><code>omarkable-discord: Discord on the tablet, through discordo (a Discord client for the terminal) in
+its own terminal window, black on white. The app grid&#x27;s Discord tile runs it.
+
+  omarkable-discord             open Discord; when its window is open already, focus it
+  omarkable-discord --command   print the window command it would run, one argument per line
+  omarkable-discord --config    print the configuration file discordo will read
+</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-radio">
+          <h3><code>omarkable-radio</code></h3>
+          <p>Radio Atlas, Omarchy&#x27;s internet radio. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-radio --help"><code>omarkable-radio: Radio Atlas (apps/radio) in the omarkable session, its globe on the bar only while
+it is in use (the operator, 2026-12-27: &quot;Radio Atlas shows as system icon even when not in use... It&#x27;d
+be nice if it showed only if/when the app is loaded/started only&quot;).
+
+  omarkable-radio open      open Radio Atlas: upstream&#x27;s shell IPC summons the plugin&#x27;s panel (the app
+                            grid&#x27;s Radio Atlas tile, Omarchy menu &gt; Trigger &gt; Radio Atlas)
+  omarkable-radio watch     the session&#x27;s watcher (/etc/omarkable/autostart.d/60-radio.conf): Radio
+                            Atlas is in use while its window is open (a sway window titled &quot;Radio
+                            Atlas&quot;) or a station plays (the plugin&#x27;s own status file,
+                            $XDG_RUNTIME_DIR/omarchy-radio-atlas/status.json: running, not paused, not
+                            stopped). A station paused with the window closed is not in use: the
+                            globe goes, and the tile or the menu opens the player again to resume.
+                            Each change marks it ($XDG_RUNTIME_DIR/omarkable-radio-in-use) and runs
+                            omarkable-shell-profile --bar, which puts the globe on the bar or takes it
+                            off (shell-fallbacks.json: radio-in-use); the shell&#x27;s keyed bar rows add or
+                            drop that one item. Event driven (sway&#x27;s window events, inotify on the
+                            status file), no polling. Full mode only, as the globe.
+  omarkable-radio in-use    print yes or no (what the watcher would mark now)
+
+The plugin&#x27;s files are upstream&#x27;s, unchanged: its panel stays loaded through a plugins[] record in
+shell.json, so it opens and keeps playing without the globe.</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-doom">
+          <h3><code>omarkable-doom</code></h3>
+          <p>DOOM, with the panel on its fastest refresh while it runs. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-doom --help"><code>omarkable-doom: DOOM on e-ink (apps/doom). Starts Chocolate Doom on the shareware episode full
+screen, with the panel bridge on its fast refresh policy while the game runs (every change drawn
+at once in the panel&#x27;s fastest mode, no cleanup passes in between) and the policy you had, plus one
+full refresh, after it.
+
+  omarkable-doom [chocolate-doom options]    for example -warp 1 1 or -skill 2
+
+The first start copies omarkable&#x27;s e-ink defaults into Chocolate Doom&#x27;s own folder
+(~/.local/share/chocolate-doom: sound muted, A and D step sideways beside the arrows, no mouse, the
+software renderer scaled up crisply, no ENDOOM screen); changes you make there are kept.</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-about">
+          <h3><code>omarkable-about</code></h3>
+          <p>About this tablet: fastfetch with the tablet&#x27;s hardware. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-about --help"><code>omarkable-about: &quot;About this tablet&quot;, omarkable&#x27;s take on Omarchy&#x27;s About screen (omarchy-launch-about):
+fastfetch with the omarkable logo and the tablet&#x27;s hardware in a floating terminal; any key closes it.
+
+  omarkable-about            open the About window (foot, floating, sized to the content)
+  omarkable-about --render   draw it in this terminal and wait for a key (redraws when resized)
+  omarkable-about --print    print it once (for screenshots from a terminal you already have)
+Its own app id: the session floats it (rootfs sway config: for_window [app_id=&quot;omarkable-fastfetch&quot;]),</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="doc" aria-labelledby="install-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="install-title">Install from your computer</h2>
+        <p>5 commands.</p>
+      </div>
+      <div class="cmd-list">
+        <div class="cmd" id="install-omarchy-sh">
+          <h3><code>install-omarchy.sh</code></h3>
+          <p>Install omarkable on the tablet over USB-C, in light or full mode. <span class="cmd-where">Your computer (macOS or Linux)</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="install-omarchy.sh --help"><code>Usage: ./install-omarchy.sh [MODE] [OPTIONS]
+
+Installs omarkable on a reMarkable Paper Pro connected to this computer with a USB-C cable.
+The tablet must be in Developer Mode. Without a MODE you are asked (light is the default).
+
+Modes:
+  --light              install beside the stock reMarkable software; a reboot returns to it
+  --full               install on the tablet&#x27;s spare A/B system slot (installs light mode first
+                       when needed); asks you to type FULL before a slot is written
+  --uninstall          the same as ./uninstall-omarchy.sh --light (see ./uninstall-omarchy.sh --help)
+  --download-only      only download and verify the Arch Linux ARM root tarball (no tablet needed)
+  --add-key [FILE]     add your own SSH public key FILE (or, without FILE, offer the keys found in
+                       ~/.ssh and ssh-agent, each only on a y) to root&#x27;s logins on the tablet
+  --update             send this copy&#x27;s version to an installed tablet and install it there with the
+                       tablet&#x27;s own updater (tools/push-update.sh: finds the tablet over the cable,
+                       the remembered Wi-Fi address or mDNS; --host, --key, --dry-run, --yes apply)
+
+Options:
+  --method image|tablet
+                       full mode only: image downloads the latest signed base image for this tablet&#x27;s
+                       reMarkable OS from the image mirrors (host/image-mirrors.conf) and adds only
+                       the tablet&#x27;s own pieces on the tablet (the default when a mirror offers one);
+                       tablet builds the system on the tablet from light mode&#x27;s (the default
+                       offline, or when no mirror is configured). Both show their estimated times
+  --kernel stock|omarkable
+                       full mode only: the kernel it starts. omarkable (the default) is omarkable&#x27;s
+                       kernel (full/kernel-pin.env), downloaded once from its GitHub release over
+                       https, or from OMK_KERNEL_DIR; a start that fails falls back to the reMarkable
+                       software. stock is reMarkable&#x27;s own kernel, byte for byte
+  -n, --dry-run        show what would happen; change nothing here or on the tablet
+                       (read-only checks of the tablet still run when key login works)
+  -y, --yes            answer yes to confirmations (never to the typed ones: FULL, OFF/KEEP); leaves
+                       ~/.ssh/config alone unless --ssh-alias is given too
+  --ssh-alias          add &quot;ssh omarkable&quot; (a marked Host block at the top of ~/.ssh/config: the cable&#x27;s
+                       address, root, the tablet key and its pinned identity) without asking; without it
+                       an install asks (default yes). With --add-key: for the system the tablet
+                       runs now, without a reinstall. The uninstaller removes the block
+  --host HOST          the tablet&#x27;s address (default 10.11.99.1, the USB-C cable)
+  --key FILE           SSH key to use (default ~/.ssh/omarkable_ed25519, created if missing). Keep it:
+                       it is how you get root on the tablet, e.g. to reset a forgotten PIN
+  --wait SECONDS       how long to wait for the tablet to appear (default 180; 0 = check once), and
+                       in full mode for the restart (default 420)
+  --allow-untested-os  continue on a reMarkable OS version omarkable was not tested on
+  -v, --verbose        print more detail
+  -h, --help           show this help
+
+For scripts and tests without a terminal, the typed answers can come from the environment:
+  OMK_CONFIRM_FULL=FULL  OMK_AUTO_UPDATE=off|keep   (never set them for someone else&#x27;s tablet)
+  OMK_KERNEL_DIR=DIR     omarkable&#x27;s kernel files from DIR instead of a download (checked the same way)
+
+Exit codes:
+  0  done (or nothing to do)        9  battery below 30% and not charging
+  1  unexpected error              10  download or checksum failed
+  2  wrong command-line option     11  copying files to the tablet failed
+  3  a tool is missing here        12  the installer on the tablet failed
+  4  tablet not reachable          13  you said no (or a confirmation had no answer)
+  5  SSH login or key problem      14  this copy has no full mode
+  6  not a reMarkable Paper Pro    15  uninstall failed or was partial
+  7  untested reMarkable OS        16  the tablet has no internet connection
+  8  not enough free space         17  full mode did not start (see docs/recovery.md)
+                                   18  the tablet runs the other system for this command
+                                  130  interrupted (Ctrl-C)</code></pre>
+        </div>
+        <div class="cmd" id="install-omarchy-light-sh">
+          <h3><code>install-omarchy-light.sh</code></h3>
+          <p>The installer in light mode: install-omarchy.sh --light. <span class="cmd-where">Your computer (macOS or Linux)</span></p>
+          <p class="doc-note">Its <code>--help</code> is the same as <a href="#install-omarchy-sh"><code>install-omarchy.sh</code></a>.</p>
+        </div>
+        <div class="cmd" id="install-omarchy-full-sh">
+          <h3><code>install-omarchy-full.sh</code></h3>
+          <p>The installer in full mode: install-omarchy.sh --full. <span class="cmd-where">Your computer (macOS or Linux)</span></p>
+          <p class="doc-note">Its <code>--help</code> is the same as <a href="#install-omarchy-sh"><code>install-omarchy.sh</code></a>.</p>
+        </div>
+        <div class="cmd" id="uninstall-omarchy-sh">
+          <h3><code>uninstall-omarchy.sh</code></h3>
+          <p>Take omarkable off the tablet and leave the reMarkable software as it was. <span class="cmd-where">Your computer (macOS or Linux)</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="uninstall-omarchy.sh --help"><code>Usage: ./uninstall-omarchy.sh --light | --full | --all [OPTIONS]
+
+Takes omarkable off a reMarkable Paper Pro connected with a USB-C cable. Every step that removes or
+rewrites something asks you to type a word first; --yes never answers those.
+
+Modes:
+  --light        remove light mode: /home/root/omarkable on the reMarkable side (refused while a
+                 light-mode session runs). Full mode&#x27;s backup and state stay there when full mode
+                 is installed, because --full needs them.
+  --full         leave full mode for good. If the tablet runs full mode, it first restarts into the
+                 reMarkable software (type reMarkable). Then, on the reMarkable side: the spare slot
+                 gets the reMarkable software back (from the backup made before full mode was
+                 written, or a copy of the running reMarkable slot when there is none), checked;
+                 the reMarkable&#x27;s automatic updates go back to the value they had; full mode&#x27;s
+                 files (/home/root/omarkable/full) are removed (type RESTORE root_b).
+  --all          --full, then --light (type REMOVE): nothing of omarkable is left on the tablet.
+
+Options:
+  -n, --dry-run  show every step; change nothing here or on the tablet
+  -y, --yes      accepted for symmetry with the installer; answers none of the typed questions
+  --host HOST    the tablet&#x27;s address (default 10.11.99.1, the USB-C cable)
+  --key FILE     SSH key to use (default ~/.ssh/omarkable_ed25519)
+  --wait SECONDS how long to wait for the tablet (default 180) and for a restart (default 420)
+  -v, --verbose  print more detail
+  -h, --help     show this help
+
+Full mode&#x27;s own files on the reMarkable&#x27;s data partition (/home/omarkable: its home with the
+reMarkable sync&#x27;s mirror and pairing, the browser profile, downloads) are kept unless you type
+REMOVE DATA when --full or --all asks; Enter keeps them. A later run asks again.
+
+For scripts and tests without a terminal, the typed answers can come from the environment:
+  OMK_CONFIRM_REMARKABLE=reMarkable  OMK_CONFIRM_RESTORE=&quot;RESTORE root_b&quot;  OMK_CONFIRM_REMOVE=REMOVE
+  OMK_CONFIRM_REMOVE_DATA=&quot;REMOVE DATA&quot;
+
+Safe to run again: what is already gone is skipped. Your SSH key stays in the tablet&#x27;s
+/home/root/.ssh/authorized_keys (delete its line ending in &quot;omarkable&quot; by hand if you want).
+
+Exit codes:
+  0  done (or nothing to remove)       13  you did not type the word (nothing changed)
+  2  wrong command-line option         15  uninstall failed or was partial (rerun to finish)
+  3  a tool is missing here            17  the tablet did not come back after a restart
+  4  tablet not reachable              18  --light while the tablet runs full mode
+  5  SSH login or key problem         130  interrupted (Ctrl-C)
+  6  not a reMarkable Paper Pro</code></pre>
+        </div>
+        <div class="cmd" id="remarkable-clean-wipe-sh">
+          <h3><code>reMarkable-clean-wipe.sh</code></h3>
+          <p>Back to a plain reMarkable: omarkable off, then reMarkable&#x27;s own release on the spare slot. <span class="cmd-where">Your computer (macOS or Linux)</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="reMarkable-clean-wipe.sh --help"><code>Usage: ./reMarkable-clean-wipe.sh [OPTIONS]
+
+Puts reMarkable&#x27;s own software back on a reMarkable Paper Pro connected with a USB-C cable:
+  1. omarkable comes off first, when it is there (./uninstall-omarchy.sh --all, with its own questions);
+  2. the tablet itself asks reMarkable&#x27;s own update service, with its own updater and the identity
+     reMarkable gave it, for the release reMarkable offers it (as the reMarkable app&#x27;s update check
+     does): after you type REINSTALL root_b (or root_a), reMarkable&#x27;s updater downloads it from
+     reMarkable, checks reMarkable&#x27;s signature, the hardware and every part, and writes the spare slot;
+  3. the tablet restarts into it.
+reMarkable offers only a release newer than the one the tablet runs. When it offers none, nothing
+changes (the spare slot keeps the reMarkable software the uninstall put back); for a release you
+already have as a file from reMarkable, use --image FILE: this computer checks reMarkable&#x27;s signature
+with the tablet&#x27;s own update key and every part, then reMarkable&#x27;s own installer on the tablet
+(swupdate-from-image-file) writes it, and --both does the other slot too.
+Your notebooks, settings and the reMarkable&#x27;s data partition are kept. The reMarkable&#x27;s automatic
+updates are put back to what they were before omarkable changed them.
+
+Options:
+  --image FILE     install this reMarkable update file (.swu, obtained from reMarkable) instead of
+                   asking reMarkable&#x27;s update service; checked here and again by reMarkable&#x27;s installer
+  --version V      with --image: the release the file must hold, such as 3.29.1.0 (default: the
+                   release it names)
+  --both           with --image: also reinstall the slot the tablet runs from (a second pass after
+                   the restart)
+  --wipe-notebooks also delete the notebooks on the tablet at the end (type WIPE NOTEBOOKS; refused while
+                   the tablet is signed in to the reMarkable cloud, so a sync cannot delete them there)
+  -n, --dry-run    show every step; change nothing here or on the tablet
+  -y, --yes        accepted for symmetry with the installer; answers none of the typed questions
+  --host HOST      the tablet&#x27;s address (default 10.11.99.1, the USB-C cable)
+  --key FILE       SSH key to use (default ~/.ssh/omarkable_ed25519)
+  --wait SECONDS   how long to wait for the tablet (default 180) and for a restart (default 420)
+  -v, --verbose    print more detail
+  -h, --help       show this help
+
+What this cannot do: a tablet that does not start at all needs reMarkable&#x27;s USB recovery
+(docs/recovery.md, section 9); a tablet without Developer Mode cannot be reached over SSH.
+
+Where reMarkable&#x27;s software comes from: only from reMarkable. By default the tablet asks reMarkable&#x27;s
+update service (device.cloud.remarkable.com) itself, with the updater and identity reMarkable set up
+on it; the tablet&#x27;s id and token never leave it, and no file passes through this computer. With
+--image, a file you obtained from reMarkable. omarkable never downloads, stores, ships or mirrors
+reMarkable&#x27;s software and uses no third-party copy (docs/recovery.md, section 13).
+
+For scripts and tests without a terminal, the typed answers can come from the environment:
+  OMK_CONFIRM_REINSTALL_B=&quot;REINSTALL root_b&quot;  OMK_CONFIRM_REINSTALL_A=&quot;REINSTALL root_a&quot;
+  OMK_CONFIRM_WIPE_NOTEBOOKS=&quot;WIPE NOTEBOOKS&quot; (and the uninstaller&#x27;s OMK_CONFIRM_* names)
+
+Exit codes:
+  0  done (or the dry run finished)     12  the tablet refused the plan (its BLOCKED lines say why)
+  2  wrong command-line option          13  you did not type the phrase (nothing changed)
+  3  a tool is missing here             15  omarkable could not be removed, or a step failed
+  4  tablet not reachable               17  the tablet did not come back on the new slot
+  5  SSH login or key problem           130 interrupted (Ctrl-C)
+  6  not a reMarkable Paper Pro
+  7  nothing to install: reMarkable&#x27;s update service offers no newer release, or the --image file
+     is not the release asked for (or older than 3.22); nothing was changed
+ 10  the --image file failed reMarkable&#x27;s checks (nothing was sent to the tablet)</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="doc" aria-label="More">
+    <div class="wrap">
+      <div class="doc-body">
+        <p>Every command answers <code>--help</code> with the text above. Helpers and services that other parts run are listed, with the reason, at the end of the reference in the code.</p>
+      </div>
+      <p class="more"><a href="https://github.com/peconi/omarkable/blob/main/docs/commands.md">The command reference in the code <span aria-hidden="true">→</span></a></p>
+      <p class="more"><a href="guide.html">Guide <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <span class="sr-only" aria-live="polite" data-copy-status></span>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="index.html" aria-label="omarkable, home">
+        <svg class="brand-mark" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false"><path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/><path class="m-accent" d="M880 0L1200 320H880Z"/><path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/><circle class="m-ink" cx="440" cy="480" r="80"/><path class="m-accent-line" d="M690 410L790 480L690 550"/><path class="m-ink-line" d="M440 720Q600 860 760 720"/></svg>
+        <span>omarkable</span>
+      </a>
+      <p class="foot-links"><a href="https://github.com/peconi/omarkable">GitHub</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi/omarkable/blob/main/CONTRIBUTING.md">Contribute</a> <span aria-hidden="true">·</span> <a href="modes.html">Light vs Full</a> <span aria-hidden="true">·</span> <a href="install.html">Install</a> <span aria-hidden="true">·</span> <a href="guide.html">Guide</a> <span aria-hidden="true">·</span> <a href="commands.html">Commands</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi/omarkable/blob/main/docs/recovery.md">Recovery guide</a> <span aria-hidden="true">·</span> <a href="https://mirror.cloudpropeller.com/omarkable/">Image mirror</a> <span aria-hidden="true">·</span> Code: MIT.</p>
+    </div>
+    <p class="foot-links foot-credit"><span class="cr-item">Project by <a class="cr-who" href="https://github.com/peconi" rel="me noopener" target="_blank"><img class="cr-avatar" src="assets/img/peconi-avatar-96.jpg" srcset="assets/img/peconi-avatar-96.jpg 1x, assets/img/peconi-avatar-192.jpg 2x" alt="Petar Smilajkov" width="20" height="20">Petar Smilajkov (Peconi)</a></span> <span aria-hidden="true">·</span> <span class="cr-item">Please also check out <a class="cr-logo" href="https://1podcastapp.com/go/omarkable" rel="noopener" target="_blank"><img class="sp-1pa sp-light" src="assets/img/sponsors/1podcastapp-badge-white-40.png" srcset="assets/img/sponsors/1podcastapp-badge-white-40.png 1x, assets/img/sponsors/1podcastapp-badge-white-40@2x.png 2x" alt="1PodcastApp.com" width="168" height="40"><img class="sp-1pa sp-dark" src="assets/img/sponsors/1podcastapp-badge-black-40.png" srcset="assets/img/sponsors/1podcastapp-badge-black-40.png 1x, assets/img/sponsors/1podcastapp-badge-black-40@2x.png 2x" alt="1PodcastApp.com" width="168" height="40"></a></span> <span class="cr-item">&amp; <a class="cr-logo" href="https://cloudpropeller.com/?ref=omarkable" rel="noopener" target="_blank"><img class="sp-cp sp-light" src="assets/img/sponsors/cloudpropeller-tagline-black.svg" alt="CloudPropeller.com" width="135" height="56"><img class="sp-cp sp-dark" src="assets/img/sponsors/cloudpropeller-tagline-white.svg" alt="CloudPropeller.com" width="135" height="56"></a></span></p>
+    <p class="disclaimer">omarkable uses reMarkable’s built-in Developer Mode and the display engine already on your Paper Pro. It needs no jailbreak and ships no reMarkable files, binaries, firmware or proprietary code.</p>
+    <p class="disclaimer">omarkable is an independent community project, not affiliated with reMarkable AS or with Omarchy or the Omacom Foundation. reMarkable and Paper Pro are trademarks of reMarkable AS; Omarchy is a trademark of its owners. Use at your own risk.</p>
+    <p class="foot-look">Color or Paper, light or dark. Press <kbd>T</kbd> to switch.</p>
+  </div>
+  <aside class="sp-tab" aria-label="Project by" data-sp-tab>
+    <button class="sp-tab-btn" type="button" aria-expanded="false" aria-controls="sp-card"><span>Project by</span></button>
+    <div class="sp-card" id="sp-card">
+      <div class="sp-who">
+        <img class="sp-avatar" src="assets/img/peconi-avatar-96.jpg" srcset="assets/img/peconi-avatar-96.jpg 1x, assets/img/peconi-avatar-192.jpg 2x" alt="Petar Smilajkov" width="40" height="40">
+        <p class="sp-name">Petar Smilajkov (Peconi)</p>
+        <p class="sp-links"><a href="https://x.com/peconi" rel="me noopener" target="_blank">@peconi on X</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi" rel="me noopener" target="_blank">GitHub</a></p>
+      </div>
+      <p class="sp-label">Please also check out</p>
+      <a class="cr-logo" href="https://1podcastapp.com/go/omarkable" rel="noopener" target="_blank"><img class="sp-1pa sp-light" src="assets/img/sponsors/1podcastapp-badge-white-48.png" srcset="assets/img/sponsors/1podcastapp-badge-white-48.png 1x, assets/img/sponsors/1podcastapp-badge-white-48@2x.png 2x" alt="1PodcastApp.com" width="202" height="48"><img class="sp-1pa sp-dark" src="assets/img/sponsors/1podcastapp-badge-black-48.png" srcset="assets/img/sponsors/1podcastapp-badge-black-48.png 1x, assets/img/sponsors/1podcastapp-badge-black-48@2x.png 2x" alt="1PodcastApp.com" width="202" height="48"></a>
+      <a class="cr-logo cr-cp" href="https://cloudpropeller.com/?ref=omarkable" rel="noopener" target="_blank"><img class="sp-cp sp-light" src="assets/img/sponsors/cloudpropeller-tagline-black.svg" alt="CloudPropeller.com" width="173" height="72"><img class="sp-cp sp-dark" src="assets/img/sponsors/cloudpropeller-tagline-white.svg" alt="CloudPropeller.com" width="173" height="72"></a>
+    </div>
+  </aside>
+</footer>
+
+<dialog class="lightbox" aria-label="Screenshot, enlarged">
+  <button class="lightbox-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Logos in the credits
+
+The files in this folder are trademarks of their owners and are NOT covered by this repository's MIT license:
+
+- `cloudpropeller-tagline-black.svg` and `cloudpropeller-tagline-white.svg`: the full Cloud Propeller logo with its tagline "Infrastructure You Can Rely On!", a trademark of Cloud Propeller, Inc.: the footer logo of https://cloudpropeller.com/ with its paths unchanged (its shimmer and link left out), the tagline white as that footer draws it, or black as the site's own https://cloudpropeller.com/assets/img/logo.png draws it. Made by `tools/make-cloudpropeller-logo.py` (the script is the site's own code; the logo it writes is not).
+- `1podcastapp-badge-white-40.png`, `1podcastapp-badge-white-40@2x.png`, `1podcastapp-badge-white-48.png`, `1podcastapp-badge-white-48@2x.png` and their source `1podcastapp-badge-white.svg`, and the same five files named `-black` instead of `-white`: the 1PodcastApp badge, a trademark of its owner: the official white and black badges of https://1podcastapp.com/badges (https://1podcastapp.com/badges/1podcastapp-listen-side-white-40.svg and `-black-40.svg`) with their art unchanged (the rounded body and its outline, the app's 1P icon, the 1PODCASTAPP wordmark in its own colors), only its "Listen on" line left out and the wordmark centred on the badge's height. Made by `tools/make-1podcastapp-badge.py` (the script is the site's own code; the badge it writes is not).
+
+They are used with permission, only in the site's credit line and its Project by tab (the white badge and the black-tagline logo on the light looks, the black badge and the white-tagline logo on the dark looks), which link to the author's work and his app. Do not reuse them outside this site without their owners' permission.

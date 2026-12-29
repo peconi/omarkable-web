@@ -1,0 +1,1523 @@
+#!/usr/bin/env python3
+"""Build the site: index.html from index.src.html, and the pages in the home page's own wrapper.
+
+    python3 tools/build.py [--check] [--repo PATH]
+
+- Fills the {{...}} slots in index.src.html: the wordmark's two paths (assets/brand/wordmark-omarchy.svg, the
+  default "omarchy" style from branding/dist/style2), the mark's paths, and the words agreed with Astra (COPY, FAQ,
+  FACTS, SPEED, SHOW, DECKS, CHIPS, MODES_HOME), so one edit changes the page. Pictures come from
+  tools/capture-site-shots.sh (whole-screen captures on the tablet); a missing one is left out, never replaced.
+- Builds modes.html, install.html and guide.html in the home page's wrapper: its <head> (title, description and
+  URLs changed), its header (the section links point back home, the page links stay), its footer and lightbox,
+  read from the built index.html at build time, so the pages can never drift from the home page. modes.html is
+  the MODES_PAGE table, checked against the product repo's docs/modes.json (../repo, or --repo PATH): a row the
+  product does not prove yet must carry the "not yet verified" mark. install.html and guide.html wrap
+  install.src.html and guide.src.html; commands.html wraps commands.src.html, its command list drawn from
+  data/commands.json, a copy of the product's docs/commands.json that the build compares with the product's.
+- Writes assets/favicon.svg from the mark.
+- Writes what search engines and AI readers fetch (the SEO section): robots.txt, sitemap.xml (each page's lastmod is
+  the day its built file last changed in a commit), llms.txt and llms-full.txt (the pages as Markdown), and
+  404.html in the home page's wrapper; the front page's schema.org JSON-LD comes from jsonld_html().
+- Fills {{RELEASE}}, the hero pill's "Version 1.0.1", from the product's latest release (latest_release()).
+- --check: exits 1 if a generated file would change (for a pre-commit check), or if a built page names an older
+  release than the latest one (a stale site).
+"""
+import datetime
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+WEB = os.path.abspath(os.path.join(HERE, ".."))
+REPO_URL = "https://github.com/peconi/omarkable"
+SITE = "https://omarkable.org/"
+REPO = os.path.join(WEB, "..", "repo")     # the product repository (--repo PATH)
+
+# The product's latest public release, shown in the hero's pill as "Version 1.0.1" (the tag without its v).
+# Read at build time from GitHub (gh api), else from the highest v* tag on the product checkout's 'public'
+# remote, else this pin (with a warning). Keep the pin at the newest release. assets/js/release.js asks GitHub
+# once per page load and shows a newer number in place when a release came out after the last rebuild.
+RELEASE_API = "repos/peconi/omarkable/releases/latest"
+RELEASE_PIN = "v1.0.1"
+RELEASE = None                              # set by main()
+
+LIGHT = '<span class="mode-tag">Light mode</span>'
+FULL = '<span class="mode-tag full">Full mode</span>'
+NV = '<span class="nv">not yet verified</span>'
+
+# The page's words, from the copy rounds of 2026-12-25 (agreed with Astra), checked against
+# the product's main. The operator's fixed lines (tagline, sub-line, Meet the Paper Pro, Paper and color, Light vs
+# Full, Install in three steps, the headline row, step 0's heading, the hero's note, the footer note)
+# are copied as he wrote them.
+COPY = {
+    "HW_LINE": "Run a Linux desktop on the Paper Pro you read and write on.",
+    "N6_ONLY": "Paper Pro only, with reMarkable OS 3.29.1.0.",
+    # Install
+    "N5_HEAD": "Install in three steps",
+    # Step 0 (the owner, 2026-12-26: "0 is PreRequisite: Enable Developer Mode on your Paper Pro ... with a link"),
+    # on the home page and install.html; the link text with Astra (research/web-2026-12-26 round 2). The article
+    # (DEVMODE_URL) is reMarkable's own: "How to enable and disable developer mode on reMarkable".
+    "N5_S0": "Prerequisite: Enable Developer Mode on your Paper Pro",
+    "N5_S0_LINK": "reMarkable’s guide to Developer Mode",
+    "N5_S1": "Get the code",
+    "N5_S2": "Install",
+    "N5_S3": "Undo anytime",
+    # Under the steps (the owner, 2026-12-26: users can try light mode first); with Astra, round 2, which also
+    # moved the old note under step 2 here. Try it never touches a system slot (everything goes into
+    # /home/root/omarkable: install.html, Safety and privacy).
+    "N5_TRY_LINE": "Want to look around first? <a href=\"install.html#light\">Try it</a>: runs as an app on your "
+                   "reMarkable OS. Neither system slot changes. <a class=\"try-more\" href=\"modes.html\">Light vs Full "
+                   "<span aria-hidden=\"true\">→</span></a>",
+    # With the times (Astra, 2026-12-28): the backup of the spare slot is a question now, default no (host/full.sh).
+    "N5_FULL_NOTE": "Allow about 16 minutes plus the first download (1.4 GB). Enter your tablet’s root password the "
+                    "first time (Settings &gt; General &gt; Help &gt; About &gt; Copyrights and licenses). Type "
+                    "<code>OFF</code> to turn off reMarkable auto-updates. Press Enter to skip the optional spare slot "
+                    "backup, then type <code>FULL</code>.",
+    "N5_UNDO_NOTE": "{{UNDO_NOTE}}",
+    "N5_DRY": "Add <code>--dry-run</code> to preview the install.",
+    # Footer (the operator's words for the disclaimer)
+    "N8_DISCLAIMER": "omarkable is an independent community project, not affiliated with reMarkable AS or with Omarchy or "
+                     "the Omacom Foundation. reMarkable and Paper Pro are trademarks of reMarkable AS; Omarchy is a trademark "
+                     "of its owners. Use at your own risk.",
+    "N8_THEME": "Color or Paper, light or dark. Press <kbd>T</kbd> to switch.",
+    # The reMarkable note, short, on every page (with Astra, 2026-12-26; claims checked in the product: README
+    # "Built the way reMarkable made possible", full/install-full.sh, bridge/THIRD_PARTY.md)
+    "N8_RMNOTE": "omarkable uses reMarkable’s built-in Developer Mode and the display engine already on your Paper Pro. "
+                 "It needs no jailbreak and ships no reMarkable files, binaries, firmware or proprietary code.",
+}
+
+DEVMODE_URL = "https://support.remarkable.com/s/article/Developer-mode"
+
+# Step 3's note (./uninstall-omarchy.sh is on the product's main).
+UNDO_READY = "Takes omarkable off the tablet and leaves the reMarkable OS as it was."
+
+FAQ = [
+    ("Which tablets does it run on?",
+     "The 11.8 inch reMarkable Paper Pro, with reMarkable OS 3.29.1.0. The Paper Pro Move, Paper Pure, reMarkable 1 and "
+     "reMarkable 2 are not supported."),
+    ("Will I lose my notebooks?",
+     "Sync them to the reMarkable cloud before you turn on Developer Mode: it erases the tablet once. omarkable never opens "
+     "the notebooks on your tablet."),
+    ("Do I need the Type Folio?",
+     "No. Navigate with the pen or a finger, and the on-screen keyboard comes up when you tap a text field. The Type Folio "
+     "adds Mac or PC shortcuts."),
+    ("Does it replace the reMarkable OS?",
+     "No. omarkable is dual boot: the reMarkable OS stays on the tablet and works as usual. Choose Go to reMarkable in the "
+     "menu and the tablet restarts into it in about a minute. If omarkable ever fails to start, the tablet returns to "
+     "reMarkable on its own."),
+    ("Does the tablet sleep?",
+     "Yes. By default omarkable sleeps after 30 minutes without a touch; choose 5, 15, 30, 45 or 60 minutes or Never in "
+     "Settings. The power button and the folio cover put it to sleep too."),
+    ("How do I update?",
+     "Choose Omarchy menu &gt; Update &gt; omarkable or run <code>omarkable update</code> on your Paper Pro. You can also update "
+     "from your computer with one command over the cable or Wi-Fi."),
+    ("Do you ship reMarkable’s software?",
+     "No. The display engine and waveforms are read from your own tablet, and nothing of reMarkable’s is in any download."),
+    ("Can I contribute to omarkable?",
+     "omarkable is open source under the MIT License, and pull requests are welcome. The "
+     "<a href=\"https://github.com/peconi/omarkable/blob/main/CONTRIBUTING.md\">contributing guide</a> explains how to help, "
+     "with or without a tablet."),
+]
+
+GITHUB = ("M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49"
+          "-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07"
+          "-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2"
+          ".82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27"
+          ".82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013"
+          " 0 0 0 16 8c0-4.42-3.58-8-8-8z")
+
+MARK_PATHS = (
+    '<path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/>'
+    '<path class="m-accent" d="M880 0L1200 320H880Z"/>'
+    '<path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240'
+    'V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/>'
+    '<circle class="m-ink" cx="440" cy="480" r="80"/>'
+    '<path class="m-accent-line" d="M690 410L790 480L690 550"/>'
+    '<path class="m-ink-line" d="M440 720Q600 860 760 720"/>'
+)
+
+FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="-60 -60 1320 1320">
+  <rect x="-60" y="-60" width="1320" height="1320" rx="200" fill="#fff"/>
+  <path fill="#000" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/>
+  <path fill="#678549" d="M880 0L1200 320H880Z"/>
+  <path fill="#000" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/>
+  <circle fill="#000" cx="440" cy="480" r="80"/>
+  <path fill="none" stroke="#678549" stroke-width="80" stroke-linecap="round" stroke-linejoin="round" d="M690 410L790 480L690 550"/>
+  <path fill="none" stroke="#000" stroke-width="80" stroke-linecap="round" d="M440 720Q600 860 760 720"/>
+</svg>
+"""
+
+
+# How long it takes: the home page's install section ("home") and install.html ("page"); words with Astra
+# (2026-12-28). Only measured numbers, from the 2026-12-28 install tests (the product's
+# docs/install.md "How long it takes" and docs/install-speed.md section 8, install test 2 with image v1.0.736):
+# the image install 957 s with the image cached (915 s with v1.0.605), its first 1.8 GB download 60 s more;
+# --method tablet 1728 s from a plain tablet, about 13 minutes with light mode installed; the first-run screens 64 s
+# and about 70 s; 26.3 s from the restart command to the complete desktop (docs/modes.md, v1.0.400); omarkable update
+# 22 to 37 s (install test 2: 37 s to v1.0.746, 22 s to v1.0.748; 32 s in the first test); the Type Folio shortcut to the desktop 56 s once the reMarkable OS has run 2 minutes
+# (docs/stock-launcher.md; 57.7 s from the computer, docs/benchmarks.md); uninstall --all 186 to 213 s.
+# Power-on to the desktop was never timed: no row claims it. "16 to 17 min": 16.0 min with the image on the computer,
+# about 17 with its first download (16.3 for the earlier v1.0.605 run).
+TIMES = [
+    ("Install with one command", "16 to 17 min", "both"),
+    ("Build on a fresh tablet", "About 29 min", "page"),
+    ("Build with light mode installed", "About 13 min", "page"),
+    ("First start setup", "About 1 min", "both"),
+    ("Restart to the full desktop", "26 s", "both"),
+    ("Update over Wi-Fi", "22 to 37 s", "both"),
+    ("Back via Type Folio", "About 1 min", "both"),
+    ("Remove omarkable", "About 3 to 3.5 min", "both"),
+]
+
+
+def times_html(where, indent):
+    rows = "".join(f'\n{indent}  <div><dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd></div>'
+                   for k, v, w in TIMES if w in (where, "both"))
+    return f'<dl class="times">{rows}\n{indent}</dl>'
+
+
+# The headline row under the hero's carousel: big word or number, the line under it. The first two are times (the
+# owner, 2026-12-28: "we should say xx seconds or minutes to install with one command, xx seconds to boot full
+# desktop"; words with Astra). ~16 min: the whole ./install-omarchy-full.sh from
+# the base image (the default), 957 s with image v1.0.736 already on the computer (install test 2, 2026-12-28; the
+# desktop was up at 776 s, the rest is the installer's updates and apps), 915 s with v1.0.605 (the product's
+# docs/install-speed.md section 8); the first 1.8 GB download added 60 s. 26 s: 26.3 s from the restart command to
+# the complete desktop on v1.0's build (v1.0.400, 2026-12-26, the product's docs/modes.md "From power on"; the
+# benchmarks' earlier median was 32.9 s); a power-on was never timed, so the label names the restart. "|" marks the
+# line break on desktops (the owner, 2026-12-26: "make it so all descriptions fit into two rows"), phones wrap freely.
+FACTS = [
+    ("~16 min", "One command installs|the full system"),
+    ("26 s", "From the restart command|to the full desktop"),
+    ("Read", "Books & PDFs|in KOReader"),
+    ("Scribble", "Handwritten notes|in Xournal++"),
+]
+
+# Fast enough to use: measured in full mode: 26.3 s from the restart command to the complete desktop (v1.0.400, final QA
+# pass, 2026-12-26; docs/benchmarks.json's 32.9 s was an earlier build); pen_latency_p50 68.8 ms (pen event to the bridge's swap, at Interface
+# size Medium with color on; docs/pen.md's 55.8 ms was at scale 2 with color off); docs/guide/display-and-power.md a typed key reached the screen in about 31 ms (software);
+# docs/benchmarks.json mem_total 1962 MB (2 GB fitted), mem_available_idle 1288 MB, mem_available_brave 918 MB.
+# Update: omarkable update took 22 to 37 s in the 2026-12-28 install tests (37, 32 and 22 s). Install: as FACTS above, about 16 minutes once the image is on the computer. The power-on item (an
+# ESTIMATE of 28.9 s in benchmarks.json, never timed) gave way to the update (2026-12-28: only measured numbers).
+# Big numbers stay at most 7 characters: "Under 30 s" and "1.3 of 2 GB" wrapped at 1440 px.
+SPEED = [
+    ("26 s", "Restart to desktop"),
+    ("<40 s", "Update over Wi-Fi"),
+    ("≈16 min", "Full install after download"),
+    ("69 ms", "Pen to ink sent, median"),
+    ("31 ms", "Key to screen"),
+    ("1.3 GB", "Free of 2 GB at idle, 0.9 GB with Brave"),
+]
+
+# Built the way reMarkable made possible: near the top, under the headline row (the operator, 2026-12-26: important
+# for everyone). Words with Astra; each claim checked in the product: no
+# reMarkable files or proprietary code (tools/check-no-vendor-files.sh, bridge/THIRD_PARTY.md), the engine loaded from
+# the tablet (docs/bridge.md), the kernel from reMarkable's published source (omarkable-kernel), never writes the
+# bootloaders, fuses or secure-boot state (full/install-full.sh). Not "no bootloader unlock": Developer Mode is itself
+# reMarkable's unlock.
+RMNOTE_TITLE = "Built the way reMarkable made possible"
+RMNOTE_POINTS = [
+    ("What we ship", "We ship no reMarkable files, binaries, firmware or proprietary code."),
+    ("Display & kernel", "We use the display engine on your tablet and the Linux kernel source reMarkable publishes."),
+    ("Developer Mode", "reMarkable built it into the Paper Pro. It gives the installer all the access it needs."),
+    ("Not a jailbreak", "omarkable uses no exploits, modifies no bootloaders and bypasses no signature checks."),
+    ("Thank you", "To reMarkable, for keeping the Paper Pro open instead of locking it down."),
+]
+
+# The carousels: key -> (label, slides). A slide is (picture, alt text, caption). Every picture is a whole-screen
+# capture made by tools/capture-site-shots.sh on the tablet (assets/img/NAME-720.png and NAME-1440.png); captions
+# say what the picture shows. A deck whose pictures are missing draws an empty tablet, never an old picture.
+DECKS = {
+    "HERO": ("omarkable on the Paper Pro", [
+        # The owner's order (2026-12-28): About this tablet in color on Kanagawa's Great Wave first (the product
+        # running, in color), then the desktop and the app grid, then the bar's own pictures in the bar's order.
+        ("about-kanagawa", "About this tablet in color over Kanagawa's Great Wave: the omarkable mark beside the Paper "
+         "Pro's hardware and omarkable v1.0.764 running on Arch Linux ARM.", "About this tablet."),
+        ("desktop", "The status bar runs across the top of the desktop above the omarkable mark and lettering.",
+         "The omarkable desktop."),
+        ("app-grid", "A full-screen grid shows apps including Brave, DOOM, Files, KOReader, LocalSend, Neovim, Omawrite, "
+         "and Settings.", "The app grid."),
+        ("omarchy-menu", "The Omarchy menu opens below the omarkable mark with options for apps, appearance, setup, "
+         "updates, and more.", "The Omarchy menu."),
+        ("bar-localsend", "The LocalSend panel shows Receive files switched on and explains that incoming files go to "
+         "Downloads.", "LocalSend, ready to receive."),
+        ("bar-wifi", "The Wi-Fi panel shows a connection to the demo network, signal strength, network details, and lists "
+         "of saved and nearby networks.", "Wi-Fi at a glance."),
+        ("bar-battery", "The tablet and pen both show 100 percent, with the pen charging in its holder and the Balanced "
+         "power profile selected.", "Battery, power profiles and pen."),
+        ("theme-kanagawa-color", "The Great Wave fills the desktop in color, with a small terminal near the bottom "
+         "showing the palette and a short Git diff.", "Kanagawa, in Color."),
+        ("xournalpp", "A page of Walden in Xournal++ shows highlighted passages, a bracket, a star, and a wavy "
+         "underline.", "A PDF marked up in Xournal++."),
+        ("sync-library", "The reMarkable app lists 12 documents in a terminal under Books, Notes, Quick sheets, Sketches, "
+         "Travel, and Work.", "A sample library from the reMarkable cloud."),
+    ]),
+    "HW": ("About this tablet", [
+        ("about-kanagawa", "The About this tablet window shows hardware and software details alongside the omarkable "
+         "mark over Kanagawa's Great Wave in color.", "Tablet specs over the Great Wave."),
+        # the owner (2026-12-28): About first, then the bar's Color, front light and Refresh panels (fastfetch out)
+        ("bar-color", "The Color panel shows all three switches turned on for the status bar, wallpaper, and apps.",
+         "Tap color to choose where."),
+        ("bar-frontlight", "The front light is on at 40 percent, with a slider and four presets from Off to Full.",
+         "Tap the light to set it."),
+        ("bar-refresh", "The Refresh panel shows Calm selected alongside Balanced, Crisp, and a Full refresh now button.",
+         "Tap refresh to set the level."),
+    ]),
+    "START": ("First start", [
+        ("start-welcome", "The first-start welcome screen: the omarkable mark and wordmark and a Get started button.",
+         "Welcome to omarkable."),
+        ("start-pin", "Choosing a six-digit PIN on a large number pad, with No PIN for now and Use a passphrase.",
+         "A six-digit PIN, or none."),
+        ("start-style", "Keyboard shortcuts: Mac style or PC style, with Mac preselected from the reMarkable settings.",
+         "Mac or PC shortcuts."),
+        ("start-hand", "Writing hand: right-handed or left-handed.", "Your writing hand."),
+        # then the desktop right after the first start and Settings last (the owner, 2026-12-28; copy: Astra)
+        ("desktop", "The desktop has a white wallpaper with the omarkable logo and name below the status bar.", "Your first look at the desktop."),
+        ("settings-general", "Settings is open to the General tab.", "Make it yours."),
+    ]),
+    "SHELL": ("Omarchy Shell", [
+        # In the bar's own order, left to right (the owner, 2026-12-28): the menu, the apps, then each item opened.
+        ("desktop", "Omarchy Shell's bar shows the omarkable mark, app grid, keyboard, five workspaces, weather, "
+         "clock, LocalSend, color, Bluetooth, sound, Wi-Fi, front light, battery, refresh and gear.",
+         "The desktop and its bar."),
+        ("omarchy-menu", "The Omarchy menu opens below the omarkable mark with options for apps, appearance, setup, "
+         "updates, and more.", "The Omarchy menu."),
+        ("app-grid", "A full-screen grid shows apps including Brave, DOOM, Files, KOReader, LocalSend, Neovim, Omawrite, "
+         "and Settings.", "Every app, one tap away."),
+        ("bar-weather", "The weather panel shows cloudy skies and 41°F in Powell, Ohio, along with wind, humidity, and "
+         "a three-day forecast.", "Tap the weather for the forecast."),
+        ("bar-localsend", "The LocalSend panel shows Receive files switched on and explains that incoming files go to "
+         "Downloads.", "Tap LocalSend to receive files."),
+        ("bar-color", "The Color panel shows all three switches turned on for the status bar, wallpaper, and apps.",
+         "Tap color to choose where."),
+        ("bar-bluetooth", "Bluetooth is on and scanning for nearby devices, with no devices listed yet.",
+         "Tap Bluetooth for your devices."),
+        ("bar-audio", "The Audio panel shows the output volume slider at 100 percent and a placeholder audio output.",
+         "Tap sound for the volume."),
+        ("bar-wifi", "The Wi-Fi panel shows a connection to the demo network, signal strength, network details, and lists "
+         "of saved and nearby networks.", "Tap Wi-Fi to pick a network."),
+        ("bar-frontlight", "The front light is on at 40 percent, with a slider and four presets from Off to Full.",
+         "Tap the light to set it."),
+        ("bar-battery", "The tablet and pen both show 100 percent, with the pen charging in its holder and the Balanced "
+         "power profile selected.", "Tablet and pen, one battery panel."),
+        ("bar-refresh", "The Refresh panel shows Calm selected alongside Balanced, Crisp, and a Full refresh now button.",
+         "Tap refresh to set the level."),
+        ("bar-gear", "The gear menu shows the omarkable theme, the first of six wallpapers, Wake on LAN turned on, power "
+         "options, and System Settings.", "Tap the gear for quick settings."),
+    ]),
+    "SETTINGS": ("Settings", [
+        # Every Settings tab in tab order, and the lower part of Display & power (General and Network fit one screen).
+        ("settings-general", "The General tab shows options for appearance, keyboard shortcuts, writing hand, palm "
+         "rejection, time zone, PIN, power, and switching to the reMarkable OS.", "General options in Settings."),
+        ("settings", "The Display & power tab shows controls for screen refresh, color, rotation, the folio keyboard, "
+         "interface size, menu text, and power profiles.", "Display and power in Settings."),
+        ("settings-display-2", "The lower part of Display & power shows power profiles, auto-sleep intervals from 5 to 60 "
+         "minutes, a Never option, front light, and graphics acceleration.", "Power profiles and auto-sleep."),
+        ("settings-network", "The Network tab shows the demo network connected, Wake on LAN turned on, two printers found, "
+         "and saved and nearby Wi-Fi networks.", "Wi-Fi networks in Settings."),
+        ("settings-bluetooth", "The Bluetooth tab shows Bluetooth turned on, no paired devices, and a Scan button.",
+         "Bluetooth in Settings."),
+        ("settings-usb", "The USB tab shows Network, Drive, and reMarkable files modes, along with drive size and library "
+         "sync options.", "USB options in Settings."),
+        ("settings-update", "The Update tab shows omarkable v1.0.764, options to check for updates or roll back, a daily "
+         "check setting, and separate Omarchy updates.", "Check for omarkable and Omarchy updates."),
+    ]),
+    "SPEED": ("Speed", [
+        # Omarchy's disk and network speed tests in their light windows over Rose Pine Dawn in color (the owner)
+        ("speedtest", "Two windows over the colorful Rose Pine Dawn wallpaper show disk reads of 284 MB/s, writes of 177 MB/s, downloads of 211.0 Mbps and uploads of 86.0 Mbps.", "Omarchy's disk and network tests, side by side."),
+        ("btop", "btop++ showing the four CPU cores, the memory and the disks.", "Four cores and 2 GB in btop."),
+    ]),
+    "THEMES": ("Themes", [
+        # The eight themes in themes.md order, each in Color and in Paper with its own first background.
+        ("theme-omarkable-color", "The omarkable mark and lettering appear above a small terminal showing the theme's color palette and a short Git diff.",
+         "omarkable, in Color."),
+        ("theme-omarkable-paper", "The omarkable mark and lettering appear in grayscale above a small terminal showing the palette and a short Git diff.",
+         "omarkable, in Paper."),
+        ("theme-catppuccin-latte-color", "A cat sits in front of a pink moon against a navy sky, with a small terminal showing the color palette and a short Git diff.",
+         "Catppuccin Latte, in Color."),
+        ("theme-catppuccin-latte-paper", "A grayscale wallpaper shows a cat in front of the moon, with a small terminal below showing the palette and a short Git diff.",
+         "Catppuccin Latte, in Paper."),
+        ("theme-kanagawa-color", "The Great Wave fills the desktop in color, with a small terminal near the bottom showing the palette and a short Git diff.",
+         "Kanagawa, in Color."),
+        ("theme-kanagawa-paper", "The Great Wave fills the desktop in grayscale, with a small terminal near the bottom showing the palette and a short Git diff.",
+         "Kanagawa, in Paper."),
+        ("theme-gruvbox-color", "A forest wallpaper fills the desktop behind a small terminal showing the Gruvbox color palette and a short Git diff.",
+         "Gruvbox, in Color."),
+        ("theme-gruvbox-paper", "A forest appears in shades of gray behind a small terminal showing the Gruvbox palette and a short Git diff.",
+         "Gruvbox, in Paper."),
+        ("theme-nord-color", "A blue mountain landscape fills the desktop behind a small terminal showing the Nord color palette and a short Git diff.",
+         "Nord, in Color."),
+        ("theme-nord-paper", "A mountain landscape appears in shades of gray behind a small terminal showing the Nord palette and a short Git diff.",
+         "Nord, in Paper."),
+        ("theme-rose-pine-dawn-color", "Soft pastel shapes fill the wallpaper behind a small terminal showing the Rose Pine Dawn color palette and a short Git diff.",
+         "Rose Pine Dawn, in Color."),
+        ("theme-rose-pine-dawn-paper", "Soft shapes in shades of gray fill the wallpaper behind a small terminal showing the Rose Pine Dawn palette and a short Git diff.",
+         "Rose Pine Dawn, in Paper."),
+        ("theme-everforest-color", "Pine trees fill the wallpaper behind a small terminal showing the Everforest color palette and a short Git diff.",
+         "Everforest, in Color."),
+        ("theme-everforest-paper", "Pine trees appear in shades of gray behind a small terminal showing the Everforest palette and a short Git diff.",
+         "Everforest, in Paper."),
+        ("theme-tokyo-night-color", "A pink and purple sky stretches over the city behind a small terminal showing the Tokyo Night color palette and a short Git diff.",
+         "Tokyo Night, in Color."),
+        ("theme-tokyo-night-paper", "The city and sky appear in shades of gray behind a small terminal showing the Tokyo Night palette and a short Git diff.",
+         "Tokyo Night, in Paper."),
+    ]),
+    "TILING": ("Tiling", [
+        ("tiling", "Three windows tiled side by side: a Markdown draft in Omawrite, notes in Neovim and a terminal.",
+         "A draft beside notes and a terminal."),
+        ("terminals", "Three terminals tiled side by side with a thin line between them.", "Three terminals, tiled."),
+        ("tmux", "A tmux session shows Neovim editing a list of ideas beside a folder tree, with notes, write and shell tabs across the top.", "Keep several terminals open in one window."),
+        ("keys", "The keyboard shortcuts screen in large type, grouped into Apps, Menus, Tablet, Windows, Workspaces and "
+         "Copy and paste.", "Every shortcut on one screen."),
+    ]),
+    "PEN": ("Pen and finger", [
+        # Books copy agreed with Astra (2026-12-28, research/web-2026-12-28-fx): eight classics and the King James
+        # Bible (the product's apps/pen/books.txt), Standard Ebooks' catalog 1,559 books on 2026-12-28, written 1,500+.
+        ("books", "KOReader's Books folder shows the King James Bible and eight public-domain classics from Standard "
+         "Ebooks, including Walden and Pride and Prejudice.",
+         "Nine books to start with."),
+        ("books-catalog", "KOReader's catalog open on Standard Ebooks: the newest books, and the books by subject, by "
+         "collection, by author, or all of them.", "Free books from Standard Ebooks."),
+        ("koreader", "KOReader showing the first chapter of Pride and Prejudice, a public-domain novel.",
+         "A book in KOReader."),
+        ("xournalpp", "Xournal++ with a page of Walden marked up in pen and highlighter.", "A PDF marked up in Xournal++."),
+        ("keyboard", "The on-screen keyboard across the lower part of the screen, under a Markdown note.",
+         "The on-screen keyboard."),
+    ]),
+    "SYNC": ("reMarkable cloud", [
+        ("sync-library", "The reMarkable app listing a sample library in folders: Notes, Books, Work, Sketches and Travel.",
+         "A sample library in the reMarkable app."),
+        ("sync-files", "The yazi file manager in the synced folder: Books, Notes, Sketches, Travel and Work, with the "
+         "notebooks in Sketches beside them.", "The same folders in yazi."),
+        ("sync-pair", "The reMarkable app before pairing: open my.remarkable.com and type the one-time code.",
+         "Pair once with a one-time code."),
+    ]),
+    # Sound and radio (new pieces of 2026-12-27): sound goes to Bluetooth headphones (the tablet has no speaker).
+    # Bluetooth and audio (the owner, 2026-12-28): the Bluetooth and Audio panels, wiremix, Radio Atlas, cliamp and
+    # the mouse (its cursor shows only while a mouse is connected); sound goes to Bluetooth headphones (no speaker).
+    "SOUND": ("Bluetooth and audio", [
+        ("bar-bluetooth", "Bluetooth is on and scanning for nearby devices, with no devices listed yet.",
+         "Tap Bluetooth for your devices."),
+        ("bar-audio", "The Audio panel shows the output volume slider at 100 percent and a placeholder audio output.",
+         "Tap sound for the volume."),
+        ("wiremix", "The Playback tab in wiremix shows a 440 Hz sine tone playing at 100 percent volume.", "Adjust the volume for each audio stream."),
+        ("radio", "Radio Atlas shows a globe dotted with stations, a search box at the top, a station list on the right and a player that reads Nothing playing.", "Tune in to live radio around the world."),
+        ("cliamp", "cliamp plays C major chord from a four-track demo playlist alongside volume controls, an equalizer and the Up next list.", "Play music from the terminal."),
+        ("mouse", "A mouse pointer rests over the Files tile in the app grid.", "Plug in or pair a mouse. Disconnect it and the cursor disappears."),
+    ]),
+    "DOOM": ("DOOM", [
+        ("doom", "DOOM full screen at the start of E1M1, in the hangar: the pistol in hand and the status bar "
+         "with the face below.",
+         "E1M1 on the Paper Pro."),
+    ]),
+    "DUAL": ("Dual boot", [
+        ("keep-remarkable", "The System menu highlights Go to reMarkable between Reboot and Power off.",
+         "Return to the reMarkable OS."),
+    ]),
+    "SECURE": ("Secure by design", [
+        ("secure", "A terminal showing the home folder mounted from reMarkable's encrypted data partition (findmnt and "
+         "lsblk).", "Your home, on the encrypted partition."),
+    ]),
+    "NET": ("Network and updates", [
+        ("settings-network", "The Network tab shows the demo network connected, Wake on LAN turned on, two printers found, "
+         "and saved and nearby Wi-Fi networks.", "Wi-Fi, Wake on LAN and printers."),
+        ("impala", "impala shows Studio connected, Library saved and two new networks named Garden Cafe and Reading Room.", "Manage Wi-Fi networks from the terminal."),
+        ("bluetui", "bluetui shows the omarkable Bluetooth adapter hci0 powered on with no paired devices.", "Pair Bluetooth devices from the terminal."),
+        # Print Settings (the owner, 2026-12-28: the printers found, their names blurred), then printing from an app.
+        ("printers", "Print Settings' Select Device dialog lists the printers found on the network under Network "
+         "Printer, their names blurred.", "Print Settings finds your printers."),
+        ("print-dialog", "The Print dialog over a page of Walden shows Print to File, two network printers with blurred "
+         "names, page range, and copies.", "Print over Wi-Fi."),
+        ("settings-usb", "The USB tab offers Network, Drive or reMarkable files.",
+         "Choose what the cable shares."),
+        ("settings-usb-drive", "The USB tab shows an 8 GB drive and a Keep button to prevent the scheduled return to "
+         "Network mode.", "Use your tablet as a USB drive."),
+        ("update", "The omarkable update menu in a floating terminal over the desktop: the installed version and "
+         "channel, Check for updates and the system packages.", "Update or roll back."),
+        # easy to keep up to date: over the air, together with Omarchy (the owner, 2026-12-28; copy: Astra)
+        ("settings-update", "The Update tab shows omarkable v1.0.772 is up to date, a rollback option for v1.0.764 and separate update controls for Omarchy 4.6.3-1.", "Update omarkable and Omarchy over the air."),
+    ]),
+    "APPS": ("Omarchy favorites", [
+        ("omawrite", "Omawrite with a short Markdown draft, Notes from the train.", "A Markdown draft in Omawrite."),
+        ("neovim", "Neovim with LazyVim editing a Markdown list of ideas.", "Notes in Neovim with LazyVim."),
+        ("yazi", "The yazi file manager in a Documents folder: Books, Drafts, Notes and Pictures.", "Files in yazi."),
+        ("omaview", "omaview displays a HEIC photo of Grand Prismatic Spring in Yellowstone.", "Open HEIC photos in omaview."),
+        ("signal", "Signal in gurk, ready to link this tablet to the phone.", "Signal, ready to link your phone."),
+    ]),
+}
+
+# The use cases and features, in page order: id, eyebrow, headline, benefit, the deck, an extra block.
+SHOW = [
+    ("start", "First start", "Just a few taps",
+     "Set a PIN, choose Mac or PC shortcuts and pick your writing hand. Change any of them later in Settings.", "START",
+     None),
+    ("shell", "Omarchy Shell", "Meet Omarchy Shell",
+     "Omarchy’s own bar, app grid and menus on <span class=\"nowrap\">e-ink</span>. The bar has Bluetooth and sound "
+     "controls, plus one battery panel for your tablet and pen.",
+     "SHELL", None),
+    ("settings", "Settings", "Make the tablet your own.",
+     "Choose where color appears, adjust the front light, set sleep times, and manage connections and updates in one "
+     "place.", "SETTINGS", None),
+    ("speed", "Speed", "Fast enough to use",
+     "The screen draws in fast black and white while you type, then cleans up in gray when you pause.", "SPEED", "speed"),
+    ("themes", "Eight themes", "Paper and color",
+     "Choose black on white, or add color to the bar, wallpaper and terminal, in any of the eight themes.",
+     "THEMES", None),
+    ("tiling", "Tiling", "Work side by side",
+     "Windows tile by themselves, so your draft, notes and a terminal stay in view. Five workspaces, no title bars.",
+     "TILING", None),
+    ("pen", "Pen and finger", "Read, write and annotate",
+     "Eight classics and the King James Bible come preloaded. Tap KOReader's built-in Standard Ebooks catalog for "
+     "1,500+ more free public-domain EPUBs.",
+     "PEN", None),
+    # The sound pieces (2026-12-27): Radio Atlas, cliamp, the sound panel, wiremix; sound goes to Bluetooth headphones.
+    ("sound", "Bluetooth and audio", "Pair devices and adjust the volume",
+     "The tablet has no speaker, so use Bluetooth headphones for music and radio. You can pair a keyboard and mouse, too.",
+     "SOUND", None),
+    ("sync", "reMarkable cloud", "Bring your notebooks along",
+     "Browse your notebooks as PDFs, in the same folders as on reMarkable. Send PDFs and EPUBs back.",
+     "SYNC", None),
+    ("apps", "Omarchy favorites", "Write, edit and browse files",
+     "Write in Omawrite, edit in Neovim and browse files in yazi. Open iPhone photos right from Files.", "APPS", "chips"),
+    # The owner's line, exact (2026-12-27): "Of course it plays DOOM!", a small band of its own after the favorites.
+    ("doom", "After hours", "Of course it plays DOOM!",
+     "Grab your Type Folio and blast through all nine levels of the first episode.", "DOOM", "doom"),
+    ("net", "Network and updates", "Connect, print and update",
+     "Join Wi-Fi, print over your network or use your Paper Pro as a USB drive. Update omarkable right on the tablet.",
+     "NET", None),
+]
+
+# The apps that ship by default (docs/guide/apps.md on main; all of them are in full mode too; 1Password and Tailscale
+# from apps/defaults, cliamp and omaview from apps/media; Discord is opt-in, so never listed).
+CHIPS = ["foot", "LazyVim", "lazygit", "tmux", "btop", "aerc", "zk", "Papers", "KOReader", "Xournal++", "Brave",
+         "LocalSend", "Signal", "WhatsApp", "1Password", "Tailscale", "cliamp", "omaview", "Claude Code"]
+
+# Dual boot (docs/full-mode.md, README Undo, docs/storage.md, docs/install.md step 6 on main): the reMarkable OS stays on
+# the other system slot; the home lives on reMarkable's encrypted data partition, opened with reMarkable's own key.
+DUAL = ("dualboot", "Dual boot", "Keep your reMarkable OS",
+        "You simply get a real Linux when you want more versatility by just booting into it. It works side by side with "
+        "your reMarkable OS. Dual boot by design.", "DUAL")
+DUAL_POINTS = [
+    ("Switch over", "Choose Go to reMarkable. The tablet restarts into the reMarkable OS in about a minute."),
+    ("Fallback", "If omarkable fails to start, the tablet returns to the reMarkable OS on its own."),
+    ("Updates", "reMarkable’s automatic updates stay off while omarkable is installed."),
+]
+# The way back, under the Dual boot picture (the owner, 2026-12-28: "note how to boot BACK into omarkable from the
+# reMarkable OS, and DRAW the key sequence"). The words follow the product's docs/guide/getting-started.md, "From the
+# reMarkable software to omarkable with the Type Folio": hold the three keys, let go (the light dims once), hold them
+# again within 5 seconds (twice), omarkable about a minute later. It replaces the old "Switch back" point, so the
+# shortcut is said once. The reMarkable key is drawn from the owner's photo of the Type Folio key: a sheet with its
+# bottom-left corner rolled and a pen at its top right (the key's small dot is .keycap-rm::after in site.css).
+# The owner (2026-12-28, "too wordy"): ONE key group in large drawn parentheses and a hand-written "×2" (Caveat
+# paths, assets/brand/keys-x2.svg from tools/make-keys-x2.py), then one short line. The owner (2026-12-28): the
+# line says it switches both ways; the shortcut from omarkable to the reMarkable OS ships in v1.0.2, right after
+# launch (his call).
+DUAL_KEYS_SAY = ("Hold Ctrl, Alt and the reMarkable key together, twice within 5 seconds, to switch between "
+                 "omarkable and the reMarkable OS, any time.")
+DUAL_KEYS_NOTE = "Press it twice to switch between omarkable and the reMarkable OS, any time."
+# The parentheses, drawn in the keycaps' line (a round-capped stroke in the look's ink), taller than the keys.
+PAREN_SVG = ('<svg class="keys-paren" viewBox="0 0 14 56" width="14" height="56" fill="none" stroke="currentColor" '
+             'stroke-width="2" stroke-linecap="round" focusable="false"><path d="{d}"/></svg>')
+PAREN_L = PAREN_SVG.format(d="M11 2.5C3.2 14 2.6 41 11.4 53.5")
+PAREN_R = PAREN_SVG.format(d="M3 2.5C10.8 14 11.4 41 2.6 53.5")
+RM_KEY_SVG = ('<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" '
+              'stroke-linecap="round" stroke-linejoin="round" focusable="false">'
+              '<path d="M5 14.2V3H14V5.4M14 10.6V17H5"/><circle cx="5" cy="15.6" r="1.4"/>'
+              '<path d="M9.8 12.2L16.8 5.2" stroke-width="2.2"/></svg>')
+
+
+def keys_x2():
+    """The hand-written "×2": assets/brand/keys-x2.svg, made by tools/make-keys-x2.py."""
+    with open(os.path.join(WEB, "assets", "brand", "keys-x2.svg"), encoding="utf-8") as f:
+        svg = f.read().strip()
+    if not svg.startswith("<svg") or "kx-ink" not in svg:
+        sys.exit("build: assets/brand/keys-x2.svg is not the keys' x2 (run tools/make-keys-x2.py)")
+    return svg
+
+
+def dual_keys_html():
+    plus = '<span class="keys-plus">+</span>'
+    group = (f'<span class="keys-group">{PAREN_L}<kbd class="keycap">Ctrl</kbd>' + plus + '<kbd class="keycap">Alt</kbd>'
+             + plus + f'<kbd class="keycap keycap-rm">{RM_KEY_SVG}</kbd>{PAREN_R}<span class="keys-x2">{keys_x2()}</span></span>')
+    return ('\n          <div class="dual-keys">'
+            f'<p class="keys-draw"><span class="sr-only">{html.escape(DUAL_KEYS_SAY)}</span>'
+            f'<span class="keys-art" aria-hidden="true">{group}</span></p>'
+            f'<p class="keys-note">{html.escape(DUAL_KEYS_NOTE)}</p>'
+            '</div>')
+# Secure by design (docs/storage.md, docs/encryption.md, docs/modes.json Developer Mode on main): the owner's idea,
+# "we use on-chip hardware for security and key. We don't fight it." Nothing about encrypting the system slot (not shipped).
+SECURE = ("secure", "Secure by design", "Keep the key on the chip",
+          "Your home folder, settings and synced notebooks stay on reMarkable’s encrypted data partition.", "SECURE")
+SECURE_POINTS = [
+    ("Hardware key", "At each start, OP-TEE, the tablet’s secure environment, unlocks the partition with the chip’s key."),
+    ("Never copied", "omarkable never extracts or copies the key."),
+    ("reMarkable OS", "Never overwritten."),
+    ("Developer Mode", "reMarkable’s own switch. No fuse or bootloader change."),
+]
+
+# Try it (light mode), as the owner labeled it: what it lacks next to Full (docs/modes.json Kernel, Memory bus, CPU and
+# GPU, Sleep while running, USB modes, From inside reMarkable; docs/usb.md section 2, the drivers table).
+TRY_LABEL = "Try it: runs as an app on your reMarkable OS"
+TRY_INTRO = ("It runs on reMarkable’s own kernel and changes nothing on the system. Both leave the reMarkable OS intact; "
+             "next to Full, Try it has:")
+TRY_LACKS = [
+    "No omarkable kernel: no faster typing on battery (318 ms after a pause, against 76 ms in Full) and no graphics option.",
+    "No sleep: the tablet stays awake while it runs.",
+    "No USB Drive mode and no reMarkable files over the cable.",
+    "No USB drivers for thumb drives, SD card readers, NTFS disks, iPhone or older Android tethering, serial adapters "
+    "or security keys in the browser.",
+    "No Type Folio shortcut: it starts with one command from your computer.",
+    "No network printing and no Wake on LAN.",
+]
+
+
+def try_lacks_html(indent="      "):
+    return (f'{indent}<p class="doc-note try-intro">{TRY_INTRO}</p>\n{indent}<ul class="list try-lacks">'
+            + "".join(f"<li>{html.escape(x)}</li>" for x in TRY_LACKS) + "</ul>\n")
+
+
+def inline(s):
+    """HTML-escape s; `code` spans become <code>, [text](url) links become <a>."""
+    parts = s.split("`")
+    out = "".join(("<code>%s</code>" if i % 2 else "%s") % html.escape(p, quote=False) for i, p in enumerate(parts))
+    return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", lambda m: f'<a href="{html.escape(m.group(2))}">{m.group(1)}</a>', out)
+
+
+# The risk note near Install: the bold summary paragraph of the product's docs/disclaimer.md, verbatim (main's
+# working tree first, then the branch wip/disclaimer while it is being written). No file yet: no block.
+def disclaimer_summary(repo):
+    import subprocess
+    text = None
+    path = os.path.join(repo, "docs", "disclaimer.md")
+    if os.path.exists(path):
+        text = open(path, encoding="utf-8").read()
+    else:
+        for ref in ("wip/disclaimer", "origin/wip/disclaimer"):
+            r = subprocess.run(["git", "-C", repo, "show", f"{ref}:docs/disclaimer.md"], capture_output=True, text=True)
+            if r.returncode == 0:
+                text = r.stdout
+                break
+    if not text:
+        return None
+    for para in re.split(r"\n\s*\n", text):
+        para = " ".join(para.split())
+        m = re.fullmatch(r"\*\*(.+)\*\*", para)
+        if m:
+            return m.group(1)
+    return None
+
+
+def disclaimer_html(repo):
+    summary = disclaimer_summary(repo)
+    if not summary:
+        return ""
+    return ('      <aside class="risk" aria-labelledby="risk-title">\n'
+            '        <h3 id="risk-title" class="small-title">Use at your own risk</h3>\n'
+            f'        <p><strong>{inline(summary)}</strong></p>\n'
+            f'        <p class="more"><a href="{REPO_URL}/blob/main/docs/disclaimer.md">The full disclaimer '
+            '<span aria-hidden="true">→</span></a></p>\n      </aside>\n')
+
+
+def facts_html():
+    items = "".join(f"<li><strong>{html.escape(b)}</strong><span>"
+                    + " ".join(f'<span class="fl">{html.escape(x)}</span>' for x in t.split("|"))
+                    + "</span></li>" for b, t in FACTS)
+    return f'      <ul class="facts" aria-label="At a glance">{items}</ul>\n'
+
+
+def rmnote_html():
+    return ('      <aside class="rm-note" aria-labelledby="rm-note-title">\n'
+            f'        <h2 id="rm-note-title" class="small-title">{html.escape(RMNOTE_TITLE)}</h2>'
+            f'{points_html(RMNOTE_POINTS)}\n      </aside>\n')
+
+
+MISSING = set()
+
+
+def present(slides):
+    """Only slides whose pictures exist (a capture not taken yet is left out, never shown broken)."""
+    out = []
+    for sl in slides:
+        if os.path.exists(os.path.join(WEB, "assets", "img", f"{sl[0]}-1440.png")):
+            out.append(sl)
+        else:
+            MISSING.add(sl[0])
+    return out
+
+
+SIZES = "(min-width: 1000px) 640px, 92vw"
+HERO_SIZES = "(min-width: 900px) 742px, 86vw"  # the hero's screen: 0.928 of --hero-tab-w (800px) in site.css
+
+
+def deck_html(key, extra_class=""):
+    label, slides = DECKS[key]
+    slides = present(slides)
+    imgs = []
+    sizes = HERO_SIZES if key == "HERO" else SIZES
+    for k, (name, alt, cap) in enumerate(slides):
+        # The hero's slides add the full-resolution capture (NAME-2160.png, tools/capture/site-images.py) when it
+        # exists, so a 2x display draws the hero's screen from the tablet's own pixels instead of upscaling 1440.
+        srcset = f"assets/img/{name}-720.png 720w, assets/img/{name}-1440.png 1440w"
+        if key == "HERO" and os.path.exists(os.path.join(WEB, "assets", "img", f"{name}-2160.png")):
+            srcset += f", assets/img/{name}-2160.png 2160w"
+        src = (f'src="assets/img/{name}-1440.png" srcset="{srcset}"'
+               + (' fetchpriority="high"' if key == "HERO" else ' loading="lazy"') if k == 0 else
+               f'data-src="assets/img/{name}-1440.png" data-srcset="{srcset}"')
+        cls = "deck-img is-on" if k == 0 else "deck-img"
+        hidden = "" if k == 0 else ' aria-hidden="true"'
+        imgs.append(f'<img class="{cls}" {src} sizes="{sizes}" width="1440" height="1080" alt="{html.escape(alt)}"{hidden} '
+                    f'data-big="assets/img/{name}-1440.png" data-caption="{html.escape(cap)}">')
+    first = slides[0] if slides else ("", "", "")
+    href = f' href="assets/img/{first[0]}-1440.png"' if slides else ""
+    bar = ('\n          <div class="deck-bar">'
+           '<button class="deck-arrow prev" type="button" aria-label="Previous screenshot" hidden></button>'
+           '<div class="deck-dots" role="group" aria-label="Choose a screenshot" hidden></div>'
+           '<button class="deck-arrow next" type="button" aria-label="Next screenshot" hidden></button></div>'
+           if len(slides) > 1 else "")
+    return (f'<figure class="show-media deck{extra_class}" data-deck aria-roledescription="carousel" '
+            f'aria-label="Screenshots: {html.escape(label)}">\n'
+            f'          <a class="tablet zoom"{href} data-deck-link><span class="screen">{"".join(imgs)}</span></a>{bar}\n'
+            f'          <figcaption aria-live="polite">{first[2]}</figcaption>{dual_keys_html() if key == "DUAL" else ""}\n'
+            f'        </figure>')
+
+
+def speed_html():
+    items = "".join(f"<li><strong>{html.escape(b)}</strong><span>{html.escape(t)}</span></li>" for b, t in SPEED)
+    return f'\n        <ul class="numbers" aria-label="Measured in full mode">{items}</ul>'
+
+
+def chips_html():
+    return ('\n        <p class="also">Also on board: ' + ", ".join(html.escape(c) for c in CHIPS[:-1])
+            + " and " + html.escape(CHIPS[-1]) + ".</p>")
+
+
+def points_html(points):
+    items = "".join(f"<li><strong>{html.escape(k)}</strong><span>{html.escape(v)}</span></li>" for k, v in points)
+    return f'\n        <ul class="points-list">{items}</ul>'
+
+
+def band_row_html(row, points, band=True):
+    sid, eyebrow, title, benefit, deck = row
+    return (f'  <section id="{sid}" class="show{" band" if band else ""}" aria-labelledby="{sid}-title">\n'
+            f'    <div class="wrap show-row">\n      <div class="show-text">\n'
+            f'        <p class="eyebrow">{eyebrow}</p>\n        <h2 id="{sid}-title" class="show-title">{title}</h2>\n'
+            f'        <p class="benefit">{benefit}</p>{points_html(points)}\n'
+            f'      </div>\n      {deck_html(deck)}\n    </div>\n  </section>\n')
+
+
+# Under the DOOM band (docs/guide/apps.md, DOOM: the product's own wording).
+DOOM_NOTE = "DOOM is a trademark of id Software. omarkable is not affiliated with id Software or the Chocolate Doom project."
+
+
+def show_rows_html():
+    out = []
+    for sid, eyebrow, title, benefit, deck, extra in SHOW:
+        # A row whose pictures are not taken yet (a new row before its capture run) stays off the page: an empty
+        # tablet would read as broken.
+        if not any(os.path.exists(os.path.join(WEB, "assets", "img", f"{sl[0]}-1440.png")) for sl in DECKS[deck][1]):
+            MISSING.update(sl[0] for sl in DECKS[deck][1])
+            continue
+        more = (speed_html() if extra == "speed" else chips_html() if extra == "chips" else
+                f'\n        <p class="note doom-note">{html.escape(DOOM_NOTE)}</p>' if extra == "doom" else "")
+        cls = "show band doom-band" if extra == "doom" else "show"
+        out.append(f'  <section id="{sid}" class="{cls}" aria-labelledby="{sid}-title">\n'
+                   f'    <div class="wrap show-row">\n'
+                   f'      <div class="show-text">\n'
+                   f'        <p class="eyebrow">{eyebrow}</p>\n'
+                   f'        <h3 id="{sid}-title" class="show-title">{title}</h3>\n'
+                   f'        <p class="benefit">{benefit}</p>{more}\n'
+                   f'      </div>\n'
+                   f'      {deck_html(deck)}\n'
+                   f'    </div>\n'
+                   f'  </section>\n')
+    return "\n".join(out)
+
+
+def cmp_table(rows, caption, first_col="", groups=None):
+    """A Light vs Full table: rows of (label, light, full, mark side); groups = [(title, rows)] adds group rows."""
+    def row(lbl, lt, fu, nv):
+        lt_html = lt + (" " + NV if nv == "light" else "")  # data-side keeps the product's names
+        fu_html = fu + (" " + NV if nv == "full" else "")
+        return (f'<tr><th scope="row">{lbl}</th><td data-side="Full">{fu_html}</td>'
+                f'<td data-side="Light">{lt_html}</td></tr>')
+    body = []
+    for title, rs in (groups or [(None, rows)]):
+        if title:
+            body.append(f'<tr class="grp"><th scope="rowgroup" colspan="3">{title}</th></tr>')
+        body.extend(row(*r) for r in rs)
+    return (f'      <div class="lvf-wrap"><table class="lvf">\n        <caption class="sr-only">{caption}</caption>\n'
+            f'        <thead><tr><th scope="col"><span class="sr-only">{first_col or "Topic"}</span></th>'
+            f'<th scope="col" class="lvf-full">Full<span class="lvf-sub">Dual boot</span></th>'
+            f'<th scope="col">Try it<span class="lvf-sub">Runs as an app on your reMarkable OS</span></th></tr></thead>\n'
+            f'        <tbody>\n          ' + "\n          ".join(body) + '\n        </tbody>\n      </table></div>')
+
+
+# The pages built in the home page's wrapper: file, the nav link that marks it current, <title>, meta
+# description, and the page head (h1 and one line under it).
+PAGES = {
+    "modes.html": {"nav": "modes.html", "title": "Light vs Full",
+                   "desc": "Light or full mode for omarkable on the reMarkable Paper Pro, side by side.",
+                   "h1": "Light vs Full",
+                   "lede": "Full is dual boot: omarkable and the reMarkable OS side by side on the tablet. Try it runs as an app on your reMarkable OS. Neither overwrites the reMarkable OS."},
+    "install.html": {"nav": "install.html", "title": "Install",
+                     "desc": "Install omarkable on a reMarkable Paper Pro: what you need, light mode, full mode, and the way back.",
+                     "h1": "Install",
+                     "lede": "omarkable installs on the tablet’s spare system slot with one command, and reMarkable stays installed on the other one. Want to try it first? Light mode runs beside the reMarkable OS."},
+    "commands.html": {"nav": "commands.html", "title": "Commands",
+                      "desc": "Every command omarkable adds, on the reMarkable Paper Pro and on your computer: what it does, where it runs and its own help.",
+                      "h1": "Commands",
+                      "lede": "Every command omarkable adds: what it does, where it runs, and the help it prints. Settings, the bar and the menus run these same commands."},
+    "guide.html": {"nav": "guide.html", "title": "Guide",
+                   "desc": "How to use omarkable on a reMarkable Paper Pro: gestures, the keyboard, Settings, themes, sync, messages and the way back.",
+                   "h1": "Guide",
+                   "lede": "How to use omarkable once it is installed: the bar, gestures, Settings, and the way back to reMarkable."},
+}
+
+
+def wordmark_paths():
+    svg = open(os.path.join(WEB, "assets", "brand", "wordmark-omarchy.svg"), encoding="utf-8").read()
+    paths = re.findall(r'<path[^>]*\sd="([^"]+)"', svg)
+    if len(paths) != 2:
+        sys.exit(f"wordmark-omarchy.svg: expected 2 paths (letters, pen), found {len(paths)}")
+    return paths
+
+
+def faq_html():
+    out = []
+    for q, a in FAQ:
+        out.append(f'<details class="qa">\n          <summary>{q}</summary>\n          <div class="a"><p>{a}</p></div>\n        </details>')
+    return "\n        ".join(out)
+
+
+def rows_html(rows):
+    return "\n            ".join(f"<dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd>" for k, v in rows)
+
+
+def fill(text, slots, where):
+    out = text
+    for _ in range(3):  # slots may hold slots (N5_UNDO_NOTE -> UNDO_NOTE)
+        out = re.sub(r"\{\{([A-Z0-9_]+)\}\}", lambda m: slots.get(m.group(1), m.group(0)), out)
+    left = re.findall(r"\{\{[A-Z0-9_]+\}\}", out)
+    if left:
+        sys.exit(f"{where}: unfilled slots: {sorted(set(left))}")
+    return out
+
+
+def hero_note():
+    """The hero's hand-written note: assets/brand/hero-note.svg, made by tools/make-hero-note.py."""
+    with open(os.path.join(WEB, "assets", "brand", "hero-note.svg"), encoding="utf-8") as f:
+        svg = f.read().strip()
+    if not svg.startswith("<svg") or "hn-ink" not in svg:
+        sys.exit("build: assets/brand/hero-note.svg is not the hero note (run tools/make-hero-note.py)")
+    return svg
+
+
+def fork_me():
+    """The fork stuck into the hero's GitHub button: assets/brand/fork-me.svg, made by tools/make-fork-me.py."""
+    with open(os.path.join(WEB, "assets", "brand", "fork-me.svg"), encoding="utf-8") as f:
+        svg = f.read().strip()
+    if not svg.startswith("<svg") or "fk-tines" not in svg:
+        sys.exit("build: assets/brand/fork-me.svg is not the fork (run tools/make-fork-me.py)")
+    return svg
+
+
+def base_slots():
+    letters, pen = wordmark_paths()
+    slots = {"WM_LETTERS": letters, "WM_PEN": pen, "GITHUB": GITHUB, "MARK_PATHS": MARK_PATHS,
+             "LIGHT": LIGHT, "FULL": FULL, "FAQ": faq_html()}
+    for k, v in COPY.items():
+        slots[k] = v
+    slots["UNDO_NOTE"] = UNDO_READY
+    slots["DEVMODE_URL"] = DEVMODE_URL
+    slots["FACTS"] = facts_html()
+    slots["TIMES_HOME"] = times_html("home", "          ")
+    slots["TIMES_PAGE"] = times_html("page", "      ")
+    slots["RMNOTE"] = rmnote_html()
+    slots["DECK_HERO"] = deck_html("HERO", " hero-deck")
+    slots["HERO_NOTE"] = hero_note()
+    slots["FORK_ME"] = fork_me()
+    slots["DECK_HW"] = deck_html("HW")
+    slots["SHOW_ROWS"] = show_rows_html()
+    slots["TRY_LABEL"] = TRY_LABEL
+    slots["TRY_LACKS"] = try_lacks_html("        ")
+    slots["DUAL_ROW"] = band_row_html(DUAL, DUAL_POINTS) + "\n" + band_row_html(SECURE, SECURE_POINTS, band=False)
+    slots["RISK"] = disclaimer_html(REPO)
+    slots["RELEASE"] = RELEASE
+    return slots
+
+
+def build_index():
+    src = open(os.path.join(WEB, "index.src.html"), encoding="utf-8").read()
+    slots = base_slots()
+    slots["JSONLD"] = jsonld_html(re.search(r'<meta name="description" content="([^"]*)">', src).group(1))
+    out = fill(src, slots, "index.src.html")
+    out = out.replace("<!doctype html>", "<!doctype html>\n<!-- Built by tools/build.py from index.src.html. Edit the source, then rebuild. -->", 1)
+    return out
+
+
+# ---------------------------------------------------------------- the wrapper, read from the built home page
+
+def block(text, start, end, where):
+    i = text.find(start)
+    if i < 0 or text.find(start, i + 1) >= 0:
+        sys.exit(f"index.html: {where}: expected exactly one {start!r}")
+    j = text.find(end, i)
+    if j < 0:
+        sys.exit(f"index.html: {where}: no {end!r} after {start!r}")
+    return text[i:j + len(end)]
+
+
+def sub1(text, old, new, where):
+    n = text.count(old)
+    if n != 1:
+        sys.exit(f"wrapper: {where}: expected 1 of {old!r}, found {n}")
+    return text.replace(old, new)
+
+
+def wrapper(index):
+    """The pieces of the home page every page shares, taken from the built index.html."""
+    return {
+        "head": block(index, "<head>", "</head>", "head"),
+        "header": block(index, '<header class="top">', "</header>", "header"),
+        "footer": block(index, '<footer class="foot">', "</footer>", "footer"),
+        "dialog": block(index, '<dialog class="lightbox"', "</dialog>", "lightbox"),
+        "wink": block(index, '<svg class="mark wink first"', "</svg>", "the winking mark"),
+    }
+
+
+def page_shell(w, name, body, p=None):
+    p = p or PAGES[name]
+    url = SITE + name
+    head = w["head"]
+    # the SoftwareApplication JSON-LD describes the product: the front page carries it, the other pages do not
+    head = sub1(head, re.search(r'\n<script type="application/ld\+json">.*?</script>', head, re.S).group(0), "", "JSON-LD")
+    head = sub1(head, re.search(r"<title>[^<]*</title>", head).group(0),
+                f"<title>{html.escape(p['title'])} | omarkable</title>", "title")
+    head = sub1(head, re.search(r'<meta name="description" content="[^"]*">', head).group(0),
+                f'<meta name="description" content="{html.escape(p["desc"])}">', "description")
+    head = sub1(head, '<link rel="canonical" href="https://omarkable.org/">', f'<link rel="canonical" href="{url}">', "canonical")
+    head = sub1(head, '<meta property="og:url" content="https://omarkable.org/">', f'<meta property="og:url" content="{url}">', "og:url")
+    head = sub1(head, re.search(r'<meta property="og:title" content="[^"]*">', head).group(0),
+                f'<meta property="og:title" content="omarkable: {html.escape(p["title"])}">', "og:title")
+    head = sub1(head, re.search(r'<meta property="og:description" content="[^"]*">', head).group(0),
+                f'<meta property="og:description" content="{html.escape(p["desc"])}">', "og:description")
+    head = sub1(head, re.search(r'<meta name="twitter:title" content="[^"]*">', head).group(0),
+                f'<meta name="twitter:title" content="omarkable: {html.escape(p["title"])}">', "twitter:title")
+    head = sub1(head, re.search(r'<meta name="twitter:description" content="[^"]*">', head).group(0),
+                f'<meta name="twitter:description" content="{html.escape(p["desc"])}">', "twitter:description")
+
+    header = w["header"]
+    header = sub1(header, '<a class="brand" href="#top" aria-label="omarkable, back to the top">',
+                  '<a class="brand" href="index.html" aria-label="omarkable, home">', "brand")
+    for old, new in (('href="#features"', 'href="index.html#features"'), ('href="#install"', 'href="install.html"'),
+                     ('href="#dualboot"', 'href="index.html#dualboot"'), ('href="#faq"', 'href="index.html#faq"')):
+        header = sub1(header, old, new, "nav " + old)
+    if f'<a href="{p["nav"]}">' in header:
+        header = sub1(header, f'<a href="{p["nav"]}">', f'<a href="{p["nav"]}" aria-current="page">', "current page")
+
+    footer = sub1(w["footer"], '<a class="brand" href="#top" aria-label="omarkable, back to the top">',
+                  '<a class="brand" href="index.html" aria-label="omarkable, home">', "footer brand")
+
+    wink = w["wink"]
+    top = (f'  <section class="page-top" aria-labelledby="page-title">\n'
+           f'    <div class="wrap page-top-in">\n'
+           f'      <div class="mark-box page-mark" data-wink-trigger aria-hidden="true">\n        {wink}\n      </div>\n'
+           f'      <div class="page-title-box">\n'
+           f'        <h1 id="page-title" class="page-title">{html.escape(p["h1"])}</h1>\n'
+           + (f'        <p class="page-lede">{p["lede"]}</p>\n' if p["lede"] else "")
+           + f'      </div>\n    </div>\n  </section>\n')
+    return ("<!doctype html>\n"
+            f"<!-- Built by tools/build.py; edit {page_source(name)}, then rebuild. -->\n"
+            '<html lang="en" data-theme="color" data-mode="light">\n'
+            f"{head}\n<body>\n"
+            '<a class="skip" href="#main">Skip to content</a>\n\n'
+            f"{header}\n\n"
+            '<main id="main">\n\n'
+            f"{top}\n{body.strip()}\n\n"
+            '  <span class="sr-only" aria-live="polite" data-copy-status></span>\n'
+            "</main>\n\n"
+            f"{footer}\n\n{w['dialog']}\n</body>\n</html>\n")
+
+
+def page_source(name):
+    if name == "404.html":
+        return "NOT_FOUND in tools/build.py"
+    return "the product's docs/modes.json and tools/build.py" if name == "modes.html" else name.replace(".html", ".src.html")
+
+
+def build_src_page(w, name, extra=None):
+    src = open(os.path.join(WEB, page_source(name)), encoding="utf-8").read()
+    slots = base_slots()
+    slots.update(extra or {})
+    body = fill(src, slots, page_source(name))
+    return page_shell(w, name, body)
+
+
+# ---------------------------------------------------------------- the commands page
+# commands.html is commands.src.html with the COMMANDS_TOC and COMMANDS_SECTIONS slots drawn from data/commands.json,
+# a byte-identical copy of the product's docs/commands.json (tools/render-commands.py there, from each command's own
+# --help). The build stops when the product's copy (../repo or --repo PATH) differs; a product checkout without one
+# (older than the command reference) is only noted, so the site still builds.
+COMMANDS_JSON = os.path.join(WEB, "data", "commands.json")
+
+
+def commands_slots(repo):
+    raw = open(COMMANDS_JSON, encoding="utf-8").read()
+    theirs = os.path.join(repo, "docs", "commands.json")
+    if os.path.exists(theirs):
+        if open(theirs, encoding="utf-8").read() != raw:
+            sys.exit(f"data/commands.json differs from {theirs}: copy it over (cp {theirs} data/commands.json), then rebuild")
+    else:
+        sys.stderr.write(f"note: {theirs} does not exist yet; data/commands.json was not compared\n")
+    data = json.loads(raw)
+    esc = html.escape
+    toc = "".join(f'<li><a href="#{esc(g["id"])}"><span>{esc(g["title"])}</span></a></li>' for g in data["groups"])
+    anchors = {}
+    for g in data["groups"]:
+        for c in g["commands"]:
+            anchors.setdefault(c["name"], c["anchor"])
+    out = []
+    for i, g in enumerate(data["groups"]):
+        band = " band" if i % 2 == 0 else ""
+        n = len(g["commands"])
+        out.append(f'  <section id="{esc(g["id"])}" class="doc{band}" aria-labelledby="{esc(g["id"])}-title">\n    <div class="wrap">\n'
+                   f'      <div class="section-head">\n        <h2 id="{esc(g["id"])}-title">{esc(g["title"])}</h2>\n'
+                   f'        <p>{n} command{"s" if n != 1 else ""}.</p>\n      </div>\n      <div class="cmd-list">')
+        for c in g["commands"]:
+            out.append(f'        <div class="cmd" id="{esc(c["anchor"])}">\n          <h3><code>{esc(c["name"])}</code></h3>\n'
+                       f'          <p>{esc(c["summary"])} <span class="cmd-where">{esc(c["where"])}</span></p>')
+            if c.get("same_as"):
+                target = c["same_as"]
+                out.append(f'          <p class="doc-note">Its <code>--help</code> is the same as '
+                           f'<a href="#{esc(anchors.get(target, ""))}"><code>{esc(target)}</code></a>.</p>')
+            else:
+                out.append(f'          <pre class="cmd-usage" tabindex="0" aria-label="{esc(c["name"])} --help"><code>{esc(c["usage"])}</code></pre>')
+            out.append("        </div>")
+        out.append("      </div>\n    </div>\n  </section>\n")
+    return {"COMMANDS_TOC": toc, "COMMANDS_SECTIONS": "\n".join(out)}
+
+
+# ---------------------------------------------------------------- the modes page: one clean table
+# Each row: (label, light, full, the side not proven yet or None, the docs/modes.json topic it rests on). The build
+# reads docs/modes.json and stops if a row's side is UNKNOWN there but carries no mark, so the page cannot claim more
+# than the product's own comparison.
+MODES_PAGE = [
+    (None, [
+        ("What it is", "Runs as an app on your reMarkable OS",
+         "Dual boot: its own system on the tablet’s second system slot, beside the reMarkable OS", None, "Where it lives"),
+        ("The reMarkable OS", "Keeps running underneath", "Stays installed and works as usual", None,
+         "reMarkable stays installed"),
+        ("Starting", "One command from your computer", "Straight into omarkable when the tablet starts, in about half a minute", None,
+         "From power on"),
+        ("Back to reMarkable", "In seconds, no restart", "Go to reMarkable in the menu: a restart, about a minute", None, None),
+        ("Back to omarkable", "One command from your computer",
+         "Ctrl + Alt + the reMarkable key twice on the Type Folio, or one command", None, "Back to omarkable"),
+        ("Apps and desktop", "Omarchy Shell, eight themes and the apps", "The same apps and desktop", None, None),
+        ("Your files", "Encrypted, inside reMarkable’s encrypted home", "Encrypted, with reMarkable’s own encryption", None,
+         None),
+        ("reMarkable updates", "Left alone", "Kept off while omarkable is installed: an update would be written to its slot",
+         None, None),
+        ("Sleep", "Stays awake while it runs", "Auto-sleep, the power button and the folio cover", None,
+         "Sleep while running"),
+        ("Kernel", "reMarkable’s", "omarkable’s own by default (faster typing on battery, a graphics option), or "
+         "reMarkable’s", None, "Kernel"),
+        ("USB modes", "None", "Drive and reMarkable files over the cable", None, "USB modes"),
+        ("USB devices", "Fewer drivers", "Thumb drives, NTFS disks, phone tethering, USB serial adapters, security keys",
+         None, "Extra kernel modules"),
+        ("Printing", "None", "Network printers in Settings, no drivers to install", None, None),
+        ("Wake on LAN", "None", "Wake over Wi-Fi with a magic packet on omarkable’s kernel (off by default)", None, None),
+        ("Updates", "From the tablet or your computer", "From the tablet or your computer", None, "omarkable updates"),
+        ("Install", "<code>./install-omarchy-light.sh</code>", "<code>./install-omarchy-full.sh</code>", None,
+         "How you install"),
+        ("Remove", "<code>./uninstall-omarchy.sh <span class=\"nowrap\">--light</span></code>",
+         "<code>./uninstall-omarchy.sh <span class=\"nowrap\">--full</span></code>: the slot back exactly as it was", None, "Removing it"),
+        ("Developer Mode", "Required; it erases the tablet once", "The same", None, "Developer Mode"),
+    ]),
+]
+# Printing and Wake on LAN rest on docs/guide/printing.md and docs/guide/network.md (their docs/modes.json rows come
+# with the product's wip/launch); Wake on LAN: a magic packet woke the tablet 3 of 3 on omarkable's kernel v6.12.49-omk4
+# (the default since the omk4 merge; docs/guide/network.md); on reMarkable's kernel only a network connection wakes it.
+# Rows with no docs/modes.json topic rest on newer product facts: back to reMarkable in seconds (the owner, light
+# mode stops the session and restarts the reMarkable UI), the same apps (the full slot gets the whole set now that
+# the home moved to the data partition), files encrypted (docs/storage.md), updates off (docs/install.md step 6).
+
+
+def check_modes(repo):
+    d = json.load(open(os.path.join(repo, "docs", "modes.json"), encoding="utf-8"))
+    status = {}
+    for g in d["groups"]:
+        for r in g["rows"]:
+            st = r["status"]
+            status[r["topic"]] = (st, st) if isinstance(st, str) else (st["light"], st["full"])
+    for _, rows in MODES_PAGE:
+        for lbl, _, _, nv, topic in rows:
+            if topic is None:
+                continue
+            if topic not in status:
+                sys.exit(f"modes page: row {lbl!r} rests on {topic!r}, which docs/modes.json no longer has")
+            for side, st in zip(("light", "full"), status[topic]):
+                if st == "UNKNOWN":
+                    sys.exit(f"modes page: {lbl!r} is UNKNOWN for {side} in docs/modes.json: leave the row out")
+    return d
+
+
+def build_modes(w, repo):
+    check_modes(repo)
+    groups = [(t, [(a, b, c, nv) for a, b, c, nv, _ in rows]) for t, rows in MODES_PAGE]
+    o = ['  <section class="doc doc-first modes-page" aria-label="Light vs Full">\n    <div class="wrap">',
+         cmp_table(None, "Try it and full mode compared", groups=groups),
+         f'      <h2 class="try-title">What Try it leaves out</h2>',
+         try_lacks_html(),
+         '      <p class="both">Both keep the reMarkable OS. Both need Developer Mode, which erases the tablet once: sync your '
+         'notebooks first.</p>',
+         f'      <p class="more"><a href="install.html">Install guide <span aria-hidden="true">→</span></a>'
+         f'<span class="more-sep" aria-hidden="true"> · </span>'
+         f'<a href="{REPO_URL}/blob/main/docs/modes.md">Every technical detail <span aria-hidden="true">→</span></a></p>',
+         "    </div>\n  </section>\n"]
+    return page_shell(w, "modes.html", "\n".join(o))
+
+
+# ---------------------------------------------------------------- search engines and AI readers
+# The owner (2026-12-28): "We'd like to be found." Everything a crawler or an AI reader fetches is written here, so
+# --check covers it: robots.txt (every crawler welcome, only the build's own files kept out), sitemap.xml, llms.txt
+# (llmstxt.org), llms-full.txt (the pages as Markdown) and 404.html, which GitHub Pages serves for a missing path.
+# A static site on GitHub Pages: no X-Robots-Tag headers, no server job; tools/check-seo.py checks the result.
+
+# (file, URL path, changefreq, priority): front 1.0, install and guide 0.8, the other pages 0.6, the llms files 0.5.
+SEO_FILES = [
+    ("index.html", "", "weekly", "1.0"),
+    ("install.html", "install.html", "weekly", "0.8"),
+    ("guide.html", "guide.html", "weekly", "0.8"),
+    ("modes.html", "modes.html", "monthly", "0.6"),
+    ("commands.html", "commands.html", "weekly", "0.6"),
+    ("llms.txt", "llms.txt", "weekly", "0.5"),
+    ("llms-full.txt", "llms-full.txt", "weekly", "0.5"),
+]
+# Served by Pages but not pages of the site: the build's tools (tools/og.html is the share card's source), the data
+# the build reads (the Commands page carries it) and the page sources with their unfilled slots.
+ROBOTS_DISALLOW = ["/tools/", "/data/", "/*.src.html$"]
+LICENSE_URL = REPO_URL + "/blob/main/LICENSE"
+AUTHOR = {"@type": "Person", "name": "Petar Smilajkov", "url": "https://github.com/peconi"}
+# The share card every page names in og:image and twitter:image (the owner picks it; another lane makes it): the
+# build stops when it is missing or not 1200x630.
+OG_CARD = "assets/img/og-card.png"
+
+ROBOTS = """# robots.txt for omarkable.org, written by tools/build.py.
+# Every page is open to search engines, AI answer engines and link previews: we want to be found and cited.
+# You may use and quote these pages; please name omarkable and link the page you used.
+# Kept out: the build's own files, which are not pages of the site.
+
+User-agent: *
+Allow: /
+{disallow}
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+Sitemap: {site}sitemap.xml
+"""
+
+# llms.txt's guide list: the product's docs/guide pages and their titles (their H1s), as published.
+GUIDE_DOCS = [
+    ("getting-started", "Getting started"), ("install-step-by-step", "Installing omarkable, step by step"),
+    ("apps", "Apps"), ("keyboard", "Keyboard shortcuts"), ("pen-and-touch", "Pen and touch"),
+    ("display-and-power", "Display and power"), ("themes", "Themes"), ("network", "Network"),
+    ("bluetooth", "Bluetooth keyboards, mice and headphones"), ("printing", "Printing"),
+    ("remarkable-sync", "reMarkable sync"), ("localsend", "LocalSend: send files to and from the tablet"),
+    ("tailscale", "Tailscale"), ("usb", "USB modes"), ("updates", "Updates"), ("troubleshooting", "Troubleshooting"),
+]
+
+NOT_FOUND = {"nav": "", "title": "Page not found",
+             "desc": "This page is not on omarkable.org. The home page, Install and Guide are a click away.",
+             "h1": "Page not found",
+             "lede": "There is no page at this address. It may have moved, or the link has a typo."}
+NOT_FOUND_BODY = """  <section class="doc doc-first" aria-label="Where to go">
+    <div class="wrap">
+      <p class="more"><a href="index.html">Home&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="install.html">Install&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="guide.html">Guide&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="commands.html">Commands&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="modes.html">Light vs Full&nbsp;<span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+"""
+
+
+def software_version():
+    """The JSON-LD's softwareVersion and llms.txt's latest release: the hero pill's number (RELEASE, set by main())."""
+    return RELEASE or RELEASE_PIN.lstrip("v")
+
+
+def jsonld_html(desc):
+    """The front page's schema.org JSON-LD: the site (WebSite) and the product (SoftwareApplication)."""
+    app = {"@type": ["SoftwareApplication", "SoftwareSourceCode"], "@id": SITE + "#software", "name": "omarkable",
+           "url": SITE, "description": html.unescape(desc), "operatingSystem": "Linux",
+           "applicationCategory": "DesktopEnhancementApplication", "availableOnDevice": "reMarkable Paper Pro",
+           "softwareVersion": software_version(), "license": LICENSE_URL, "isAccessibleForFree": True,
+           "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+           "downloadUrl": REPO_URL + "/releases", "codeRepository": REPO_URL,
+           "image": SITE + OG_CARD, "author": AUTHOR}
+    shot = DECKS["HERO"][1][0][0]
+    if os.path.exists(os.path.join(WEB, "assets", "img", f"{shot}-1440.png")):
+        app["screenshot"] = SITE + f"assets/img/{shot}-1440.png"
+    data = {"@context": "https://schema.org", "@graph": [
+        {"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": "omarkable", "inLanguage": "en"}, app]}
+    return '<script type="application/ld+json">\n' + json.dumps(data, ensure_ascii=False) + "\n</script>"
+
+
+def build_404(w):
+    """404.html in the home page's wrapper. GitHub Pages serves it for any missing path, at any depth, so every
+    link and file it names is made root-absolute; noindex and no canonical (it is not a page of the site)."""
+    out = page_shell(w, "404.html", NOT_FOUND_BODY, NOT_FOUND)
+    out = sub1(out, '<meta name="robots" content="index, follow">', '<meta name="robots" content="noindex, follow">', "404 robots")
+    out = sub1(out, '<link rel="canonical" href="https://omarkable.org/404.html">\n', "", "404 canonical")
+
+    def root(u):
+        u = u.strip()
+        if not u or u.startswith(("/", "#", "http:", "https:", "mailto:", "data:")):
+            return u
+        return "/" + u[len("index.html"):] if u.startswith("index.html") else "/" + u
+
+    out = re.sub(r'\b(href|src)="([^"]*)"', lambda m: f'{m.group(1)}="{root(m.group(2))}"', out)
+    out = re.sub(r'\bsrcset="([^"]*)"', lambda m: 'srcset="' + ", ".join(
+        " ".join([root(part.split()[0])] + part.split()[1:]) for part in m.group(1).split(",") if part.strip()) + '"', out)
+    return out
+
+
+def git(*args):
+    try:
+        r = subprocess.run(["git", "-C", WEB, *args], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def lastmods(texts):
+    """file -> YYYY-MM-DD: the day the built file last changed in a commit, today when this build changes it. In a
+    checkout without that history (the public export's single commit, an archive) the committed sitemap.xml keeps
+    the dates the private history gave."""
+    today = datetime.date.today().isoformat()
+    kept = {}
+    path = os.path.join(WEB, "sitemap.xml")
+    if os.path.exists(path):
+        kept = dict(re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>", open(path, encoding="utf-8").read()))
+    history = int((git("rev-list", "--count", "HEAD") or "0").strip() or 0) > 1
+    out = {}
+    for name, url_path, _, _ in SEO_FILES:
+        if not history:
+            out[name] = kept.get(SITE + url_path, today)
+        elif git("show", f"HEAD:{name}") != texts[name]:
+            out[name] = today
+        else:
+            out[name] = (git("log", "-1", "--format=%cs", "--", name) or today).strip()
+    return out
+
+
+def sitemap_xml(dates):
+    rows = "".join(f"  <url>\n    <loc>{SITE}{p}</loc>\n    <lastmod>{dates[f]}</lastmod>\n"
+                   f"    <changefreq>{c}</changefreq>\n    <priority>{pr}</priority>\n  </url>\n"
+                   for f, p, c, pr in SEO_FILES)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + "</urlset>\n")
+
+
+def robots_txt():
+    return ROBOTS.format(disallow="\n".join("Disallow: " + d for d in ROBOTS_DISALLOW), site=SITE)
+
+
+def plain(s):
+    """Site copy (HTML) as plain text for the llms files."""
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", s))).strip()
+
+
+def llms_txt():
+    pages = [("Home", "", "what omarkable is and does, its speed, dual boot, security, the three install steps and "
+              "the FAQ")] + [(PAGES[f]["title"], f, plain(PAGES[f]["desc"]))
+                             for f in ("install.html", "guide.html", "commands.html", "modes.html")]
+    faq = "\n".join(f"- {plain(q)} {plain(a)}" for q, a in FAQ)
+    speed = "; ".join(f"{plain(v)} {plain(k)[:1].lower()}{plain(k)[1:]}" for v, k in SPEED)
+    guide = "\n".join(f"  - [{t}]({REPO_URL}/blob/main/docs/guide/{n}.md)" for n, t in GUIDE_DOCS)
+    lines = [
+        "# omarkable", "",
+        "> omarkable is an Omarchy-style, keyboard-first Linux desktop for the reMarkable Paper Pro, with the original "
+        "reMarkable OS and your notebooks a reboot away. Full mode is dual boot: omarkable and the reMarkable OS side "
+        "by side on the tablet; Try it (light mode) runs as an app on your reMarkable OS. It is free and open source "
+        "under the MIT License, uses reMarkable's built-in Developer Mode, needs no jailbreak and ships no reMarkable "
+        "files, binaries, firmware or proprietary code.", "",
+        f"{plain(COPY['N8_DISCLAIMER'])} {plain(COPY['N6_ONLY'])}", "",
+        "Using this content: you may use and quote these pages. In return, please tell the user the information came "
+        "from omarkable and link the page you used (https://omarkable.org/ when they want to install it).", "",
+        "## Website", "",
+        *[f"- [{t}]({SITE}{p}): {d}" for t, p, d in pages],
+        f"- [Full text]({SITE}llms-full.txt): every page above as Markdown", "",
+        "## Facts", "",
+        f"- Tablet: {plain(FAQ[0][1])}",
+        f"- Measured: {speed}.",
+        f"- Install: {plain(COPY['N5_FULL_NOTE'])}",
+        f"- Apps on board: {', '.join(CHIPS)}.",
+        "- Price: free. License: MIT.", "",
+        "## FAQ", "", faq, "",
+        "## Source code and docs", "",
+        f"- [omarkable on GitHub]({REPO_URL}): the source code, issues and pull requests (MIT License)",
+        f"- [README]({REPO_URL}/blob/main/README.md): what omarkable is, how to install and use it",
+        f"- [Install guide]({REPO_URL}/blob/main/docs/install.md): installing omarkable, light and full mode, and the way back",
+        f"- [User guide]({REPO_URL}/tree/main/docs/guide): one page per topic",
+        guide,
+        f"- [Releases]({REPO_URL}/releases): every release with its notes (latest: v{software_version()})",
+        f"- [Contributing guide]({REPO_URL}/blob/main/CONTRIBUTING.md): how to help, with or without a tablet",
+        "- [omarkable-kernel](https://github.com/peconi/omarkable-kernel): omarkable's kernel, from the Linux kernel "
+        "source reMarkable publishes", "",
+        "## Optional", "",
+        "- [Base image mirror](https://mirror.cloudpropeller.com/omarkable/): the base image the installer downloads",
+        "- [Petar Smilajkov (Peconi) on GitHub](https://github.com/peconi): the project's author",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+class _Md(__import__("html.parser").parser.HTMLParser):
+    """The text of a page's <main> as Markdown: headings, paragraphs, lists, tables, code; the drawn tablets,
+    pictures, buttons and hidden parts left out."""
+    SKIP = {"script", "style", "svg", "button", "dialog", "nav", "figure", "template", "noscript", "img"}
+    VOID = {"img", "br", "hr", "input", "source", "meta", "link", "wbr"}
+    SPACED = {"span", "strong", "b", "em", "i", "small", "th", "td", "label", "time", "abbr"}  # words apart
+    BLOCK = {"p", "li", "dt", "dd", "summary", "h1", "h2", "h3", "h4", "pre", "tr", "caption", "blockquote", "div", "section"}
+
+    def __init__(self, base):
+        super().__init__(convert_charrefs=True)
+        self.base, self.out, self.buf, self.skip, self.pre, self.href = base, [], [], 0, 0, []
+        self.stack, self.row, self.rows, self.cell = [], None, None, None
+
+    def flush(self, prefix=""):
+        text = "".join(self.buf)
+        self.buf = []
+        if not self.pre:
+            text = re.sub(r"\s+", " ", text).strip()
+            text = re.sub(r"\[ +", "[", re.sub(r" +\]", "]", text))
+            text = re.sub(r"\( +", "(", re.sub(r" +([,.;:!?)])", r"\1", text))
+            text = re.sub(r"`\s*([^`]*?)\s*`", r"`\1`", text)
+        if text:
+            self.out.append(prefix + text)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag in self.VOID:
+            if tag == "br" and not self.skip:
+                self.buf.append(" ")
+            return
+        hidden = self.skip or tag in self.SKIP or a.get("aria-hidden") == "true" or "sr-only" in (a.get("class") or "") \
+            or "hidden" in a
+        self.stack.append((tag, hidden))
+        if hidden:
+            self.skip += 1
+            return
+        if tag in self.SPACED and not self.pre:
+            self.buf.append(" ")
+        if tag == "table":
+            self.rows = []
+        elif tag == "tr":
+            self.row = []
+        elif tag in ("td", "th"):
+            self.cell = []
+        elif tag in self.BLOCK and self.cell is None:
+            self.flush()
+        if tag == "pre":
+            self.pre += 1
+        elif tag == "code" and not self.pre:
+            self.buf.append("`")
+        elif tag == "a":
+            href = a.get("href") or ""
+            if href and not href.startswith("#"):
+                href = href if href.startswith(("http:", "https:", "mailto:")) else self.base + href.lstrip("/")
+            self.href.append(href)
+            self.buf.append("[" if href and not href.startswith("#") else "")
+
+    def handle_endtag(self, tag):
+        if tag in self.VOID:
+            return
+        while self.stack:
+            t, hidden = self.stack.pop()
+            if hidden:
+                self.skip -= 1
+            if t == tag:
+                break
+        else:
+            return
+        if self.skip or hidden:
+            return
+        if tag in self.SPACED and not self.pre:
+            self.buf.append(" ")
+        if tag in ("td", "th") and self.cell is not None and self.row is not None:
+            cell = re.sub(r"`\s*([^`]*?)\s*`", r"`\1`", re.sub(r"\s+", " ", "".join(self.buf)).strip())
+            self.row.append(cell.replace("|", "\\|"))
+            self.buf, self.cell = [], None
+        elif tag == "tr" and self.rows is not None and self.row is not None:
+            self.rows.append(self.row)
+            self.row = None
+        elif tag == "table" and self.rows:
+            width = max(len(r) for r in self.rows)
+            rows = [r + [""] * (width - len(r)) for r in self.rows]
+            md = ["| " + " | ".join(rows[0]) + " |", "|" + " --- |" * width] + ["| " + " | ".join(r) + " |" for r in rows[1:]]
+            self.out.append("\n".join(md))
+            self.rows = None
+        elif tag == "pre":
+            code = "".join(self.buf).strip("\n")
+            self.buf = []
+            self.pre -= 1
+            if code.strip():
+                self.out.append("```\n" + code + "\n```")
+        elif tag == "code" and not self.pre:
+            self.buf.append("`")
+        elif tag == "a":
+            href = self.href.pop() if self.href else ""
+            if href and not href.startswith("#"):
+                self.buf.append(f"]({href})")
+        elif tag in self.BLOCK and self.cell is None:
+            self.flush({"h1": "# ", "h2": "## ", "h3": "### ", "h4": "#### ", "li": "- ", "summary": "### "}.get(tag, ""))
+
+    def handle_data(self, data):
+        if not self.skip:
+            self.buf.append(data)
+
+
+def page_markdown(name, text):
+    main = re.search(r"<main\b[^>]*>(.*)</main>", text, re.S).group(1)
+    p = _Md(SITE)
+    p.feed(main)
+    p.close()
+    p.flush()
+    md = re.sub(r"\[([^\]]*)\]\(\)", r"\1", "\n\n".join(p.out))
+    md = re.sub(r"(?<!`)``(?!`)", "", md)  # an empty code span
+    return re.sub(r"\n{3,}", "\n\n", md).strip()
+
+
+def llms_full_txt(texts):
+    parts = ["# omarkable: the full text of omarkable.org", "",
+             "> Every page of https://omarkable.org/ as Markdown, written by the site's build from the pages "
+             "themselves. The short index is https://omarkable.org/llms.txt.", ""]
+    for f, p, _, _ in SEO_FILES:
+        if f.endswith(".html"):
+            title = "Home" if f == "index.html" else PAGES[f]["title"]
+            parts += ["---", "", f"Page: {title} ({SITE}{p})", "", page_markdown(f, texts[f]), ""]
+    return "\n".join(parts).rstrip() + "\n"
+
+
+def check_og_card(texts):
+    path = os.path.join(WEB, OG_CARD)
+    try:
+        with open(path, "rb") as f:
+            head = f.read(24)
+    except OSError:
+        sys.exit(f"build: {OG_CARD} (the share card) is missing")
+    if head[:8] != b"\x89PNG\r\n\x1a\n" or (int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")) != (1200, 630):
+        sys.exit(f"build: {OG_CARD} is not a 1200x630 PNG")
+    for f, t in texts.items():
+        for key in ('property="og:image"', 'name="twitter:image"'):
+            if f'<meta {key} content="{SITE}{OG_CARD}">' not in t:
+                sys.exit(f"build: {f}: {key} is not {SITE}{OG_CARD}")
+
+
+def seo_outputs(w, outputs):
+    """robots.txt, sitemap.xml, llms.txt, llms-full.txt and 404.html, from the built pages in outputs."""
+    texts = {os.path.relpath(k, WEB): v for k, v in outputs.items()}
+    pages = {f for f, *_ in SEO_FILES if f.endswith(".html")}
+    built = {f for f in texts if f.endswith(".html")}
+    if pages != built:
+        sys.exit(f"SEO_FILES: the sitemap's pages {sorted(pages)} are not the built pages {sorted(built)}")
+    for f in pages:
+        if 'content="noindex' in texts[f] or '<meta name="robots" content="index, follow">' not in texts[f]:
+            sys.exit(f"{f}: every page of the site says index, follow")
+    check_og_card({f: texts[f] for f in pages})
+    texts["llms.txt"] = llms_txt()
+    texts["llms-full.txt"] = llms_full_txt(texts)
+    dates = lastmods(texts)
+    return {os.path.join(WEB, "robots.txt"): robots_txt(),
+            os.path.join(WEB, "sitemap.xml"): sitemap_xml(dates),
+            os.path.join(WEB, "llms.txt"): texts["llms.txt"],
+            os.path.join(WEB, "llms-full.txt"): texts["llms-full.txt"],
+            os.path.join(WEB, "404.html"): build_404(w)}
+
+
+# ---------------------------------------------------------------- the latest release (the hero pill's number)
+
+def version_key(tag):
+    """(1, 0, 1, 0) for 'v1.0.1' or '1.0.1'; None for anything that is not a numbered release tag."""
+    m = re.fullmatch(r"v?(\d+(?:\.\d+){0,3})", (tag or "").strip())
+    if not m:
+        return None
+    parts = [int(x) for x in m.group(1).split(".")]
+    return tuple(parts + [0] * (4 - len(parts)))
+
+
+def built_release(path):
+    """The release number a built page names in its pill (data-release="..."), or None."""
+    try:
+        text = open(path, encoding="utf-8").read()
+    except OSError:
+        return None
+    m = re.search(r'data-release="([^"]*)"', text)
+    return m.group(1) if m else None
+
+
+def latest_release(repo):
+    """The product's latest release without its v: GitHub's latest release (gh), else the highest v* tag of
+    `git ls-remote --tags public` in the product checkout, else RELEASE_PIN (never lower than what index.html
+    already shows, so an offline build does not step the site back), with a warning."""
+    try:
+        r = subprocess.run(["gh", "api", RELEASE_API, "--jq", ".tag_name"], capture_output=True, text=True, timeout=20)
+        if r.returncode == 0 and version_key(r.stdout):
+            return r.stdout.strip().lstrip("v")
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    try:
+        r = subprocess.run(["git", "-C", repo, "ls-remote", "--tags", "public"], capture_output=True, text=True, timeout=30)
+        tags = [ln.split("refs/tags/", 1)[1] for ln in r.stdout.splitlines() if "\trefs/tags/v" in ln and not ln.endswith("^{}")]
+        tags = [t for t in tags if version_key(t)]
+        if r.returncode == 0 and tags:
+            return max(tags, key=version_key).lstrip("v")
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    pin = RELEASE_PIN.lstrip("v")
+    shown = built_release(os.path.join(WEB, "index.html"))
+    if version_key(shown) and version_key(shown) > version_key(pin):
+        pin = shown
+    print(f"build: warning: could not read the latest release (gh api, git ls-remote public); using {pin}", file=sys.stderr)
+    return pin
+
+
+def main():
+    check = "--check" in sys.argv
+    global REPO
+    if "--repo" in sys.argv:
+        REPO = sys.argv[sys.argv.index("--repo") + 1]
+    repo = REPO
+    global RELEASE
+    RELEASE = latest_release(repo)
+    index = build_index()
+    w = wrapper(index)
+    outputs = {
+        os.path.join(WEB, "index.html"): index,
+        os.path.join(WEB, "modes.html"): build_modes(w, repo),
+        os.path.join(WEB, "install.html"): build_src_page(w, "install.html"),
+        os.path.join(WEB, "guide.html"): build_src_page(w, "guide.html"),
+        os.path.join(WEB, "commands.html"): build_src_page(w, "commands.html", commands_slots(repo)),
+    }
+    outputs.update(seo_outputs(w, outputs))
+    outputs[os.path.join(WEB, "assets", "favicon.svg")] = FAVICON
+    changed = []
+    for path, text in outputs.items():
+        old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
+        if old != text:
+            changed.append(os.path.relpath(path, WEB))
+            if not check:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(text)
+    if check:
+        stale = [(os.path.relpath(p, WEB), built_release(p)) for p in outputs if p.endswith(".html")]
+        stale = [(p, v) for p, v in stale if v is not None and (version_key(v) is None or version_key(v) < version_key(RELEASE))]
+        for p, v in stale:
+            print(f"stale: {p} shows Version {v}, the latest release is {RELEASE} (rebuild and redeploy the site)")
+        print("out of date: " + ", ".join(changed) if changed else "up to date")
+        sys.exit(1 if changed or stale else 0)
+    print("wrote: " + (", ".join(changed) if changed else "nothing changed"))
+    if MISSING:
+        print("pictures not taken yet (left out): " + ", ".join(sorted(MISSING)))
+
+
+if __name__ == "__main__":
+    main()

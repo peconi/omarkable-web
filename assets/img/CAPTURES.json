@@ -1,0 +1,377 @@
+{
+ "about-kanagawa": {
+  "captured": "2026-12-28T23:48:04Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "app-grid": {
+  "captured": "2026-12-28T20:20:18Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "bar-audio": {
+  "captured": "2026-12-28T20:46:39Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "bar-battery": {
+  "captured": "2026-12-28T20:47:58Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "bar-bluetooth": {
+  "captured": "2026-12-28T20:46:27Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "bar-color": {
+  "captured": "2026-12-28T20:46:11Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "bar-frontlight": {
+  "captured": "2026-12-28T20:47:46Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "bar-gear": {
+  "captured": "2026-12-28T20:48:22Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "bar-localsend": {
+  "captured": "2026-12-28T20:45:59Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "bar-refresh": {
+  "captured": "2026-12-28T20:48:10Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "bar-weather": {
+  "captured": "2026-12-28T20:45:45Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "bar-wifi": {
+  "captured": "2026-12-28T20:47:34Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "bluetui": {
+  "captured": "2026-12-28T22:23:33Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "books": {
+  "captured": "2026-12-28T20:58:15Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "books-catalog": {
+  "captured": "2026-12-28T21:35:48Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "btop": {
+  "captured": "2026-12-28T22:15:13Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "cliamp": {
+  "captured": "2026-12-28T22:26:16Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "desktop": {
+  "captured": "2026-12-28T21:06:42Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "doom": {
+  "captured": "2026-12-28T20:55:47Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "fastfetch": {
+  "captured": "2026-12-28T23:48:19Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "hero-kanagawa-desktop": {
+  "captured": "2026-12-28T22:41:13Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "impala": {
+  "captured": "2026-12-28T22:25:59Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "keep-remarkable": {
+  "captured": "2026-12-28T20:55:05Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "keyboard": {
+  "captured": "2026-12-28T22:15:57Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "keys": {
+  "captured": "2026-12-28T22:05:11Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "koreader": {
+  "captured": "2026-12-28T22:15:43Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "mouse": {
+  "captured": "2026-12-28T20:57:09Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "neovim": {
+  "captured": "2026-12-28T22:20:27Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "omarchy-menu": {
+  "captured": "2026-12-28T20:45:05Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "omaview": {
+  "captured": "2026-12-28T22:26:57Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "omawrite": {
+  "captured": "2026-12-28T22:20:38Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "print-dialog": {
+  "captured": "2026-12-28T20:57:52Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "printers": {
+  "captured": "2026-12-28T21:36:35Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "radio": {
+  "captured": "2026-12-28T22:24:03Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "secure": {
+  "captured": "2026-12-28T22:15:24Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "settings": {
+  "captured": "2026-12-28T20:25:48Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "settings-bluetooth": {
+  "captured": "2026-12-28T20:26:41Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "settings-display-2": {
+  "captured": "2026-12-28T20:26:07Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "settings-general": {
+  "captured": "2026-12-28T20:25:35Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "settings-network": {
+  "captured": "2026-12-28T20:26:22Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "settings-update": {
+  "captured": "2026-12-28T22:27:12Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "settings-usb": {
+  "captured": "2026-12-28T20:26:57Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "settings-usb-drive": {
+  "captured": "2026-12-28T21:05:20Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "signal": {
+  "captured": "2026-12-28T22:22:35Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "speedtest": {
+  "captured": "2026-12-28T22:19:51Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "start-hand": {
+  "captured": "2026-12-28T22:05:01Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "start-pin": {
+  "captured": "2026-12-28T22:07:37Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "start-style": {
+  "captured": "2026-12-28T22:04:41Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "start-welcome": {
+  "captured": "2026-12-28T22:07:23Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "sync-files": {
+  "captured": "2026-12-28T22:21:11Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "sync-library": {
+  "captured": "2026-12-28T21:07:16Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "sync-pair": {
+  "captured": "2026-12-28T22:22:22Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "terminals": {
+  "captured": "2026-12-28T22:08:30Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "theme-catppuccin-latte-color": {
+  "captured": "2026-12-28T20:51:30Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-catppuccin-latte-paper": {
+  "captured": "2026-12-28T20:52:21Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-everforest-color": {
+  "captured": "2026-12-28T20:41:04Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-everforest-paper": {
+  "captured": "2026-12-28T20:41:55Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-gruvbox-color": {
+  "captured": "2026-12-28T20:34:37Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-gruvbox-paper": {
+  "captured": "2026-12-28T20:35:30Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-kanagawa-color": {
+  "captured": "2026-12-28T20:53:59Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-kanagawa-paper": {
+  "captured": "2026-12-28T20:33:45Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-nord-color": {
+  "captured": "2026-12-28T20:36:59Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-nord-paper": {
+  "captured": "2026-12-28T20:37:50Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-omarkable-color": {
+  "captured": "2026-12-28T20:49:50Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-omarkable-paper": {
+  "captured": "2026-12-28T20:50:40Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-rose-pine-dawn-color": {
+  "captured": "2026-12-28T20:54:49Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-rose-pine-dawn-paper": {
+  "captured": "2026-12-28T20:39:34Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-tokyo-night-color": {
+  "captured": "2026-12-28T20:42:50Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "theme-tokyo-night-paper": {
+  "captured": "2026-12-28T20:43:41Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "tiling": {
+  "captured": "2026-12-28T22:20:12Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "tmux": {
+  "captured": "2026-12-28T22:22:50Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "update": {
+  "captured": "2026-12-28T22:07:50Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "wiremix": {
+  "captured": "2026-12-28T22:26:31Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ },
+ "xournalpp": {
+  "captured": "2026-12-28T21:07:00Z",
+  "build": "v1.0.764-04ce08b",
+  "size": "2160x1619"
+ },
+ "yazi": {
+  "captured": "2026-12-28T22:20:54Z",
+  "build": "v1.0.772-b8b522d",
+  "size": "2160x1619"
+ }
+}

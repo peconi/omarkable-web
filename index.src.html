@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en" data-theme="color" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>omarkable | Omarchy-style Linux for reMarkable Paper Pro</title>
+<meta name="description" content="A keyboard-first Linux desktop for reMarkable Paper Pro, with the original OS and your notebooks a reboot away.">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://omarkable.org/">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="omarkable for AI agents (llms.txt)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="omarkable">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://omarkable.org/">
+<meta property="og:title" content="omarkable: Omarchy on Paper Pro">
+<meta property="og:description" content="A keyboard-first Linux desktop for reMarkable Paper Pro, with the original OS and your notebooks a reboot away.">
+<meta property="og:image" content="https://omarkable.org/assets/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The omarkable mark and wordmark over a drawn Paper Pro showing About this tablet in omarkable over Kanagawa&#39;s Great Wave.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="omarkable: Omarchy on Paper Pro">
+<meta name="twitter:description" content="A keyboard-first Linux desktop for reMarkable Paper Pro, with the original OS and your notebooks a reboot away.">
+<meta name="twitter:image" content="https://omarkable.org/assets/img/og-card.png">
+<meta name="twitter:image:alt" content="The omarkable mark and wordmark over a drawn Paper Pro showing About this tablet in omarkable over Kanagawa&#39;s Great Wave.">
+{{JSONLD}}
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* The look before first paint: Color (the Paper Pro is a color device) unless the visitor picked Paper, light unless
+   the visitor picked dark or, with no pick, the system prefers dark; site.js keeps both in sync from here on. */
+(function () {
+  var d = document.documentElement, t = 'color', m = null;
+  try { if (localStorage.getItem('omk-theme') === 'paper') t = 'paper'; m = localStorage.getItem('omk-mode'); } catch (e) {}
+  if (m !== 'dark' && m !== 'light') m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  d.setAttribute('data-theme', t);
+  d.setAttribute('data-mode', m);
+  if (m === 'dark') {
+    var q = function (n) { return document.querySelector('meta[name="' + n + '"]'); };
+    if (q('theme-color')) q('theme-color').setAttribute('content', '#131313');
+    if (q('color-scheme')) q('color-scheme').setAttribute('content', 'dark');
+  }
+  d.classList.add('js');
+  /* The logo's pixels settle in on load (site.js), unless the visitor asks for less motion. */
+  if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('fx', 'fx-wait');
+})();
+</script>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/release.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top" aria-label="omarkable, back to the top">
+      <svg class="brand-mark" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false">{{MARK_PATHS}}</svg>
+      <span>omarkable</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#dualboot">Dual boot</a>
+      <a href="#install">Install</a>
+      <a href="guide.html">Guide</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="looks">
+      <div class="look" role="group" aria-label="Look of this page: Color or Paper. Press T to go through the four looks.">
+        <button type="button" data-look="color" aria-pressed="true"><span class="swatch" aria-hidden="true"><i></i><i></i><i></i></span>Color</button>
+        <button type="button" data-look="paper" aria-pressed="false">Paper</button>
+        <kbd class="look-key" aria-hidden="true" title="Press T to switch">T</kbd>
+      </div>
+      <div class="shade" role="group" aria-label="Light or dark page">
+        <button type="button" data-shade="light" aria-pressed="true" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        <button type="button" data-shade="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8Z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <a class="gh-icon" href="https://github.com/peconi/omarkable" aria-label="omarkable on GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="{{GITHUB}}"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <div class="wrap hero-in">
+      <a class="pill" href="#dualboot"><span class="dot" aria-hidden="true"></span><span>Version <span data-release="{{RELEASE}}">{{RELEASE}}</span> · Dual boot with the reMarkable OS</span></a>
+
+      <div class="lockup">
+        <div class="mark-box" data-wink-trigger aria-hidden="true">
+          <svg class="mark wink first" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false" data-wink>
+            <g class="m-head">
+              <path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/>
+              <path class="m-accent" d="M880 0L1200 320H880Z"/>
+              <path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/>
+              <circle class="m-ink m-eye-l" cx="440" cy="480" r="80"/>
+              <circle class="m-ink m-eye-r" cx="745" cy="480" r="80"/>
+              <path class="m-accent-line m-wink" d="M690 410L790 480L690 550"/>
+              <path class="m-ink-line m-smile" d="M440 720Q600 860 760 720"/>
+            </g>
+          </svg>
+        </div>
+        <h1 id="hero-title" class="wordmark">
+          <svg class="wm-letters" viewBox="-50 -50 5507.5 1379.07" role="img" aria-label="omarkable" focusable="false"><path fill-rule="evenodd" d="{{WM_LETTERS}}"/></svg>
+          <svg class="wm-pen" viewBox="-50 -50 5507.5 1379.07" aria-hidden="true" focusable="false"><path d="{{WM_PEN}}"/></svg>
+        </h1>
+      </div>
+
+      <p class="tagline">Omarchy on Paper Pro</p>
+      <p class="sub">A keyboard-first Linux desktop for <a href="https://remarkable.com/products/remarkable-paper/pro" target="_blank" rel="noopener">reMarkable Paper Pro</a>, with the original OS and your notebooks a reboot away (dual boot, mate) 😉.</p>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="#install">
+          Get started
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <span class="gh-fork">
+        <a class="btn btn-ghost" href="https://github.com/peconi/omarkable">
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="{{GITHUB}}"/></svg>
+          GitHub
+        </a>
+        <a class="fork-me" href="https://github.com/peconi/omarkable/fork" title="Fork omarkable on GitHub">{{FORK_ME}}<span class="sr-only">Fork omarkable on GitHub</span></a>
+        </span>
+      </div>
+
+      <div class="hero-media">
+        {{DECK_HERO}}
+        <div class="hero-note" aria-hidden="true">
+          {{HERO_NOTE}}
+        </div>
+        <p class="sr-only">On 4 cores, and 2 GB RAM!</p>
+      </div>
+
+{{FACTS}}
+{{RMNOTE}}    </div>
+  </section>
+
+  <section id="hardware" class="show band" aria-labelledby="hardware-title">
+    <div class="wrap show-row">
+      <div class="show-text">
+        <p class="eyebrow">The tablet</p>
+        <h2 id="hardware-title" class="show-title">Meet the Paper Pro</h2>
+        <p class="benefit">{{HW_LINE}}</p>
+        <ul class="specs">
+          <li><strong>11.8″</strong><span>color e-ink</span></li>
+          <li><strong>2160 × 1620</strong><span>229 ppi</span></li>
+          <li><strong>4 cores</strong><span>up to 1.8 GHz</span></li>
+          <li><strong>2 GB</strong><span>memory</span></li>
+          <li><strong>64 GB</strong><span>storage</span></li>
+          <li><strong>525 g</strong><span>weight</span></li>
+        </ul>
+        <p class="note">{{N6_ONLY}}</p>
+      </div>
+      {{DECK_HW}}
+    </div>
+  </section>
+
+  <div id="features">
+    <h2 class="sr-only">Use it</h2>
+{{SHOW_ROWS}}
+  </div>
+
+{{DUAL_ROW}}
+  <section id="install" class="install" aria-labelledby="install-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="install-title">{{N5_HEAD}}</h2>
+      </div>
+      <div class="install-grid">
+        <div class="install-needs">
+          <h3 class="small-title">You need</h3>
+          <ul class="needs">
+            <li>Developer Mode</li>
+            <li>Wi-Fi on your tablet</li>
+            <li>USB-C data cable</li>
+            <li>Mac or Linux with Git, SSH, curl and tar</li>
+          </ul>
+          <p class="warn" role="note">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5m0 3v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span><strong>Sync your notebooks first. Enabling Developer Mode erases your tablet once.</strong> <span class="where">Settings &gt; General &gt; Paper tablet &gt; Software &gt; Advanced &gt; Developer mode</span></span>
+          </p>
+          <h3 class="small-title times-title">How long it takes</h3>
+          {{TIMES_HOME}}
+        </div>
+
+        <div class="install-steps">
+        <ol class="steps">
+          <li class="step step-pre">
+            <h3><span class="num" aria-hidden="true">0</span>{{N5_S0}}</h3>
+            <p class="code code-link"><a href="{{DEVMODE_URL}}" target="_blank" rel="noopener">{{N5_S0_LINK}}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h10v10M19 5 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+          </li>
+          <li class="step">
+            <h3><span class="num" aria-hidden="true">1</span>{{N5_S1}}</h3>
+            <div class="code" data-copy-block>
+              <pre><code id="cmd-clone"><span class="ln">git clone https://<wbr>github.com/<wbr>peconi/<wbr>omarkable.git</span>
+<span class="ln">cd omarkable</span></code></pre>
+              <button class="copy" type="button" data-copy="#cmd-clone" aria-label="Copy the clone command"><span data-copy-label>Copy</span></button>
+            </div>
+          </li>
+          <li class="step">
+            <h3><span class="num" aria-hidden="true">2</span>{{N5_S2}}</h3>
+            <div class="code" data-copy-block>
+              <pre><code class="one" id="cmd-full">./install-omarchy-full.sh</code></pre>
+              <button class="copy" type="button" data-copy="#cmd-full" aria-label="Copy the install command"><span data-copy-label>Copy</span></button>
+            </div>
+            <p class="step-note">{{N5_FULL_NOTE}}</p>
+          </li>
+          <li class="step">
+            <h3><span class="num" aria-hidden="true">3</span>{{N5_S3}}</h3>
+            <div class="code" data-copy-block>
+              <pre><code class="one" id="cmd-undo">./uninstall-omarchy.sh <span class="nowrap">--all</span></code></pre>
+              <button class="copy" type="button" data-copy="#cmd-undo" aria-label="Copy the uninstall command"><span data-copy-label>Copy</span></button>
+            </div>
+            <p class="step-note">{{N5_UNDO_NOTE}} <a href="https://github.com/peconi/omarkable/blob/main/docs/recovery.md">Recovery guide <span aria-hidden="true">→</span></a></p>
+          </li>
+        </ol>
+        <p class="try-line">{{N5_TRY_LINE}}</p>
+        </div>
+      </div>
+      <p class="install-foot">{{N5_DRY}} <a href="install.html">Install guide <span aria-hidden="true">→</span></a></p>
+{{RISK}}      <span class="sr-only" aria-live="polite" data-copy-status></span>
+    </div>
+  </section>
+
+  <section id="faq" class="faq" aria-labelledby="faq-title">
+    <div class="wrap faq-in">
+      <div class="section-head">
+        <h2 id="faq-title">FAQ</h2>
+      </div>
+      <div class="qa-list">
+        {{FAQ}}
+      </div>
+    </div>
+  </section>
+
+  <section id="credits" class="credits band" aria-labelledby="credits-title">
+    <div class="wrap">
+      <h2 id="credits-title" class="credits-title">Built on</h2>
+      <ul class="credit-list">
+        <li><a href="https://omarchy.org">Omarchy</a></li>
+        <li><a href="https://orchardlinux.org/omarchy-a">Omarchy A</a> by Orchard Linux</li>
+        <li><a href="https://omamobile.org">Omamobile</a></li>
+        <li><a href="https://archlinuxarm.org">Arch Linux ARM</a></li>
+        <li><a href="https://swaywm.org">sway</a></li>
+        <li><a href="https://gitlab.freedesktop.org/wlroots/wlroots">wlroots</a></li>
+        <li><a href="https://codeberg.org/dnkl/foot">foot</a></li>
+        <li><a href="https://koreader.rocks">KOReader</a></li>
+        <li><a href="https://xournalpp.github.io">Xournal++</a></li>
+        <li><a href="https://github.com/MaximeRivest/quill">quill</a> and <a href="https://github.com/MaximeRivest/rmpp-display-notes">rmpp-display-notes</a> by Maxime Rivest</li>
+        <li><a href="https://github.com/localsend/localsend">LocalSend CLI</a></li>
+        <li><a href="https://github.com/AksharP5/omarchy-radio-atlas">Radio Atlas</a> by Akshar Patel</li>
+        <li><a href="https://www.chocolate-doom.org">Chocolate Doom</a></li>
+        <li>Books from <a href="https://standardebooks.org">Standard Ebooks</a></li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="#top" aria-label="omarkable, back to the top">
+        <svg class="brand-mark" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false">{{MARK_PATHS}}</svg>
+        <span>omarkable</span>
+      </a>
+      <p class="foot-links"><a href="https://github.com/peconi/omarkable">GitHub</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi/omarkable/blob/main/CONTRIBUTING.md">Contribute</a> <span aria-hidden="true">·</span> <a href="modes.html">Light vs Full</a> <span aria-hidden="true">·</span> <a href="install.html">Install</a> <span aria-hidden="true">·</span> <a href="guide.html">Guide</a> <span aria-hidden="true">·</span> <a href="commands.html">Commands</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi/omarkable/blob/main/docs/recovery.md">Recovery guide</a> <span aria-hidden="true">·</span> <a href="https://mirror.cloudpropeller.com/omarkable/">Image mirror</a> <span aria-hidden="true">·</span> Code: MIT.</p>
+    </div>
+    <p class="foot-links foot-credit"><span class="cr-item">Project by <a class="cr-who" href="https://github.com/peconi" rel="me noopener" target="_blank"><img class="cr-avatar" src="assets/img/peconi-avatar-96.jpg" srcset="assets/img/peconi-avatar-96.jpg 1x, assets/img/peconi-avatar-192.jpg 2x" alt="Petar Smilajkov" width="20" height="20">Petar Smilajkov (Peconi)</a></span> <span aria-hidden="true">·</span> <span class="cr-item">Please also check out <a class="cr-logo" href="https://1podcastapp.com/go/omarkable" rel="noopener" target="_blank"><img class="sp-1pa sp-light" src="assets/img/sponsors/1podcastapp-badge-white-40.png" srcset="assets/img/sponsors/1podcastapp-badge-white-40.png 1x, assets/img/sponsors/1podcastapp-badge-white-40@2x.png 2x" alt="1PodcastApp.com" width="168" height="40"><img class="sp-1pa sp-dark" src="assets/img/sponsors/1podcastapp-badge-black-40.png" srcset="assets/img/sponsors/1podcastapp-badge-black-40.png 1x, assets/img/sponsors/1podcastapp-badge-black-40@2x.png 2x" alt="1PodcastApp.com" width="168" height="40"></a></span> <span class="cr-item">&amp; <a class="cr-logo" href="https://cloudpropeller.com/?ref=omarkable" rel="noopener" target="_blank"><img class="sp-cp sp-light" src="assets/img/sponsors/cloudpropeller-tagline-black.svg" alt="CloudPropeller.com" width="135" height="56"><img class="sp-cp sp-dark" src="assets/img/sponsors/cloudpropeller-tagline-white.svg" alt="CloudPropeller.com" width="135" height="56"></a></span></p>
+    <p class="disclaimer">{{N8_RMNOTE}}</p>
+    <p class="disclaimer">{{N8_DISCLAIMER}}</p>
+    <p class="foot-look">{{N8_THEME}}</p>
+  </div>
+  <aside class="sp-tab" aria-label="Project by" data-sp-tab>
+    <button class="sp-tab-btn" type="button" aria-expanded="false" aria-controls="sp-card"><span>Project by</span></button>
+    <div class="sp-card" id="sp-card">
+      <div class="sp-who">
+        <img class="sp-avatar" src="assets/img/peconi-avatar-96.jpg" srcset="assets/img/peconi-avatar-96.jpg 1x, assets/img/peconi-avatar-192.jpg 2x" alt="Petar Smilajkov" width="40" height="40">
+        <p class="sp-name">Petar Smilajkov (Peconi)</p>
+        <p class="sp-links"><a href="https://x.com/peconi" rel="me noopener" target="_blank">@peconi on X</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi" rel="me noopener" target="_blank">GitHub</a></p>
+      </div>
+      <p class="sp-label">Please also check out</p>
+      <a class="cr-logo" href="https://1podcastapp.com/go/omarkable" rel="noopener" target="_blank"><img class="sp-1pa sp-light" src="assets/img/sponsors/1podcastapp-badge-white-48.png" srcset="assets/img/sponsors/1podcastapp-badge-white-48.png 1x, assets/img/sponsors/1podcastapp-badge-white-48@2x.png 2x" alt="1PodcastApp.com" width="202" height="48"><img class="sp-1pa sp-dark" src="assets/img/sponsors/1podcastapp-badge-black-48.png" srcset="assets/img/sponsors/1podcastapp-badge-black-48.png 1x, assets/img/sponsors/1podcastapp-badge-black-48@2x.png 2x" alt="1PodcastApp.com" width="202" height="48"></a>
+      <a class="cr-logo cr-cp" href="https://cloudpropeller.com/?ref=omarkable" rel="noopener" target="_blank"><img class="sp-cp sp-light" src="assets/img/sponsors/cloudpropeller-tagline-black.svg" alt="CloudPropeller.com" width="173" height="72"><img class="sp-cp sp-dark" src="assets/img/sponsors/cloudpropeller-tagline-white.svg" alt="CloudPropeller.com" width="173" height="72"></a>
+    </div>
+  </aside>
+</footer>
+
+<dialog class="lightbox" aria-label="Screenshot, enlarged">
+  <button class="lightbox-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+</dialog>
+</body>
+</html>

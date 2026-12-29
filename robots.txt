@@ -1,0 +1,13 @@
+# robots.txt for omarkable.org, written by tools/build.py.
+# Every page is open to search engines, AI answer engines and link previews: we want to be found and cited.
+# You may use and quote these pages; please name omarkable and link the page you used.
+# Kept out: the build's own files, which are not pages of the site.
+
+User-agent: *
+Allow: /
+Disallow: /tools/
+Disallow: /data/
+Disallow: /*.src.html$
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+
+Sitemap: https://omarkable.org/sitemap.xml

@@ -1,0 +1,371 @@
+<!doctype html>
+<!-- Built by tools/build.py; edit install.src.html, then rebuild. -->
+<html lang="en" data-theme="color" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install | omarkable</title>
+<meta name="description" content="Install omarkable on a reMarkable Paper Pro: what you need, light mode, full mode, and the way back.">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://omarkable.org/install.html">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="omarkable for AI agents (llms.txt)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="omarkable">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://omarkable.org/install.html">
+<meta property="og:title" content="omarkable: Install">
+<meta property="og:description" content="Install omarkable on a reMarkable Paper Pro: what you need, light mode, full mode, and the way back.">
+<meta property="og:image" content="https://omarkable.org/assets/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The omarkable mark and wordmark over a drawn Paper Pro showing About this tablet in omarkable over Kanagawa&#39;s Great Wave.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="omarkable: Install">
+<meta name="twitter:description" content="Install omarkable on a reMarkable Paper Pro: what you need, light mode, full mode, and the way back.">
+<meta name="twitter:image" content="https://omarkable.org/assets/img/og-card.png">
+<meta name="twitter:image:alt" content="The omarkable mark and wordmark over a drawn Paper Pro showing About this tablet in omarkable over Kanagawa&#39;s Great Wave.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* The look before first paint: Color (the Paper Pro is a color device) unless the visitor picked Paper, light unless
+   the visitor picked dark or, with no pick, the system prefers dark; site.js keeps both in sync from here on. */
+(function () {
+  var d = document.documentElement, t = 'color', m = null;
+  try { if (localStorage.getItem('omk-theme') === 'paper') t = 'paper'; m = localStorage.getItem('omk-mode'); } catch (e) {}
+  if (m !== 'dark' && m !== 'light') m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  d.setAttribute('data-theme', t);
+  d.setAttribute('data-mode', m);
+  if (m === 'dark') {
+    var q = function (n) { return document.querySelector('meta[name="' + n + '"]'); };
+    if (q('theme-color')) q('theme-color').setAttribute('content', '#131313');
+    if (q('color-scheme')) q('color-scheme').setAttribute('content', 'dark');
+  }
+  d.classList.add('js');
+  /* The logo's pixels settle in on load (site.js), unless the visitor asks for less motion. */
+  if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('fx', 'fx-wait');
+})();
+</script>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/release.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html" aria-label="omarkable, home">
+      <svg class="brand-mark" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false"><path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/><path class="m-accent" d="M880 0L1200 320H880Z"/><path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/><circle class="m-ink" cx="440" cy="480" r="80"/><path class="m-accent-line" d="M690 410L790 480L690 550"/><path class="m-ink-line" d="M440 720Q600 860 760 720"/></svg>
+      <span>omarkable</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#dualboot">Dual boot</a>
+      <a href="install.html" aria-current="page">Install</a>
+      <a href="guide.html">Guide</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <div class="looks">
+      <div class="look" role="group" aria-label="Look of this page: Color or Paper. Press T to go through the four looks.">
+        <button type="button" data-look="color" aria-pressed="true"><span class="swatch" aria-hidden="true"><i></i><i></i><i></i></span>Color</button>
+        <button type="button" data-look="paper" aria-pressed="false">Paper</button>
+        <kbd class="look-key" aria-hidden="true" title="Press T to switch">T</kbd>
+      </div>
+      <div class="shade" role="group" aria-label="Light or dark page">
+        <button type="button" data-shade="light" aria-pressed="true" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        <button type="button" data-shade="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8Z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <a class="gh-icon" href="https://github.com/peconi/omarkable" aria-label="omarkable on GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-top" aria-labelledby="page-title">
+    <div class="wrap page-top-in">
+      <div class="mark-box page-mark" data-wink-trigger aria-hidden="true">
+        <svg class="mark wink first" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false" data-wink>
+            <g class="m-head">
+              <path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/>
+              <path class="m-accent" d="M880 0L1200 320H880Z"/>
+              <path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/>
+              <circle class="m-ink m-eye-l" cx="440" cy="480" r="80"/>
+              <circle class="m-ink m-eye-r" cx="745" cy="480" r="80"/>
+              <path class="m-accent-line m-wink" d="M690 410L790 480L690 550"/>
+              <path class="m-ink-line m-smile" d="M440 720Q600 860 760 720"/>
+            </g>
+          </svg>
+      </div>
+      <div class="page-title-box">
+        <h1 id="page-title" class="page-title">Install</h1>
+        <p class="page-lede">omarkable installs on the tablet’s spare system slot with one command, and reMarkable stays installed on the other one. Want to try it first? Light mode runs beside the reMarkable OS.</p>
+      </div>
+    </div>
+  </section>
+
+<section class="doc doc-first doc-toc">
+    <div class="wrap">
+      <nav class="toc" aria-labelledby="toc-title">
+        <div class="toc-head"><h2 class="small-title toc-label" id="toc-title">On this page</h2><p class="toc-hint">Jump straight to a section.</p></div>
+        <ol class="toc-list"><li><a href="#needs"><span>You need</span></a></li><li><a href="#full"><span>Install</span></a></li><li><a href="#light"><span>Try it</span></a></li><li><a href="#back"><span>The way back</span></a></li><li><a href="#remove"><span>Remove it</span></a></li><li><a href="#more-help"><span>Options and help</span></a></li></ol>
+      </nav>
+    </div>
+  </section>
+
+  <section id="needs" class="doc band" aria-labelledby="needs-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="needs-title">You need</h2>
+      </div>
+      <div class="install-grid">
+        <div>
+          <ul class="needs">
+            <li>A reMarkable Paper Pro, the 11.8 inch color model with the Type Folio keyboard. The Paper Pro Move, Paper Pure, reMarkable 1 and reMarkable 2 are not supported.</li>
+            <li>reMarkable OS 3.29.1.0. The installer refuses versions it has not been tested on.</li>
+            <li>A Mac or a Linux computer with Git, <code>ssh</code>, <code>curl</code> and <code>tar</code>.</li>
+            <li>A USB-C cable that carries data. A charge-only cable will not work, and neither will Apple’s USB-C to Lightning cable.</li>
+            <li>Wi-Fi on the tablet with internet access: the install downloads packages on the tablet itself.</li>
+            <li>About 5 GB free on the tablet, and at least 30% battery or a charger.</li>
+          </ul>
+        </div>
+        <div>
+          <p class="warn" role="note">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 2 21h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5m0 3v.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <span><strong>Turn on Developer Mode. Sync your notebooks first: it erases your tablet once.</strong> <span class="where">Settings &gt; General &gt; Paper tablet &gt; Software &gt; Advanced &gt; Developer mode</span></span>
+          </p>
+          <p class="doc-note">Debian or Ubuntu: <code>sudo apt install openssh-client curl tar coreutils</code>. macOS has <code>ssh</code>, <code>curl</code> and <code>tar</code>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="full" class="doc" aria-labelledby="full-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="full-title">Install omarkable</h2>
+        <p>Full mode: omarkable on the tablet’s spare system slot, started as the whole system. reMarkable stays installed on the other slot. It works side by side with your reMarkable OS. Dual boot by design.</p>
+      </div>
+      <ol class="steps">
+        <li class="step step-pre">
+          <h3><span class="num" aria-hidden="true">0</span>Prerequisite: Enable Developer Mode on your Paper Pro</h3>
+          <p class="code code-link"><a href="https://support.remarkable.com/s/article/Developer-mode" target="_blank" rel="noopener">reMarkable’s guide to Developer Mode<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 5h10v10M19 5 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></p>
+        </li>
+        <li class="step">
+          <h3><span class="num" aria-hidden="true">1</span>Get the code</h3>
+          <div class="code" data-copy-block>
+            <pre><code id="cmd-clone"><span class="ln">git clone https://<wbr>github.com/<wbr>peconi/<wbr>omarkable.git</span>
+<span class="ln">cd omarkable</span></code></pre>
+            <button class="copy" type="button" data-copy="#cmd-clone" aria-label="Copy the clone command"><span data-copy-label>Copy</span></button>
+          </div>
+        </li>
+        <li class="step">
+          <h3><span class="num" aria-hidden="true">2</span>Run the installer</h3>
+          <div class="code" data-copy-block>
+            <pre><code class="one" id="cmd-full">./install-omarchy-full.sh</code></pre>
+            <button class="copy" type="button" data-copy="#cmd-full" aria-label="Copy the install command"><span data-copy-label>Copy</span></button>
+          </div>
+          <p class="step-note">Connect the tablet with the USB-C cable and wake it; the installer waits up to 3 minutes. The first time, type the tablet’s root password when asked: it is under Settings &gt; General &gt; Help &gt; About &gt; Copyrights and licenses, and you are never asked again.</p>
+        </li>
+        <li class="step">
+          <h3><span class="num" aria-hidden="true">3</span>Type <code>OFF</code>, then <code>FULL</code></h3>
+          <p class="step-note"><code>OFF</code> turns the reMarkable OS’s automatic updates off (recommended: an update writes into the slot omarkable uses and erases it; <code>KEEP</code> leaves them on, and the uninstaller puts the old setting back). <code>FULL</code> comes after the installer shows its plan, before anything is written. <code><span class="nowrap">--yes</span></code> never gives these two answers.</p>
+        </li>
+        <li class="step">
+          <h3><span class="num" aria-hidden="true">4</span>Wait for the restart</h3>
+          <p class="step-note">The installer downloads omarkable’s signed base image (about 1.4 GB) to your computer once. Allow about 16 minutes after the download. The installer copies the image to the tablet and adds the tablet’s own keys, display files from the reMarkable OS and Wi-Fi settings. It writes the spare slot and checks it. Your omarkable home folder goes on the 48 GB data partition so the 4 GB slot holds only the system. The tablet restarts into omarkable after about 13 minutes. The installer then runs updates and adds a few apps over Wi-Fi. Wait for <code>omarkable full mode is running on root_b.</code> If no mirror has an image, the installer builds the system on the tablet instead. That takes about 29 minutes on a fresh tablet or about 13 minutes with light mode already installed.</p>
+        </li>
+      </ol>
+      <h3 id="how-long">How long it takes</h3>
+      <p class="doc-body">The first download (about 1.4 GB) adds about a minute on a fast connection or about 2.5 minutes at 10 MB/s.</p>
+      <dl class="times">
+        <div><dt>Install with one command</dt><dd>16 to 17 min</dd></div>
+        <div><dt>Build on a fresh tablet</dt><dd>About 29 min</dd></div>
+        <div><dt>Build with light mode installed</dt><dd>About 13 min</dd></div>
+        <div><dt>First start setup</dt><dd>About 1 min</dd></div>
+        <div><dt>Restart to the full desktop</dt><dd>26 s</dd></div>
+        <div><dt>Update over Wi-Fi</dt><dd>22 to 37 s</dd></div>
+        <div><dt>Back via Type Folio</dt><dd>About 1 min</dd></div>
+        <div><dt>Remove omarkable</dt><dd>About 3 to 3.5 min</dd></div>
+      </dl>
+      <h3>From then on</h3>
+      <p class="doc-body">The tablet starts straight into omarkable. The first time, setup takes about a minute. After that, a restart takes about 26 seconds to reach the full desktop. If omarkable does not start, the tablet goes back to the reMarkable OS by itself and the installer stops with exit code 17. To log in from your computer:</p>
+      <div class="code" data-copy-block>
+        <pre><code class="one" id="cmd-full-ssh">ssh <span class="nowrap">-i</span> ~/.ssh/omarkable_ed25519 <span class="nowrap">-o</span> HostKeyAlias=omarkable-full <span class="nowrap">-o</span> UserKnownHostsFile=~/.ssh/omarkable_known_hosts root@10.11.99.1</code></pre>
+        <button class="copy" type="button" data-copy="#cmd-full-ssh" aria-label="Copy the login command"><span data-copy-label>Copy</span></button>
+      </div>
+      <figure class="figure">
+        <a class="tablet zoom" href="assets/img/start-welcome-1440.png">
+          <span class="screen"><img src="assets/img/start-welcome-1440.png" srcset="assets/img/start-welcome-720.png 720w, assets/img/start-welcome-1440.png 1440w" sizes="(min-width: 760px) 640px, 88vw" width="1440" height="1080" loading="lazy" alt="The first-start welcome screen: the omarkable mark and wordmark, Welcome to omarkable, and a Get started button."></span>
+        </a>
+        <figcaption>What the first start shows.</figcaption>
+      </figure>
+      <p class="doc-note">omarkable starts its own kernel, built from reMarkable’s published source with VPN, loop devices, USB storage, network adapters and security keys; the installer downloads it from its public GitHub release and checks it. Add <code><span class="nowrap">--kernel</span> stock</code> to start reMarkable’s own kernel instead. Add <code><span class="nowrap">--dry-run</span></code> to see what the installer would do without changing anything, and <code><span class="nowrap">--help</span></code> for every option.</p>
+    </div>
+  </section>
+
+  <section id="light" class="doc band" aria-labelledby="light-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="light-title">Try it: runs as an app on your reMarkable OS</h2>
+        <p class="doc-note try-intro">It runs on reMarkable’s own kernel and changes nothing on the system. Both leave the reMarkable OS intact; next to Full, Try it has:</p>
+        <ul class="list try-lacks"><li>No omarkable kernel: no faster typing on battery (318 ms after a pause, against 76 ms in Full) and no graphics option.</li><li>No sleep: the tablet stays awake while it runs.</li><li>No USB Drive mode and no reMarkable files over the cable.</li><li>No USB drivers for thumb drives, SD card readers, NTFS disks, iPhone or older Android tethering, serial adapters or security keys in the browser.</li><li>No Type Folio shortcut: it starts with one command from your computer.</li><li>No network printing and no Wake on LAN.</li></ul>
+      </div>
+      <ol class="steps">
+        <li class="step">
+          <h3><span class="num" aria-hidden="true">1</span>Run the light installer</h3>
+          <div class="code" data-copy-block>
+            <pre><code class="one" id="cmd-light">./install-omarchy-light.sh</code></pre>
+            <button class="copy" type="button" data-copy="#cmd-light" aria-label="Copy the light install command"><span data-copy-label>Copy</span></button>
+          </div>
+          <p class="step-note">In the omarkable folder from step 1 above, with the tablet connected and awake. The first time, type the root password. It ends with <code>omarkable light mode is installed.</code> after about 18 minutes (plus the one-time download).</p>
+        </li>
+        <li class="step">
+          <h3><span class="num" aria-hidden="true">2</span>Start it</h3>
+          <div class="code" data-copy-block>
+            <pre><code class="one" id="cmd-start">ssh <span class="nowrap">-i</span> ~/.ssh/omarkable_ed25519 <span class="nowrap">-o</span> UserKnownHostsFile=~/.ssh/omarkable_known_hosts root@10.11.99.1 /home/root/omarkable/bin/omarkable start</code></pre>
+            <button class="copy" type="button" data-copy="#cmd-start" aria-label="Copy the start command"><span data-copy-label>Copy</span></button>
+          </div>
+          <p class="step-note">The reMarkable screen goes away and the desktop appears within about 5 seconds. To leave: Settings &gt; reMarkable &gt; Go to reMarkable, then tap again, or restart the tablet. When you are ready, run the full installer from step 2 above: it builds on light mode.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="back" class="doc" aria-labelledby="back-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="back-title">The way back</h2>
+        <p>Your notebooks stay on the tablet the whole time. omarkable never opens them.</p>
+      </div>
+      <div class="doc-body">
+        <p><strong>Leave:</strong> Settings &gt; reMarkable, or Go to reMarkable in the System menu. A warning comes first, then the tablet restarts into the reMarkable OS about a minute later.</p>
+        <p><strong>Come back:</strong> one command from your computer, or a Type Folio shortcut in the reMarkable OS. <a href="guide.html#switch">How</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="remove" class="doc band" aria-labelledby="remove-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="remove-title">Remove it</h2>
+        <p>From your computer, in the omarkable folder. Every step asks you to type a word first.</p>
+      </div>
+      <div class="code plain">
+        <pre><code>./uninstall-omarchy.sh <span class="nowrap">--all</span> <span class="nowrap">--dry-run</span>   # show the plan, change nothing
+./uninstall-omarchy.sh <span class="nowrap">--all</span>             # everything (type reMarkable if omarkable runs, then RESTORE root_b, then REMOVE)
+./uninstall-omarchy.sh <span class="nowrap">--light</span>           # only Try it (light mode)</code></pre>
+      </div>
+      <p class="doc-body"><code><span class="nowrap">--all</span></code> ends with <code>omarkable is removed from the tablet: the reMarkable software is on both slots, AutoUpdate is back as it was, /home/root/omarkable is gone.</code> The spare slot gets back exactly the reMarkable release it held before, checked by sha256. Then it asks about omarkable’s own files on the data partition: type <code>REMOVE DATA</code> to delete them, or press Enter to keep them. Running it again says there is nothing to remove.</p>
+      <p class="doc-note">On your computer, the installer kept <code>~/.ssh/omarkable_ed25519*</code>, <code>~/.ssh/omarkable_known_hosts</code>, <code>~/.cache/omarkable/</code> and <code>~/.config/omarkable/</code>. Delete them if you are done.</p>
+    </div>
+  </section>
+
+  <section id="more-help" class="doc" aria-labelledby="help-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="help-title">Options and help</h2>
+      </div>
+      <div class="qa-list">
+        <details class="qa">
+          <summary>Every option</summary>
+          <div class="a">
+            <table class="cmp cmp-plain">
+              <tbody>
+                <tr><th scope="row"><code><span class="nowrap">--full</span></code>, <code><span class="nowrap">--light</span></code></th><td>The mode. <code>./install-omarchy-full.sh</code> is <code><span class="nowrap">--full</span></code>; without either, <code>./install-omarchy.sh</code> asks.</td></tr>
+                <tr><th scope="row"><code><span class="nowrap">--kernel</span> stock|omarkable</code></th><td>Full mode only: omarkable’s kernel (the default) or reMarkable’s own (<code>stock</code>).</td></tr>
+                <tr><th scope="row"><code><span class="nowrap">-n</span></code>, <code><span class="nowrap">--dry-run</span></code></th><td>Changes nothing on this computer or the tablet.</td></tr>
+                <tr><th scope="row"><code><span class="nowrap">-y</span></code>, <code><span class="nowrap">--yes</span></code></th><td>Answers yes to confirmations. Never the password, the Wi-Fi recheck or a typed word such as <code>FULL</code>.</td></tr>
+                <tr><th scope="row"><code><span class="nowrap">--download-only</span></code></th><td>Only downloads and checks Arch Linux ARM; no tablet needed.</td></tr>
+                <tr><th scope="row"><code><span class="nowrap">--host</span> HOST</code></th><td>Another address for the tablet. Prefer the cable.</td></tr>
+                <tr><th scope="row"><code><span class="nowrap">--key</span> FILE</code></th><td>Another SSH key (created if missing).</td></tr>
+                <tr><th scope="row"><code><span class="nowrap">--wait</span> SECONDS</code></th><td>How long to wait for the tablet (default 180) and for a restart (default 420).</td></tr>
+                <tr><th scope="row"><code><span class="nowrap">--allow-untested-os</span></code></th><td>Continue on a reMarkable OS version that is not on the tested list.</td></tr>
+                <tr><th scope="row"><code><span class="nowrap">-v</span></code>, <code><span class="nowrap">--verbose</span></code></th><td>More detail.</td></tr>
+                <tr><th scope="row"><code><span class="nowrap">-h</span></code>, <code><span class="nowrap">--help</span></code></th><td>Usage and exit codes.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <details class="qa">
+          <summary>If it stops with an exit code</summary>
+          <div class="a">
+            <table class="cmp cmp-plain">
+              <tbody>
+                <tr><th scope="row">4</th><td>The tablet does not answer, or refuses SSH. Check the cable, wake the tablet, check Developer Mode.</td></tr>
+                <tr><th scope="row">5</th><td>SSH login or key problem. After a reset or an OS update: <code>ssh-keygen <span class="nowrap">-R</span> 10.11.99.1 <span class="nowrap">-f</span> ~/.ssh/omarkable_known_hosts</code>, then run it again.</td></tr>
+                <tr><th scope="row">6, 7</th><td>Not a Paper Pro, or an untested reMarkable OS version.</td></tr>
+                <tr><th scope="row">8, 9</th><td>Not enough free space, or the battery is below 30% and not charging.</td></tr>
+                <tr><th scope="row">10, 11</th><td>A download or a copy failed. Run it again to resume.</td></tr>
+                <tr><th scope="row">12</th><td>The installer on the tablet failed. Its message is shown above; nothing is left half-enabled.</td></tr>
+                <tr><th scope="row">16</th><td>The tablet has no internet connection. Join Wi-Fi on the tablet and run it again.</td></tr>
+                <tr><th scope="row">17</th><td>omarkable did not start, and the tablet went back to the reMarkable OS. See the recovery guide.</td></tr>
+                <tr><th scope="row">18</th><td>The tablet runs omarkable, and this command needs the reMarkable OS. Go back to it first.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <details class="qa">
+          <summary>Safety and privacy</summary>
+          <div class="a">
+            <ul class="list">
+              <li>omarkable writes only the inactive system slot, after a verified backup of it; the reMarkable OS you use stays on the other slot.</li>
+              <li>Try it never changes the reMarkable system: everything goes into <code>/home/root/omarkable/</code>.</li>
+              <li>The tablet’s password goes into a hidden prompt and is forgotten right after your key is added. It is never on a command line, in a file or in a log.</li>
+              <li>Your key, the tablet’s pinned identities and the download cache stay on your computer. Your own <code>~/.ssh/config</code> does not affect the installer.</li>
+              <li>reMarkable’s display software, waveforms and firmware are never downloaded or shipped: the installer uses the copies already on your tablet, and they never leave it.</li>
+            </ul>
+          </div>
+        </details>
+      </div>
+      <p class="more"><a href="https://github.com/peconi/omarkable/blob/main/docs/install.md">Every option and exit code <span aria-hidden="true">→</span></a></p>
+      <p class="more"><a href="https://github.com/peconi/omarkable/blob/main/docs/recovery.md">Recovery guide <span aria-hidden="true">→</span></a></p>
+      <p class="next-page"><a href="guide.html">Next: the guide <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <span class="sr-only" aria-live="polite" data-copy-status></span>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="index.html" aria-label="omarkable, home">
+        <svg class="brand-mark" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false"><path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/><path class="m-accent" d="M880 0L1200 320H880Z"/><path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/><circle class="m-ink" cx="440" cy="480" r="80"/><path class="m-accent-line" d="M690 410L790 480L690 550"/><path class="m-ink-line" d="M440 720Q600 860 760 720"/></svg>
+        <span>omarkable</span>
+      </a>
+      <p class="foot-links"><a href="https://github.com/peconi/omarkable">GitHub</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi/omarkable/blob/main/CONTRIBUTING.md">Contribute</a> <span aria-hidden="true">·</span> <a href="modes.html">Light vs Full</a> <span aria-hidden="true">·</span> <a href="install.html">Install</a> <span aria-hidden="true">·</span> <a href="guide.html">Guide</a> <span aria-hidden="true">·</span> <a href="commands.html">Commands</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi/omarkable/blob/main/docs/recovery.md">Recovery guide</a> <span aria-hidden="true">·</span> <a href="https://mirror.cloudpropeller.com/omarkable/">Image mirror</a> <span aria-hidden="true">·</span> Code: MIT.</p>
+    </div>
+    <p class="foot-links foot-credit"><span class="cr-item">Project by <a class="cr-who" href="https://github.com/peconi" rel="me noopener" target="_blank"><img class="cr-avatar" src="assets/img/peconi-avatar-96.jpg" srcset="assets/img/peconi-avatar-96.jpg 1x, assets/img/peconi-avatar-192.jpg 2x" alt="Petar Smilajkov" width="20" height="20">Petar Smilajkov (Peconi)</a></span> <span aria-hidden="true">·</span> <span class="cr-item">Please also check out <a class="cr-logo" href="https://1podcastapp.com/go/omarkable" rel="noopener" target="_blank"><img class="sp-1pa sp-light" src="assets/img/sponsors/1podcastapp-badge-white-40.png" srcset="assets/img/sponsors/1podcastapp-badge-white-40.png 1x, assets/img/sponsors/1podcastapp-badge-white-40@2x.png 2x" alt="1PodcastApp.com" width="168" height="40"><img class="sp-1pa sp-dark" src="assets/img/sponsors/1podcastapp-badge-black-40.png" srcset="assets/img/sponsors/1podcastapp-badge-black-40.png 1x, assets/img/sponsors/1podcastapp-badge-black-40@2x.png 2x" alt="1PodcastApp.com" width="168" height="40"></a></span> <span class="cr-item">&amp; <a class="cr-logo" href="https://cloudpropeller.com/?ref=omarkable" rel="noopener" target="_blank"><img class="sp-cp sp-light" src="assets/img/sponsors/cloudpropeller-tagline-black.svg" alt="CloudPropeller.com" width="135" height="56"><img class="sp-cp sp-dark" src="assets/img/sponsors/cloudpropeller-tagline-white.svg" alt="CloudPropeller.com" width="135" height="56"></a></span></p>
+    <p class="disclaimer">omarkable uses reMarkable’s built-in Developer Mode and the display engine already on your Paper Pro. It needs no jailbreak and ships no reMarkable files, binaries, firmware or proprietary code.</p>
+    <p class="disclaimer">omarkable is an independent community project, not affiliated with reMarkable AS or with Omarchy or the Omacom Foundation. reMarkable and Paper Pro are trademarks of reMarkable AS; Omarchy is a trademark of its owners. Use at your own risk.</p>
+    <p class="foot-look">Color or Paper, light or dark. Press <kbd>T</kbd> to switch.</p>
+  </div>
+  <aside class="sp-tab" aria-label="Project by" data-sp-tab>
+    <button class="sp-tab-btn" type="button" aria-expanded="false" aria-controls="sp-card"><span>Project by</span></button>
+    <div class="sp-card" id="sp-card">
+      <div class="sp-who">
+        <img class="sp-avatar" src="assets/img/peconi-avatar-96.jpg" srcset="assets/img/peconi-avatar-96.jpg 1x, assets/img/peconi-avatar-192.jpg 2x" alt="Petar Smilajkov" width="40" height="40">
+        <p class="sp-name">Petar Smilajkov (Peconi)</p>
+        <p class="sp-links"><a href="https://x.com/peconi" rel="me noopener" target="_blank">@peconi on X</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi" rel="me noopener" target="_blank">GitHub</a></p>
+      </div>
+      <p class="sp-label">Please also check out</p>
+      <a class="cr-logo" href="https://1podcastapp.com/go/omarkable" rel="noopener" target="_blank"><img class="sp-1pa sp-light" src="assets/img/sponsors/1podcastapp-badge-white-48.png" srcset="assets/img/sponsors/1podcastapp-badge-white-48.png 1x, assets/img/sponsors/1podcastapp-badge-white-48@2x.png 2x" alt="1PodcastApp.com" width="202" height="48"><img class="sp-1pa sp-dark" src="assets/img/sponsors/1podcastapp-badge-black-48.png" srcset="assets/img/sponsors/1podcastapp-badge-black-48.png 1x, assets/img/sponsors/1podcastapp-badge-black-48@2x.png 2x" alt="1PodcastApp.com" width="202" height="48"></a>
+      <a class="cr-logo cr-cp" href="https://cloudpropeller.com/?ref=omarkable" rel="noopener" target="_blank"><img class="sp-cp sp-light" src="assets/img/sponsors/cloudpropeller-tagline-black.svg" alt="CloudPropeller.com" width="173" height="72"><img class="sp-cp sp-dark" src="assets/img/sponsors/cloudpropeller-tagline-white.svg" alt="CloudPropeller.com" width="173" height="72"></a>
+    </div>
+  </aside>
+</footer>
+
+<dialog class="lightbox" aria-label="Screenshot, enlarged">
+  <button class="lightbox-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+</dialog>
+</body>
+</html>

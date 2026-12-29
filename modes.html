@@ -1,0 +1,186 @@
+<!doctype html>
+<!-- Built by tools/build.py; edit the product's docs/modes.json and tools/build.py, then rebuild. -->
+<html lang="en" data-theme="color" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light vs Full | omarkable</title>
+<meta name="description" content="Light or full mode for omarkable on the reMarkable Paper Pro, side by side.">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://omarkable.org/modes.html">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="omarkable for AI agents (llms.txt)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="omarkable">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://omarkable.org/modes.html">
+<meta property="og:title" content="omarkable: Light vs Full">
+<meta property="og:description" content="Light or full mode for omarkable on the reMarkable Paper Pro, side by side.">
+<meta property="og:image" content="https://omarkable.org/assets/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The omarkable mark and wordmark over a drawn Paper Pro showing About this tablet in omarkable over Kanagawa&#39;s Great Wave.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="omarkable: Light vs Full">
+<meta name="twitter:description" content="Light or full mode for omarkable on the reMarkable Paper Pro, side by side.">
+<meta name="twitter:image" content="https://omarkable.org/assets/img/og-card.png">
+<meta name="twitter:image:alt" content="The omarkable mark and wordmark over a drawn Paper Pro showing About this tablet in omarkable over Kanagawa&#39;s Great Wave.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* The look before first paint: Color (the Paper Pro is a color device) unless the visitor picked Paper, light unless
+   the visitor picked dark or, with no pick, the system prefers dark; site.js keeps both in sync from here on. */
+(function () {
+  var d = document.documentElement, t = 'color', m = null;
+  try { if (localStorage.getItem('omk-theme') === 'paper') t = 'paper'; m = localStorage.getItem('omk-mode'); } catch (e) {}
+  if (m !== 'dark' && m !== 'light') m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  d.setAttribute('data-theme', t);
+  d.setAttribute('data-mode', m);
+  if (m === 'dark') {
+    var q = function (n) { return document.querySelector('meta[name="' + n + '"]'); };
+    if (q('theme-color')) q('theme-color').setAttribute('content', '#131313');
+    if (q('color-scheme')) q('color-scheme').setAttribute('content', 'dark');
+  }
+  d.classList.add('js');
+  /* The logo's pixels settle in on load (site.js), unless the visitor asks for less motion. */
+  if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('fx', 'fx-wait');
+})();
+</script>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/release.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html" aria-label="omarkable, home">
+      <svg class="brand-mark" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false"><path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/><path class="m-accent" d="M880 0L1200 320H880Z"/><path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/><circle class="m-ink" cx="440" cy="480" r="80"/><path class="m-accent-line" d="M690 410L790 480L690 550"/><path class="m-ink-line" d="M440 720Q600 860 760 720"/></svg>
+      <span>omarkable</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#dualboot">Dual boot</a>
+      <a href="install.html">Install</a>
+      <a href="guide.html">Guide</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <div class="looks">
+      <div class="look" role="group" aria-label="Look of this page: Color or Paper. Press T to go through the four looks.">
+        <button type="button" data-look="color" aria-pressed="true"><span class="swatch" aria-hidden="true"><i></i><i></i><i></i></span>Color</button>
+        <button type="button" data-look="paper" aria-pressed="false">Paper</button>
+        <kbd class="look-key" aria-hidden="true" title="Press T to switch">T</kbd>
+      </div>
+      <div class="shade" role="group" aria-label="Light or dark page">
+        <button type="button" data-shade="light" aria-pressed="true" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        <button type="button" data-shade="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8Z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <a class="gh-icon" href="https://github.com/peconi/omarkable" aria-label="omarkable on GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-top" aria-labelledby="page-title">
+    <div class="wrap page-top-in">
+      <div class="mark-box page-mark" data-wink-trigger aria-hidden="true">
+        <svg class="mark wink first" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false" data-wink>
+            <g class="m-head">
+              <path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/>
+              <path class="m-accent" d="M880 0L1200 320H880Z"/>
+              <path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/>
+              <circle class="m-ink m-eye-l" cx="440" cy="480" r="80"/>
+              <circle class="m-ink m-eye-r" cx="745" cy="480" r="80"/>
+              <path class="m-accent-line m-wink" d="M690 410L790 480L690 550"/>
+              <path class="m-ink-line m-smile" d="M440 720Q600 860 760 720"/>
+            </g>
+          </svg>
+      </div>
+      <div class="page-title-box">
+        <h1 id="page-title" class="page-title">Light vs Full</h1>
+        <p class="page-lede">Full is dual boot: omarkable and the reMarkable OS side by side on the tablet. Try it runs as an app on your reMarkable OS. Neither overwrites the reMarkable OS.</p>
+      </div>
+    </div>
+  </section>
+
+<section class="doc doc-first modes-page" aria-label="Light vs Full">
+    <div class="wrap">
+      <div class="lvf-wrap"><table class="lvf">
+        <caption class="sr-only">Try it and full mode compared</caption>
+        <thead><tr><th scope="col"><span class="sr-only">Topic</span></th><th scope="col" class="lvf-full">Full<span class="lvf-sub">Dual boot</span></th><th scope="col">Try it<span class="lvf-sub">Runs as an app on your reMarkable OS</span></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">What it is</th><td data-side="Full">Dual boot: its own system on the tablet’s second system slot, beside the reMarkable OS</td><td data-side="Light">Runs as an app on your reMarkable OS</td></tr>
+          <tr><th scope="row">The reMarkable OS</th><td data-side="Full">Stays installed and works as usual</td><td data-side="Light">Keeps running underneath</td></tr>
+          <tr><th scope="row">Starting</th><td data-side="Full">Straight into omarkable when the tablet starts, in about half a minute</td><td data-side="Light">One command from your computer</td></tr>
+          <tr><th scope="row">Back to reMarkable</th><td data-side="Full">Go to reMarkable in the menu: a restart, about a minute</td><td data-side="Light">In seconds, no restart</td></tr>
+          <tr><th scope="row">Back to omarkable</th><td data-side="Full">Ctrl + Alt + the reMarkable key twice on the Type Folio, or one command</td><td data-side="Light">One command from your computer</td></tr>
+          <tr><th scope="row">Apps and desktop</th><td data-side="Full">The same apps and desktop</td><td data-side="Light">Omarchy Shell, eight themes and the apps</td></tr>
+          <tr><th scope="row">Your files</th><td data-side="Full">Encrypted, with reMarkable’s own encryption</td><td data-side="Light">Encrypted, inside reMarkable’s encrypted home</td></tr>
+          <tr><th scope="row">reMarkable updates</th><td data-side="Full">Kept off while omarkable is installed: an update would be written to its slot</td><td data-side="Light">Left alone</td></tr>
+          <tr><th scope="row">Sleep</th><td data-side="Full">Auto-sleep, the power button and the folio cover</td><td data-side="Light">Stays awake while it runs</td></tr>
+          <tr><th scope="row">Kernel</th><td data-side="Full">omarkable’s own by default (faster typing on battery, a graphics option), or reMarkable’s</td><td data-side="Light">reMarkable’s</td></tr>
+          <tr><th scope="row">USB modes</th><td data-side="Full">Drive and reMarkable files over the cable</td><td data-side="Light">None</td></tr>
+          <tr><th scope="row">USB devices</th><td data-side="Full">Thumb drives, NTFS disks, phone tethering, USB serial adapters, security keys</td><td data-side="Light">Fewer drivers</td></tr>
+          <tr><th scope="row">Printing</th><td data-side="Full">Network printers in Settings, no drivers to install</td><td data-side="Light">None</td></tr>
+          <tr><th scope="row">Wake on LAN</th><td data-side="Full">Wake over Wi-Fi with a magic packet on omarkable’s kernel (off by default)</td><td data-side="Light">None</td></tr>
+          <tr><th scope="row">Updates</th><td data-side="Full">From the tablet or your computer</td><td data-side="Light">From the tablet or your computer</td></tr>
+          <tr><th scope="row">Install</th><td data-side="Full"><code>./install-omarchy-full.sh</code></td><td data-side="Light"><code>./install-omarchy-light.sh</code></td></tr>
+          <tr><th scope="row">Remove</th><td data-side="Full"><code>./uninstall-omarchy.sh <span class="nowrap">--full</span></code>: the slot back exactly as it was</td><td data-side="Light"><code>./uninstall-omarchy.sh <span class="nowrap">--light</span></code></td></tr>
+          <tr><th scope="row">Developer Mode</th><td data-side="Full">The same</td><td data-side="Light">Required; it erases the tablet once</td></tr>
+        </tbody>
+      </table></div>
+      <h2 class="try-title">What Try it leaves out</h2>
+      <p class="doc-note try-intro">It runs on reMarkable’s own kernel and changes nothing on the system. Both leave the reMarkable OS intact; next to Full, Try it has:</p>
+      <ul class="list try-lacks"><li>No omarkable kernel: no faster typing on battery (318 ms after a pause, against 76 ms in Full) and no graphics option.</li><li>No sleep: the tablet stays awake while it runs.</li><li>No USB Drive mode and no reMarkable files over the cable.</li><li>No USB drivers for thumb drives, SD card readers, NTFS disks, iPhone or older Android tethering, serial adapters or security keys in the browser.</li><li>No Type Folio shortcut: it starts with one command from your computer.</li><li>No network printing and no Wake on LAN.</li></ul>
+
+      <p class="both">Both keep the reMarkable OS. Both need Developer Mode, which erases the tablet once: sync your notebooks first.</p>
+      <p class="more"><a href="install.html">Install guide <span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="https://github.com/peconi/omarkable/blob/main/docs/modes.md">Every technical detail <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <span class="sr-only" aria-live="polite" data-copy-status></span>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="index.html" aria-label="omarkable, home">
+        <svg class="brand-mark" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false"><path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/><path class="m-accent" d="M880 0L1200 320H880Z"/><path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/><circle class="m-ink" cx="440" cy="480" r="80"/><path class="m-accent-line" d="M690 410L790 480L690 550"/><path class="m-ink-line" d="M440 720Q600 860 760 720"/></svg>
+        <span>omarkable</span>
+      </a>
+      <p class="foot-links"><a href="https://github.com/peconi/omarkable">GitHub</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi/omarkable/blob/main/CONTRIBUTING.md">Contribute</a> <span aria-hidden="true">·</span> <a href="modes.html">Light vs Full</a> <span aria-hidden="true">·</span> <a href="install.html">Install</a> <span aria-hidden="true">·</span> <a href="guide.html">Guide</a> <span aria-hidden="true">·</span> <a href="commands.html">Commands</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi/omarkable/blob/main/docs/recovery.md">Recovery guide</a> <span aria-hidden="true">·</span> <a href="https://mirror.cloudpropeller.com/omarkable/">Image mirror</a> <span aria-hidden="true">·</span> Code: MIT.</p>
+    </div>
+    <p class="foot-links foot-credit"><span class="cr-item">Project by <a class="cr-who" href="https://github.com/peconi" rel="me noopener" target="_blank"><img class="cr-avatar" src="assets/img/peconi-avatar-96.jpg" srcset="assets/img/peconi-avatar-96.jpg 1x, assets/img/peconi-avatar-192.jpg 2x" alt="Petar Smilajkov" width="20" height="20">Petar Smilajkov (Peconi)</a></span> <span aria-hidden="true">·</span> <span class="cr-item">Please also check out <a class="cr-logo" href="https://1podcastapp.com/go/omarkable" rel="noopener" target="_blank"><img class="sp-1pa sp-light" src="assets/img/sponsors/1podcastapp-badge-white-40.png" srcset="assets/img/sponsors/1podcastapp-badge-white-40.png 1x, assets/img/sponsors/1podcastapp-badge-white-40@2x.png 2x" alt="1PodcastApp.com" width="168" height="40"><img class="sp-1pa sp-dark" src="assets/img/sponsors/1podcastapp-badge-black-40.png" srcset="assets/img/sponsors/1podcastapp-badge-black-40.png 1x, assets/img/sponsors/1podcastapp-badge-black-40@2x.png 2x" alt="1PodcastApp.com" width="168" height="40"></a></span> <span class="cr-item">&amp; <a class="cr-logo" href="https://cloudpropeller.com/?ref=omarkable" rel="noopener" target="_blank"><img class="sp-cp sp-light" src="assets/img/sponsors/cloudpropeller-tagline-black.svg" alt="CloudPropeller.com" width="135" height="56"><img class="sp-cp sp-dark" src="assets/img/sponsors/cloudpropeller-tagline-white.svg" alt="CloudPropeller.com" width="135" height="56"></a></span></p>
+    <p class="disclaimer">omarkable uses reMarkable’s built-in Developer Mode and the display engine already on your Paper Pro. It needs no jailbreak and ships no reMarkable files, binaries, firmware or proprietary code.</p>
+    <p class="disclaimer">omarkable is an independent community project, not affiliated with reMarkable AS or with Omarchy or the Omacom Foundation. reMarkable and Paper Pro are trademarks of reMarkable AS; Omarchy is a trademark of its owners. Use at your own risk.</p>
+    <p class="foot-look">Color or Paper, light or dark. Press <kbd>T</kbd> to switch.</p>
+  </div>
+  <aside class="sp-tab" aria-label="Project by" data-sp-tab>
+    <button class="sp-tab-btn" type="button" aria-expanded="false" aria-controls="sp-card"><span>Project by</span></button>
+    <div class="sp-card" id="sp-card">
+      <div class="sp-who">
+        <img class="sp-avatar" src="assets/img/peconi-avatar-96.jpg" srcset="assets/img/peconi-avatar-96.jpg 1x, assets/img/peconi-avatar-192.jpg 2x" alt="Petar Smilajkov" width="40" height="40">
+        <p class="sp-name">Petar Smilajkov (Peconi)</p>
+        <p class="sp-links"><a href="https://x.com/peconi" rel="me noopener" target="_blank">@peconi on X</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi" rel="me noopener" target="_blank">GitHub</a></p>
+      </div>
+      <p class="sp-label">Please also check out</p>
+      <a class="cr-logo" href="https://1podcastapp.com/go/omarkable" rel="noopener" target="_blank"><img class="sp-1pa sp-light" src="assets/img/sponsors/1podcastapp-badge-white-48.png" srcset="assets/img/sponsors/1podcastapp-badge-white-48.png 1x, assets/img/sponsors/1podcastapp-badge-white-48@2x.png 2x" alt="1PodcastApp.com" width="202" height="48"><img class="sp-1pa sp-dark" src="assets/img/sponsors/1podcastapp-badge-black-48.png" srcset="assets/img/sponsors/1podcastapp-badge-black-48.png 1x, assets/img/sponsors/1podcastapp-badge-black-48@2x.png 2x" alt="1PodcastApp.com" width="202" height="48"></a>
+      <a class="cr-logo cr-cp" href="https://cloudpropeller.com/?ref=omarkable" rel="noopener" target="_blank"><img class="sp-cp sp-light" src="assets/img/sponsors/cloudpropeller-tagline-black.svg" alt="CloudPropeller.com" width="173" height="72"><img class="sp-cp sp-dark" src="assets/img/sponsors/cloudpropeller-tagline-white.svg" alt="CloudPropeller.com" width="173" height="72"></a>
+    </div>
+  </aside>
+</footer>
+
+<dialog class="lightbox" aria-label="Screenshot, enlarged">
+  <button class="lightbox-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+</dialog>
+</body>
+</html>

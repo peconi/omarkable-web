@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="120" height="120" viewBox="0 0 1200 1200">
+  <title>omarkable mark</title>
+  <path fill="#000000" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/>
+  <path fill="#000000" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/>
+  <circle fill="#000000" cx="440" cy="480" r="80"/>
+  <path fill="none" stroke="#000000" stroke-width="80" stroke-linecap="round" stroke-linejoin="round" d="M690 410L790 480L690 550"/>
+  <path fill="none" stroke="#000000" stroke-width="80" stroke-linecap="round" d="M440 720Q600 860 760 720"/>
+</svg>

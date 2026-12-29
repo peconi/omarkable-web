@@ -1,0 +1,449 @@
+<!doctype html>
+<!-- Built by tools/build.py; edit guide.src.html, then rebuild. -->
+<html lang="en" data-theme="color" data-mode="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide | omarkable</title>
+<meta name="description" content="How to use omarkable on a reMarkable Paper Pro: gestures, the keyboard, Settings, themes, sync, messages and the way back.">
+<meta name="robots" content="index, follow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://omarkable.org/guide.html">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="omarkable for AI agents (llms.txt)">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="omarkable">
+<meta property="og:locale" content="en_US">
+<meta property="og:url" content="https://omarkable.org/guide.html">
+<meta property="og:title" content="omarkable: Guide">
+<meta property="og:description" content="How to use omarkable on a reMarkable Paper Pro: gestures, the keyboard, Settings, themes, sync, messages and the way back.">
+<meta property="og:image" content="https://omarkable.org/assets/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The omarkable mark and wordmark over a drawn Paper Pro showing About this tablet in omarkable over Kanagawa&#39;s Great Wave.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="omarkable: Guide">
+<meta name="twitter:description" content="How to use omarkable on a reMarkable Paper Pro: gestures, the keyboard, Settings, themes, sync, messages and the way back.">
+<meta name="twitter:image" content="https://omarkable.org/assets/img/og-card.png">
+<meta name="twitter:image:alt" content="The omarkable mark and wordmark over a drawn Paper Pro showing About this tablet in omarkable over Kanagawa&#39;s Great Wave.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/jetbrains-mono-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/geist-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+/* The look before first paint: Color (the Paper Pro is a color device) unless the visitor picked Paper, light unless
+   the visitor picked dark or, with no pick, the system prefers dark; site.js keeps both in sync from here on. */
+(function () {
+  var d = document.documentElement, t = 'color', m = null;
+  try { if (localStorage.getItem('omk-theme') === 'paper') t = 'paper'; m = localStorage.getItem('omk-mode'); } catch (e) {}
+  if (m !== 'dark' && m !== 'light') m = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  d.setAttribute('data-theme', t);
+  d.setAttribute('data-mode', m);
+  if (m === 'dark') {
+    var q = function (n) { return document.querySelector('meta[name="' + n + '"]'); };
+    if (q('theme-color')) q('theme-color').setAttribute('content', '#131313');
+    if (q('color-scheme')) q('color-scheme').setAttribute('content', 'dark');
+  }
+  d.classList.add('js');
+  /* The logo's pixels settle in on load (site.js), unless the visitor asks for less motion. */
+  if (window.matchMedia && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('fx', 'fx-wait');
+})();
+</script>
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
+<script src="assets/js/release.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="index.html" aria-label="omarkable, home">
+      <svg class="brand-mark" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false"><path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/><path class="m-accent" d="M880 0L1200 320H880Z"/><path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/><circle class="m-ink" cx="440" cy="480" r="80"/><path class="m-accent-line" d="M690 410L790 480L690 550"/><path class="m-ink-line" d="M440 720Q600 860 760 720"/></svg>
+      <span>omarkable</span>
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="index.html#features">Features</a>
+      <a href="index.html#dualboot">Dual boot</a>
+      <a href="install.html">Install</a>
+      <a href="guide.html" aria-current="page">Guide</a>
+      <a href="index.html#faq">FAQ</a>
+    </nav>
+    <div class="looks">
+      <div class="look" role="group" aria-label="Look of this page: Color or Paper. Press T to go through the four looks.">
+        <button type="button" data-look="color" aria-pressed="true"><span class="swatch" aria-hidden="true"><i></i><i></i><i></i></span>Color</button>
+        <button type="button" data-look="paper" aria-pressed="false">Paper</button>
+        <kbd class="look-key" aria-hidden="true" title="Press T to switch">T</kbd>
+      </div>
+      <div class="shade" role="group" aria-label="Light or dark page">
+        <button type="button" data-shade="light" aria-pressed="true" aria-label="Light" title="Light"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.4 1.4M11.55 11.55l1.4 1.4M3.05 12.95l1.4-1.4M11.55 4.45l1.4-1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+        <button type="button" data-shade="dark" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13.6 10.2A6 6 0 0 1 5.8 2.4a6 6 0 1 0 7.8 7.8Z" fill="currentColor"/></svg></button>
+      </div>
+    </div>
+    <a class="gh-icon" href="https://github.com/peconi/omarkable" aria-label="omarkable on GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+  <section class="page-top" aria-labelledby="page-title">
+    <div class="wrap page-top-in">
+      <div class="mark-box page-mark" data-wink-trigger aria-hidden="true">
+        <svg class="mark wink first" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false" data-wink>
+            <g class="m-head">
+              <path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/>
+              <path class="m-accent" d="M880 0L1200 320H880Z"/>
+              <path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/>
+              <circle class="m-ink m-eye-l" cx="440" cy="480" r="80"/>
+              <circle class="m-ink m-eye-r" cx="745" cy="480" r="80"/>
+              <path class="m-accent-line m-wink" d="M690 410L790 480L690 550"/>
+              <path class="m-ink-line m-smile" d="M440 720Q600 860 760 720"/>
+            </g>
+          </svg>
+      </div>
+      <div class="page-title-box">
+        <h1 id="page-title" class="page-title">Guide</h1>
+        <p class="page-lede">How to use omarkable once it is installed: the bar, gestures, Settings, and the way back to reMarkable.</p>
+      </div>
+    </div>
+  </section>
+
+<section class="doc doc-first doc-toc">
+    <div class="wrap">
+      <nav class="toc" aria-labelledby="toc-title">
+        <div class="toc-head"><h2 class="small-title toc-label" id="toc-title">On this page</h2><p class="toc-hint">Jump straight to a section.</p></div>
+        <ol class="toc-list"><li><a href="#start"><span>Start</span></a></li><li><a href="#first"><span>First start</span></a></li><li><a href="#bar"><span>The bar</span></a></li><li><a href="#touch"><span>Gestures and typing</span></a></li><li><a href="#keys"><span>Shortcuts</span></a></li><li><a href="#settings"><span>Settings</span></a></li><li><a href="#themes"><span>Themes</span></a></li><li><a href="#rmsync"><span>reMarkable sync</span></a></li><li><a href="#messages"><span>Signal and WhatsApp</span></a></li><li><a href="#usb"><span>USB modes</span></a></li><li><a href="#switch"><span>To reMarkable and back</span></a></li></ol>
+      </nav>
+    </div>
+  </section>
+
+  <section id="start" class="doc band" aria-labelledby="start-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="start-title">Start</h2>
+        <p>Not installed yet? <a href="install.html">Install</a> first.</p>
+      </div>
+      <div class="doc-body">
+        <p>omarkable starts automatically when you turn on the tablet. If you set a PIN, the lock screen comes first.</p>
+        <p class="doc-note">Trying light mode instead? It starts with one command from your computer: see <a href="install.html#light">Try it first</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="first" class="doc" aria-labelledby="first-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="first-title">First start</h2>
+        <p>A few questions, the way reMarkable’s own first start asks them. Tap the big boxes with a finger or the pen, or type on the Type Folio.</p>
+      </div>
+      <div class="doc-body">
+        <ol class="list">
+          <li><strong>PIN.</strong> Six digits, twice. Prefer a passphrase? Switch to it on the same screen. Or tap No PIN for now and set one later in Settings &gt; PIN.</li>
+          <li><strong>Shortcut style.</strong> Mac (the key next to the space bar does Cmd+C, Cmd+V, Cmd+W) or PC (Ctrl+C and Ctrl+V as usual, and you pick the desktop key).</li>
+          <li><strong>Keyboard layout.</strong> The letters printed on your keyboard.</li>
+          <li><strong>Writing hand.</strong> Moves the PIN pad, the app grid’s close button and the Xournal++ toolbar to your side.</li>
+          <li><strong>Time zone.</strong> Yours comes first; Search finds a city.</li>
+        </ol>
+        <p>Then a short tour of the shortcuts, or Skip the tour. You can change every answer later in Settings and see the tour again in Settings &gt; Help &gt; Tour.</p>
+        <h3>The lock</h3>
+        <p>With a PIN, every later start shows the lock screen. Type the PIN on the pad or the keyboard. Four wrong tries are free; then you wait 30 seconds, and the wait doubles with each wrong try, up to 15 minutes. The lock keeps people out of your desktop. It is not encryption.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="bar" class="doc band" aria-labelledby="bar-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="bar-title">The bar</h2>
+        <p>It floats at the top of the page and changes at most once a minute, so the e-ink screen stays calm.</p>
+      </div>
+      <figure class="figure">
+        <a class="tablet zoom" href="assets/img/desktop-1440.png">
+          <span class="screen"><img src="assets/img/desktop-1440.png" srcset="assets/img/desktop-720.png 720w, assets/img/desktop-1440.png 1440w" sizes="(min-width: 760px) 640px, 88vw" width="1440" height="1080" loading="lazy" alt="The omarkable desktop: the bar with the menu, the app grid, the keyboard button and workspaces 1 to 5 on the left, the weather and the clock in the middle, LocalSend, refresh, color, Bluetooth, sound, Radio Atlas, Wi-Fi, front light, battery and the gear on the right, over the omarkable mark and wordmark."></span>
+        </a>
+        <figcaption>The bar, left to right.</figcaption>
+      </figure>
+      <table class="cmp cmp-plain">
+        <tbody>
+          <tr><th scope="row">The omarkable mark</th><td>Opens the Omarchy menu.</td></tr>
+          <tr><th scope="row">The grid</th><td>Opens the app grid. Start typing to filter the tiles; Return starts the first.</td></tr>
+          <tr><th scope="row">The keyboard</th><td>Shows or hides the on-screen keyboard.</td></tr>
+          <tr><th scope="row">1 to 5</th><td>Workspaces. The bold number with a dot is the one you are on.</td></tr>
+          <tr><th scope="row">The weather, the clock</th><td>The forecast, the month’s calendar.</td></tr>
+          <tr><th scope="row">The send glyph</th><td>LocalSend: Accept or Decline a file, turn receiving on or off.</td></tr>
+          <tr><th scope="row">The speedometer</th><td>Calm, Balanced or Crisp, or a full refresh now.</td></tr>
+          <tr><th scope="row">The palette</th><td>Off, Bar, Bar + wallpaper or Everything, and Color in apps.</td></tr>
+          <tr><th scope="row">Bluetooth</th><td>Bluetooth on or off, search, connect, disconnect and forget devices.</td></tr>
+          <tr><th scope="row">Sound</th><td>The output and its volume. The tablet has no speaker: sound goes to Bluetooth headphones.</td></tr>
+          <tr><th scope="row">The globe</th><td>Radio Atlas: live radio from around the world on a globe.</td></tr>
+          <tr><th scope="row">Wi-Fi</th><td>The network you are on, Wi-Fi on or off, the networks in range and joining one.</td></tr>
+          <tr><th scope="row">Front light</th><td>A slider, or one of four steps.</td></tr>
+          <tr><th scope="row">Battery</th><td>The charge, time left, the last 24 hours and the power profile, with the Marker’s charge under them.</td></tr>
+          <tr><th scope="row">The gear</th><td>Themes, the wallpaper, Wake on LAN, Power and System Settings.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="touch" class="doc" aria-labelledby="touch-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="touch-title">Gestures and typing</h2>
+        <p>Everything you do with Super and a key has a gesture too, so the Type Folio is optional. Swipes work with a finger or the pen.</p>
+      </div>
+      <table class="cmp cmp-plain">
+        <tbody>
+          <tr><th scope="row">Swipe down from the top edge</th><td>Opens the Omarchy menu.</td></tr>
+          <tr><th scope="row">Swipe up from the bottom edge</th><td>Opens the app grid.</td></tr>
+          <tr><th scope="row">Swipe in from the left or right edge</th><td>Goes to the workspace before or after.</td></tr>
+          <tr><th scope="row">Tap with two fingers</th><td>Opens the Window menu: close, full screen, float, split, tabs, move to another workspace, hide, the keyboard, refresh the screen, screenshot.</td></tr>
+          <tr><th scope="row">Press and hold, then lift</th><td>Right-click at that spot.</td></tr>
+          <tr><th scope="row">Drag up or down along the right edge</th><td>Scrolls the window under it. Settings and the app grid also scroll with a finger or the pen.</td></tr>
+        </tbody>
+      </table>
+      <div class="doc-body">
+        <p>Start a swipe right at the edge and move about 1.5 cm inward. In Xournal++ and KOReader the pen keeps drawing and selecting, so swipe there with a finger. While the pen is near the screen, touches are ignored, so your hand can rest on the glass.</p>
+        <h3>On-screen keyboard</h3>
+        <p>Without the Type Folio, a keyboard appears when you tap into a text field and goes away when you leave it, or when you attach the folio. To show or hide it yourself, tap the keyboard in the bar, press Super+Ctrl+K, or use Settings &gt; Tools. On the lock screen the PIN pad works by touch, but a passphrase needs the Type Folio.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="keys" class="doc band" aria-labelledby="keys-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="keys-title">Keyboard shortcuts</h2>
+        <p>Every desktop shortcut uses one key, called Super. In Mac style it is the key next to the space bar, so read Super as Cmd. In PC style it is the reMarkable key, Left Alt or Caps Lock. Press Super+K on the tablet for the full list.</p>
+      </div>
+      <table class="cmp cmp-plain">
+        <tbody>
+          <tr><th scope="row">Super+Return</th><td>Terminal</td></tr>
+          <tr><th scope="row">Super+Space</th><td>App grid</td></tr>
+          <tr><th scope="row">Super+Alt+Space</th><td>Omarchy menu</td></tr>
+          <tr><th scope="row">Super+Escape</th><td>System menu: About, Lock, Reboot, Go to reMarkable, Power off</td></tr>
+          <tr><th scope="row">Super+Ctrl+Escape</th><td>Settings</td></tr>
+          <tr><th scope="row">Super+W</th><td>Close the window</td></tr>
+          <tr><th scope="row">Super+1 to 5</th><td>Go to a workspace; add Shift to take the window along</td></tr>
+          <tr><th scope="row">Super+C, Super+V</th><td>Copy and paste in every app, the terminal included</td></tr>
+          <tr><th scope="row">Super+Ctrl+R</th><td>Full screen refresh: clears ghosting</td></tr>
+          <tr><th scope="row">Super+Ctrl+Up, Down</th><td>Front light brighter, dimmer</td></tr>
+          <tr><th scope="row">Super+Ctrl+Alt+C</th><td>Screenshot to <code>~/Pictures</code></td></tr>
+          <tr><th scope="row">Super+K</th><td>Every key binding, in large type</td></tr>
+        </tbody>
+      </table>
+      <p class="more"><a href="https://github.com/peconi/omarkable/blob/main/docs/guide/keyboard.md">Every shortcut <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <section id="settings" class="doc" aria-labelledby="settings-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="settings-title">Settings</h2>
+        <p>Tap the gear in the bar, then System Settings, or press Super+Ctrl+Escape. Five tabs: Display &amp; power, Network, Bluetooth, USB and General.</p>
+      </div>
+      <figure class="figure">
+        <a class="tablet zoom" href="assets/img/settings-1440.png">
+          <span class="screen"><img src="assets/img/settings-1440.png" srcset="assets/img/settings-720.png 720w, assets/img/settings-1440.png 1440w" sizes="(min-width: 760px) 640px, 88vw" width="1440" height="1080" loading="lazy" alt="Settings, Display and power: Refresh, Color, Rotation, Folio keyboard, Interface size, Menu text, Power profile, Auto-sleep, Front light and Graphics acceleration."></span>
+        </a>
+        <figcaption>Display &amp; power, the first tab.</figcaption>
+      </figure>
+      <h3>Display &amp; power</h3>
+      <table class="cmp cmp-plain">
+        <tbody>
+          <tr><th scope="row">Refresh</th><td>Calm, Balanced (the default) or Crisp: how soon the screen cleans up after a change. Full refresh now clears all ghosting with one flash.</td></tr>
+          <tr><th scope="row">Color</th><td>Off, Bar (the default), Bar + wallpaper or Everything. A color redraw takes longer, so you choose where color goes. Color in apps (Automatic by default) shows drawing, image and PDF apps in color.</td></tr>
+          <tr><th scope="row">Rotation</th><td>Auto follows the tablet; Locked keeps the orientation the screen has when you tap it.</td></tr>
+          <tr><th scope="row">Folio keyboard</th><td>Keeps landscape (the default) while the Type Folio is attached, or Rotates too.</td></tr>
+          <tr><th scope="row">Interface size</th><td>Compact, Medium (the default) or Large: scales everything on the screen.</td></tr>
+          <tr><th scope="row">Menu text</th><td>Small, Medium (the default) or Large: only the Omarchy menu’s text.</td></tr>
+          <tr><th scope="row">Power profile</th><td>Saver, Balanced (the default) or Performance: the CPU’s range, the refresh level, Wi-Fi power saving and Bluetooth.</td></tr>
+          <tr><th scope="row">Auto-sleep</th><td>5, 15, 30 (the default), 45 or 60 minutes without a touch, pen or key, or Never. The power button and closing the folio cover put the tablet to sleep too.</td></tr>
+          <tr><th scope="row">Front light</th><td>Minus, plus, Off and Max.</td></tr>
+          <tr><th scope="row">Graphics acceleration</th><td>On omarkable’s kernel: Off (the default) or On. You do not need it: on this tablet the screen is faster without it. Switching restarts the tablet after you type a confirmation.</td></tr>
+        </tbody>
+      </table>
+      <h3>Network</h3>
+      <table class="cmp cmp-plain">
+        <tbody>
+          <tr><th scope="row">Wi-Fi</th><td>On or Off, the networks in range, and joining one with its password on the on-screen keyboard.</td></tr>
+          <tr><th scope="row">Wake on LAN</th><td>Off by default. When on, a network connection or a magic packet (omarkable’s kernel only) wakes the tablet over Wi-Fi. Uses a little extra battery.</td></tr>
+        </tbody>
+      </table>
+      <h3>Bluetooth</h3>
+      <table class="cmp cmp-plain">
+        <tbody>
+          <tr><th scope="row">Bluetooth</th><td>On or Off, Scan, and pairing with the passkey shown; connect, disconnect and forget a device. Keyboards, mice and headphones.</td></tr>
+        </tbody>
+      </table>
+      <h3>USB</h3>
+      <table class="cmp cmp-plain">
+        <tbody>
+          <tr><th scope="row">Mode</th><td>What a computer on the cable sees: Network, Drive (the tablet appears as a USB drive) or reMarkable files. The network link comes back by itself after 120 seconds unless you tap Keep.</td></tr>
+        </tbody>
+      </table>
+      <h3>General</h3>
+      <table class="cmp cmp-plain">
+        <tbody>
+          <tr><th scope="row">Style</th><td>The look: Omarchy lettering (the default) or Paper Wink.</td></tr>
+          <tr><th scope="row">Shortcuts, Super key</th><td>Mac or PC style, and in PC style which key is Super.</td></tr>
+          <tr><th scope="row">Hand</th><td>Right or left.</td></tr>
+          <tr><th scope="row">Tools</th><td>On-screen keyboard, screenshot, restart the bar, Reset bar.</td></tr>
+          <tr><th scope="row">Help</th><td>Key bindings and the tour.</td></tr>
+          <tr><th scope="row">Time zone</th><td>The current zone; Change opens the list with Search.</td></tr>
+          <tr><th scope="row">PIN</th><td>Set PIN, or Change PIN and Remove PIN. Each asks for the current PIN first and opens only the PIN screens.</td></tr>
+          <tr><th scope="row">Power</th><td>Lock, Reboot, Power off. Power actions need a second tap within 4 seconds.</td></tr>
+          <tr><th scope="row">reMarkable</th><td>Go to reMarkable.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="themes" class="doc band" aria-labelledby="themes-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="themes-title">Themes</h2>
+        <p>Eight themes made for the e-ink panel: omarkable, Catppuccin Latte, Kanagawa, Gruvbox, Nord, Rose Pine Dawn, Everforest and Tokyo Night.</p>
+      </div>
+      <div class="doc-body">
+        <p>Each theme has two variants, and the tablet picks one for you. <strong>Paper</strong>, while color is off: black on white, the crispest look. <strong>Color</strong>, while color is on: the same black text on white, plus the theme’s accent, colored terminal text and a colored wallpaper. Each theme draws its own wallpaper along the bottom of the screen.</p>
+        <ol class="list">
+          <li>Tap the omarkable mark at the left of the bar, or press Super+Alt+Space.</li>
+          <li>Choose Appearance, then Theme.</li>
+          <li>Tap a theme. The screen flashes once and the wallpaper, terminal colors, menus, app grid and lock screen all change together.</li>
+        </ol>
+        <p>From a terminal: <code>omarkable-theme set kanagawa</code>. There are no dark themes: dark pages ghost badly on e-ink.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="rmsync" class="doc" aria-labelledby="rmsync-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="rmsync-title">reMarkable sync</h2>
+        <p>Your reMarkable cloud on omarkable: notebooks and documents come to <code>~/reMarkable</code> as PDFs.</p>
+      </div>
+      <div class="doc-body">
+        <ol class="list">
+          <li>Open <strong>reMarkable</strong> in the app grid, or run <code>omarkable-rmsync pair</code> in a terminal. The first time, it asks for a one-time code.</li>
+          <li>On a phone or computer, open <code>my.remarkable.com/device/desktop/connect</code>, log in, and type the 8-letter code it shows. The code works once, within a few minutes.</li>
+          <li>The first sync downloads the account’s index once, about a second per document. Then the window lists your mirror.</li>
+        </ol>
+        <p>In the window, Enter opens a document, ctrl-e writes on the selected notebook in Xournal++, ctrl-s syncs and ctrl-u uploads a PDF or EPUB from <code>~/Downloads</code>. What you write in Xournal++ goes back into the notebook as a new layer.</p>
+        <p>Writes into a notebook are careful: every file of it is backed up first, the write stops instead of overwriting when the notebook changed in the cloud meanwhile, and it only ever adds pages and layers. To stop syncing, run <code>omarkable-rmsync unpair</code>, then remove the device at my.remarkable.com.</p>
+        <p class="doc-note">reMarkable does not support third-party tools; omarkable backs up every notebook before it writes.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="messages" class="doc band" aria-labelledby="messages-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="messages-title">Signal and WhatsApp</h2>
+        <p>Both link to the account on your phone as an extra device, the way Signal Desktop and WhatsApp Web do. Your phone keeps working as before.</p>
+      </div>
+      <div class="install-grid">
+        <div class="doc-body">
+          <h3>Signal</h3>
+          <p>The Signal tile opens gurk, a Signal client for the terminal. The first start asks for a name and a passphrase (it encrypts the messages kept on the tablet), then shows a QR code. On the phone: Signal &gt; Settings &gt; Linked devices &gt; Link new device, and scan it. Ctrl+C cancels; nothing is linked until the phone scans. There are no calls.</p>
+        </div>
+        <div class="doc-body">
+          <h3>WhatsApp</h3>
+          <p>The WhatsApp tile opens WhatsApp Web in its own Brave window. On the phone: WhatsApp &gt; Settings &gt; Linked devices &gt; Link a device, and scan the code. It needs Wi-Fi, and takes about 380 MB of memory while open, so close it when you are done.</p>
+        </div>
+      </div>
+      <p class="doc-note">Linking is your step: scan the QR code with your phone.</p>
+    </div>
+  </section>
+
+  <section id="usb" class="doc" aria-labelledby="usb-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="usb-title">USB modes</h2>
+        <p>Settings &gt; USB decides what a computer sees on the cable.</p>
+      </div>
+      <table class="cmp cmp-plain">
+        <tbody>
+          <tr><th scope="row">Network</th><td>The default: the tablet at <code>10.11.99.1</code>, for SSH, LocalSend and the installer.</td></tr>
+          <tr><th scope="row">Drive</th><td>A USB drive the computer reads and writes. You pick its size the first time; back in Network its files are in <code>~/Drive</code>.</td></tr>
+          <tr><th scope="row">reMarkable files</th><td>A read-only USB drive with your <code>~/reMarkable</code> mirror.</td></tr>
+        </tbody>
+      </table>
+      <div class="doc-body">
+        <p>Unless you tap Keep within 120 seconds, the tablet goes back to Network by itself, so whoever was using the cable gets it back. Eject the drive on the computer before you tap Network.</p>
+        <p class="doc-note">Drive and reMarkable files need omarkable’s own kernel, the default for new installs. On reMarkable’s kernel Settings shows only Network, with the reason. On a Mac, click Allow the first time it asks about the new accessory.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="switch" class="doc band" aria-labelledby="switch-title">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="switch-title">To reMarkable and back</h2>
+        <p>Your notebooks stay on the tablet the whole time. omarkable never opens them.</p>
+      </div>
+      <div class="doc-body">
+        <p>Settings &gt; reMarkable, or Go to reMarkable in the System menu. A warning comes first: a reMarkable update would erase omarkable’s slot, so keep reMarkable’s automatic updates off. The tablet restarts into the reMarkable OS about a minute later.</p>
+      </div>
+      <h3>Back to omarkable from your computer</h3>
+      <p class="doc-body">While the reMarkable OS runs (wait 2 minutes after it started), log in:</p>
+      <div class="code" data-copy-block>
+        <pre><code class="one" id="cmd-login">ssh <span class="nowrap">-i</span> ~/.ssh/omarkable_ed25519 <span class="nowrap">-o</span> UserKnownHostsFile=~/.ssh/omarkable_known_hosts root@10.11.99.1</code></pre>
+        <button class="copy" type="button" data-copy="#cmd-login" aria-label="Copy the login command"><span data-copy-label>Copy</span></button>
+      </div>
+      <p class="doc-body">Then run the switch. It shows its plan with a line <code>PLAN_ID=...</code>; run it again with <code><span class="nowrap">--execute</span> <span class="nowrap">--plan-id</span></code> and that id, plus <code><span class="nowrap">--confirm</span> "BOOT root_b"</code>. If you kept reMarkable’s automatic updates on, add <code><span class="nowrap">--auto-update</span> keep</code> both times. The tablet restarts into omarkable within about a minute.</p>
+      <div class="code" data-copy-block>
+        <pre><code class="one" id="cmd-switch">sh /home/root/omarkable/payload/full/install-full.sh switch</code></pre>
+        <button class="copy" type="button" data-copy="#cmd-switch" aria-label="Copy the switch command"><span data-copy-label>Copy</span></button>
+      </div>
+      <h3>Or with the Type Folio</h3>
+      <div class="doc-body">
+        <p>No computer is needed. In the reMarkable OS, hold <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + the reMarkable key together, then let go: the front light dims once. Within 5 seconds, hold them again: it dims twice, and about a minute later omarkable is on the screen. Four dims mean omarkable refused to switch, and nothing changed.</p>
+        <p class="doc-note">The full installer sets this up, and it works after every start of the reMarkable OS. A reMarkable update removes it: run the full installer again afterwards.</p>
+      </div>
+      <p class="more"><a href="https://github.com/peconi/omarkable/blob/main/docs/guide/troubleshooting.md">Troubleshooting <span aria-hidden="true">→</span></a></p>
+      <p class="more"><a href="https://github.com/peconi/omarkable/blob/main/docs/guide/apps.md">Every app <span aria-hidden="true">→</span></a></p>
+      <p class="more"><a href="commands.html">Every command <span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <span class="sr-only" aria-live="polite" data-copy-status></span>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <a class="brand" href="index.html" aria-label="omarkable, home">
+        <svg class="brand-mark" viewBox="0 0 1200 1200" aria-hidden="true" focusable="false"><path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/><path class="m-accent" d="M880 0L1200 320H880Z"/><path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/><circle class="m-ink" cx="440" cy="480" r="80"/><path class="m-accent-line" d="M690 410L790 480L690 550"/><path class="m-ink-line" d="M440 720Q600 860 760 720"/></svg>
+        <span>omarkable</span>
+      </a>
+      <p class="foot-links"><a href="https://github.com/peconi/omarkable">GitHub</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi/omarkable/blob/main/CONTRIBUTING.md">Contribute</a> <span aria-hidden="true">·</span> <a href="modes.html">Light vs Full</a> <span aria-hidden="true">·</span> <a href="install.html">Install</a> <span aria-hidden="true">·</span> <a href="guide.html">Guide</a> <span aria-hidden="true">·</span> <a href="commands.html">Commands</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi/omarkable/blob/main/docs/recovery.md">Recovery guide</a> <span aria-hidden="true">·</span> <a href="https://mirror.cloudpropeller.com/omarkable/">Image mirror</a> <span aria-hidden="true">·</span> Code: MIT.</p>
+    </div>
+    <p class="foot-links foot-credit"><span class="cr-item">Project by <a class="cr-who" href="https://github.com/peconi" rel="me noopener" target="_blank"><img class="cr-avatar" src="assets/img/peconi-avatar-96.jpg" srcset="assets/img/peconi-avatar-96.jpg 1x, assets/img/peconi-avatar-192.jpg 2x" alt="Petar Smilajkov" width="20" height="20">Petar Smilajkov (Peconi)</a></span> <span aria-hidden="true">·</span> <span class="cr-item">Please also check out <a class="cr-logo" href="https://1podcastapp.com/go/omarkable" rel="noopener" target="_blank"><img class="sp-1pa sp-light" src="assets/img/sponsors/1podcastapp-badge-white-40.png" srcset="assets/img/sponsors/1podcastapp-badge-white-40.png 1x, assets/img/sponsors/1podcastapp-badge-white-40@2x.png 2x" alt="1PodcastApp.com" width="168" height="40"><img class="sp-1pa sp-dark" src="assets/img/sponsors/1podcastapp-badge-black-40.png" srcset="assets/img/sponsors/1podcastapp-badge-black-40.png 1x, assets/img/sponsors/1podcastapp-badge-black-40@2x.png 2x" alt="1PodcastApp.com" width="168" height="40"></a></span> <span class="cr-item">&amp; <a class="cr-logo" href="https://cloudpropeller.com/?ref=omarkable" rel="noopener" target="_blank"><img class="sp-cp sp-light" src="assets/img/sponsors/cloudpropeller-tagline-black.svg" alt="CloudPropeller.com" width="135" height="56"><img class="sp-cp sp-dark" src="assets/img/sponsors/cloudpropeller-tagline-white.svg" alt="CloudPropeller.com" width="135" height="56"></a></span></p>
+    <p class="disclaimer">omarkable uses reMarkable’s built-in Developer Mode and the display engine already on your Paper Pro. It needs no jailbreak and ships no reMarkable files, binaries, firmware or proprietary code.</p>
+    <p class="disclaimer">omarkable is an independent community project, not affiliated with reMarkable AS or with Omarchy or the Omacom Foundation. reMarkable and Paper Pro are trademarks of reMarkable AS; Omarchy is a trademark of its owners. Use at your own risk.</p>
+    <p class="foot-look">Color or Paper, light or dark. Press <kbd>T</kbd> to switch.</p>
+  </div>
+  <aside class="sp-tab" aria-label="Project by" data-sp-tab>
+    <button class="sp-tab-btn" type="button" aria-expanded="false" aria-controls="sp-card"><span>Project by</span></button>
+    <div class="sp-card" id="sp-card">
+      <div class="sp-who">
+        <img class="sp-avatar" src="assets/img/peconi-avatar-96.jpg" srcset="assets/img/peconi-avatar-96.jpg 1x, assets/img/peconi-avatar-192.jpg 2x" alt="Petar Smilajkov" width="40" height="40">
+        <p class="sp-name">Petar Smilajkov (Peconi)</p>
+        <p class="sp-links"><a href="https://x.com/peconi" rel="me noopener" target="_blank">@peconi on X</a> <span aria-hidden="true">·</span> <a href="https://github.com/peconi" rel="me noopener" target="_blank">GitHub</a></p>
+      </div>
+      <p class="sp-label">Please also check out</p>
+      <a class="cr-logo" href="https://1podcastapp.com/go/omarkable" rel="noopener" target="_blank"><img class="sp-1pa sp-light" src="assets/img/sponsors/1podcastapp-badge-white-48.png" srcset="assets/img/sponsors/1podcastapp-badge-white-48.png 1x, assets/img/sponsors/1podcastapp-badge-white-48@2x.png 2x" alt="1PodcastApp.com" width="202" height="48"><img class="sp-1pa sp-dark" src="assets/img/sponsors/1podcastapp-badge-black-48.png" srcset="assets/img/sponsors/1podcastapp-badge-black-48.png 1x, assets/img/sponsors/1podcastapp-badge-black-48@2x.png 2x" alt="1PodcastApp.com" width="202" height="48"></a>
+      <a class="cr-logo cr-cp" href="https://cloudpropeller.com/?ref=omarkable" rel="noopener" target="_blank"><img class="sp-cp sp-light" src="assets/img/sponsors/cloudpropeller-tagline-black.svg" alt="CloudPropeller.com" width="173" height="72"><img class="sp-cp sp-dark" src="assets/img/sponsors/cloudpropeller-tagline-white.svg" alt="CloudPropeller.com" width="173" height="72"></a>
+    </div>
+  </aside>
+</footer>
+
+<dialog class="lightbox" aria-label="Screenshot, enlarged">
+  <button class="lightbox-close" type="button" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+  </button>
+</dialog>
+</body>
+</html>

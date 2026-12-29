@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- Source for assets/og.png (1200 x 630) and assets/apple-touch-icon.png (180 x 180): see README, "Images". -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../assets/css/site.css">
+<style>
+  html, body { margin: 0; background: #fff; }
+  .og { width: 1200px; height: 630px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; }
+  .og .mark { width: 150px; }
+  .og .wordmark { width: 640px; }
+  .og .tagline { margin: 6px 0 0; font-size: 52px; }
+  .og .og-sub { margin: -10px 0 0; font: 400 24px/1.4 var(--sans); color: #333; max-width: 900px; text-align: center; }
+  .og .url { font: 600 22px/1 var(--mono); color: #4a4a4a; letter-spacing: 0.02em; }
+  .icon { width: 180px; height: 180px; display: grid; place-items: center; background: #fff; }
+  .icon .mark { width: 136px; }
+  .wm-pen { animation: none !important; }
+</style>
+</head>
+<body data-which="og">
+<div class="og" id="og">
+  <svg class="mark" viewBox="0 0 1200 1200" aria-hidden="true">
+    <path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/>
+    <path class="m-accent" d="M880 0L1200 320H880Z"/>
+    <path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/>
+    <circle class="m-ink" cx="440" cy="480" r="80"/>
+    <path class="m-accent-line" d="M690 410L790 480L690 550"/>
+    <path class="m-ink-line" d="M440 720Q600 860 760 720"/>
+  </svg>
+  <div class="wordmark"><img src="../assets/brand/wordmark-omarchy.svg" alt="omarkable" style="width:100%"></div>
+  <p class="tagline">Omarchy on Paper Pro</p>
+  <p class="og-sub">A keyboard-first Linux desktop for reMarkable Paper Pro, with the original OS and your notebooks a reboot away.</p>
+  <p class="url">omarkable.org</p>
+</div>
+<div class="icon" id="icon" hidden style="display:none">
+  <svg class="mark" viewBox="0 0 1200 1200" aria-hidden="true">
+    <path class="m-ink" fill-rule="evenodd" d="M0 0H880L1200 320V1200H720V1120H640V1200H0ZM80 80H880V320H1120V1120H80Z"/>
+    <path class="m-accent" d="M880 0L1200 320H880Z"/>
+    <path class="m-ink" d="M560 80H640V160H560ZM80 560H160V640H80ZM560 1040H640V1120H560ZM160 160H640V240H160ZM160 160H240V1040H160ZM160 960H1040V1040H160ZM960 400H1040V1040H960Z"/>
+    <circle class="m-ink" cx="440" cy="480" r="80"/>
+    <path class="m-accent-line" d="M690 410L790 480L690 550"/>
+    <path class="m-ink-line" d="M440 720Q600 860 760 720"/>
+  </svg>
+</div>
+<script>
+  /* ?icon shows the touch icon instead of the share card. The Color accents: the brand green on the corner and wink. */
+  document.documentElement.setAttribute('data-theme', 'color');
+  if (location.search.indexOf('icon') >= 0) { document.getElementById('og').style.display = 'none'; document.getElementById('icon').style.display = 'grid'; }
+</script>
+</body>
+</html>
