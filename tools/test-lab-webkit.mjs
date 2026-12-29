@@ -9,13 +9,15 @@
  * Per device: the tab shows and opens the card; each preset sets the screen's filter, and the screenshot of the
  * screen is neither blank nor black (LCD most colorful, Paper Pro between, Paper (gray) gray and posterized by the
  * SVG feComponentTransfer filter); Advanced opens, a slider changes the filter, the grain overlay shows, E-ink with
- * Levels 4 leaves at most a handful of tones; the pen: a touch drag and a stylus drag (pressure) draw on the screen's
- * canvas while the carousel stays and the page does not move, touch-action is none on the screen only while the pen
- * is on; a real tap (touch) or a real mouse drag (desktop) with the pen on never opens the lightbox; Esc puts the pen
- * down and closes the card; pen off: a touch swipe turns the carousel, a tap opens the lightbox, Esc and the close
- * button close it, the wheel scrolls; the Lab tab opens right after Esc closes the lightbox and 0.2 s after a scroll
- * (macOS's overlay scrollbar over the tab), the page staying put; slide 2's hand-written labels paint pixels; no
- * sideways scroll; a reload starts over with nothing in localStorage, sessionStorage or cookies.
+ * Levels 4 leaves at most a handful of tones; the swatches pick the ink of the site's own page pen (site.js; the owner,
+ * 2026-12-29: no pen of the Lab's own on the screens): Magenta picked, a stroke on the page's background (a real mouse
+ * drag on desktop, a stylus drag on touch) is magenta in the overlay's pixels, the cursor takes the ink, touch-action
+ * is untouched, no .lk-ink canvas; a real click or tap on the hero, a section row and a figure (the guide) opens the
+ * lightbox with no swatch and with Magenta, right after a stroke too; Esc closes the card and keeps the ink; a touch
+ * swipe turns the carousel, Esc and the close button close the lightbox, the wheel scrolls; Clear wipes the page
+ * pen's strokes; the Lab tab opens right after Esc closes the lightbox and 0.2 s after a scroll (macOS's overlay
+ * scrollbar over the tab), the page staying put; slide 2's hand-written labels paint pixels; no sideways scroll; a
+ * reload starts over (Black, a new stroke in the look's own ink) with nothing in localStorage, sessionStorage or cookies.
  * Touch and stylus drags are dispatched PointerEvents (Playwright has no touch drag), so they prove look.js's
  * handling in WebKit, not iOS Safari's own gesture recognisers; touch-action is checked by its computed value.
  * Prints one line per check, 'test-lab-webkit: ok' and exit 0; else the failures and exit 1.
@@ -64,6 +66,12 @@ const STATE = `(() => {
     adv: document.querySelector('.lk-adv').getAttribute('aria-expanded'), more: !document.querySelector('.lk-more').hidden && document.querySelector('.lk-more').getBoundingClientRect().height > 0,
     pressed: [...document.querySelectorAll('.lk-presets [aria-pressed="true"]')].map((b) => b.dataset.preset),
     strokes: L.strokes(), inkSum: ink.reduce((a, b) => a + b, 0), canvases: ink.length, lightbox: !!(lb && lb.open),
+    swatch: [...document.querySelectorAll('.lk-pens [aria-pressed="true"]')].map((b) => b.dataset.pen), color: window.omkInk.color(),
+    help: (document.querySelector('.lk-penhelp') || {}).textContent || '', look: getComputedStyle(d).getPropertyValue('--ink').trim(),
+    cursor: getComputedStyle(d).getPropertyValue('--omk-pen').includes('b5408e'), px: (() => { const c = document.querySelector('canvas.ink-layer'); if (!c) return { n: 0 };
+      const p = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, R = 0, G = 0, B = 0;
+      for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 230) { n++; R += p[i]; G += p[i + 1]; B += p[i + 2]; }
+      return n ? { n, rgb: [Math.round(R / n), Math.round(G / n), Math.round(B / n)] } : { n }; })(),
     filter: getComputedStyle(scr).filter, after: { content: aft.content, opacity: aft.opacity, blend: aft.mixBlendMode, bg: aft.backgroundImage.slice(0, 30) },
     touchAction: getComputedStyle(scr).touchAction, eink: f ? f.querySelector('[type="discrete"]').getAttribute('tableValues').split(' ').length : 0,
     slide: [...document.querySelectorAll('.hero-deck .deck-img')].findIndex((i) => i.classList.contains('is-on')),
@@ -97,6 +105,21 @@ const TOUCH = `(({ x, y }) => {
   const p = document.querySelector('main p, p'), r = p.getBoundingClientRect();
   return { screen: one(document.elementFromPoint(x, y), x, y), outside: one(p, r.left + 5, r.top + 5), touchCtor: typeof Touch === 'function' };
 })`;
+/* a spot on the page's own background where the page pen draws (site.js omkInk.at), scrolling down until one shows */
+const PLAIN = `(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const ok = (x, y) => { const e = document.elementFromPoint(x, y); return e && !e.closest('.lk') && window.omkInk.at(e, x, y) === 'ink'; };
+  for (let k = 0; k < 10; k++) {
+    window.scrollTo({ top: k * 450, behavior: 'instant' }); await wait(150);
+    for (let y = 90; y < innerHeight - 60; y += 20) for (let x = 12; x < innerWidth - 130; x += 20) {
+      let good = true;
+      for (let i = 0; i <= 10 && good; i++) good = ok(x + i * 10, y + Math.sin(i / 2) * 14);
+      if (good) return { x, y, sy: scrollY };
+    }
+  }
+  return null;
+})()`;
+const near = (rgb, want, tol = 34) => !!rgb && rgb.every((v, i) => Math.abs(v - want[i]) <= tol);
 const STATS = `(async ({ a, b }) => {
   const load = async (s) => { const im = new Image(); im.src = 'data:image/png;base64,' + s; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
   const A = await load(a), B = b ? await load(b) : null, W = A.width, H = A.height;
@@ -159,6 +182,29 @@ async function main() {
       };
       const box = async () => { await page.locator('.hero-deck .screen').scrollIntoViewIfNeeded(); return page.locator('.hero-deck .screen').boundingBox(); };
       const drag = async (fx, fy, pts, type, pressure, pid) => { const b = await box(); return page.evaluate(`${DRAG}(${JSON.stringify({ x: b.x + b.width * fx, y: b.y + b.height * fy, pts, type, pressure, id: pid })})`); };
+      /* a page-pen stroke on the page's background: a real mouse drag on desktop, a stylus drag on touch */
+      const penStroke = async (pid) => {
+        const p = await page.evaluate(PLAIN);
+        if (!p) return { p, s: await S() };
+        let res = 'mouse';
+        if (dev.hasTouch) res = await page.evaluate(`${DRAG}(${JSON.stringify({ x: p.x, y: p.y, pts: [[50, 14], [50, -14]], type: 'pen', pressure: 0.6, id: pid })})`);
+        else { await page.mouse.move(p.x, p.y); await page.mouse.down(); for (let i = 1; i <= 20; i++) { await page.mouse.move(p.x + i * 5, p.y + Math.sin(i / 3) * 14); await sleep(12); } await page.mouse.up(); }
+        await sleep(80);
+        return { p, res, s: await S() };
+      };
+      /* a real click (desktop) or tap (touch) in the middle of a screenshot; reports and closes the lightbox */
+      const zoom = async (sel) => {
+        const b = await page.evaluate((sel) => { const e = document.querySelector(sel); if (!e) return null; e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+        if (!b) return { err: 'no ' + sel };
+        await sleep(400);
+        await page.evaluate(() => { window.__ev.length = 0; });
+        if (dev.hasTouch) await page.touchscreen.tap(b.x, b.y); else await page.mouse.click(b.x, b.y);
+        await sleep(500);
+        const r = await page.evaluate(() => { const lb = document.querySelector('dialog.lightbox'), o = !!(lb && lb.open); if (o) lb.close(); return { o, ev: window.__ev.slice(0, 4) }; });
+        await sleep(250);
+        return { lightbox: r.o, at: [Math.round(b.x), Math.round(b.y)], events: r.ev };
+      };
+      const ROWSCR = 'section [data-deck]:not(.hero-deck) .screen', FIGSCR = 'a.zoom:not([data-deck-link])';
 
       await page.goto(BASE + '/', { waitUntil: 'load' });
       await sleep(5200);
@@ -219,62 +265,37 @@ async function main() {
       check(D, 'E-ink Levels 4 posterizes', /url\(/.test(sE.filter) && sE.eink === 4 && eSt.reds <= 10 && eSt.mean > 40 && eSt.sd > 15, { filter: sE.filter, eink: sE.eink, px: eSt });
       await tap('[data-preset="paperpro"]');
 
-      /* 4. the pen on */
-      await tap('[data-pen="black"]');
+      /* 4. the swatches pick the page pen's ink (site.js): no pen of the Lab's own on the screens */
+      if (dev.viewport.width < 600) await tap('.lk-tab');   /* on a phone the card covers the lower half: close it */
+      let z = await zoom('.hero-deck .screen');
+      check(D, `no swatch: ${dev.hasTouch ? 'tap' : 'click'} on the hero opens the lightbox`, z.lightbox, z);
+      z = await zoom(ROWSCR);
+      check(D, `no swatch: ${dev.hasTouch ? 'tap' : 'click'} on a section row opens the lightbox`, z.lightbox, z);
+      if (dev.viewport.width < 600) { await tap('.lk-tab'); if ((await S()).adv !== 'true') await tap('.lk-adv'); }
+      await tap('[data-pen="magenta"]');
       s = await S();
-      const penOn = s.pen && s.touchAction === 'none';
-      check(D, 'pen on: touch-action none on the screen', penOn, { pen: s.pen, touchAction: s.touchAction, before: t0 });
-      if (dev.viewport.width < 600) check(D, 'pen on: card shrinks to the pen row', s.cardH < 120, { cardH: s.cardH });
-      let a = await S();
-      const dT = await drag(0.25, 0.5, [[dev.viewport.width < 600 ? 150 : 220, 0]], 'touch', 0, 11);
-      let b = await S();
-      check(D, 'pen on: touch drag draws, no swipe, no scroll', b.strokes === a.strokes + 1 && b.inkSum > a.inkSum && b.slide === a.slide && !b.lightbox && b.scrollY === a.scrollY && dT.downPrevented,
-        { strokes: [a.strokes, b.strokes], ink: [a.inkSum, b.inkSum], slide: [a.slide, b.slide], drag: dT });
-      a = b;
-      const dL = await drag(0.2, 0.3, [[0.5 * (await box()).width, 0]], 'pen', 0.1, 12);
-      b = await S();
-      const light = b.inkSum - a.inkSum;
-      const dH = await drag(0.2, 0.45, [[0.5 * (await box()).width, 0]], 'pen', 0.95, 13);
-      const c = await S();
-      const heavy = c.inkSum - b.inkSum;
-      check(D, 'pen on: stylus drag draws, pressure widens', light > 0 && heavy > light * 1.4 && c.strokes === a.strokes + 2 && c.slide === a.slide && !c.lightbox && dH.dy === 0,
-        { light, heavy, strokes: [a.strokes, c.strokes], targets: [dL.target, dH.target], scr: [c.scrTop, c.scrBottom], cardTop: c.cardTop });
-      /* real input: a tap (touch) or a mouse drag (desktop) with the pen on never opens the lightbox */
-      a = await S();
-      await page.evaluate(() => { window.__ev.length = 0; });
+      check(D, 'Magenta: pressed, no screen pen, touch-action untouched, helper line', s.swatch.join() === 'magenta' && !s.pen && s.canvases === 0 && s.touchAction === t0 && s.help.includes('Draw anywhere') && !/screen/.test(s.help),
+        { swatch: s.swatch, lkPen: s.pen, canvases: s.canvases, touchAction: [t0, s.touchAction], help: s.help });
+      if (!dev.hasTouch) check(D, 'Magenta: the pen cursor takes the ink', s.cursor, { cursor: s.cursor });
+      if (dev.viewport.width < 600) await tap('.lk-tab');   /* on a phone the card covers the lower half: close it */
+      const st = await penStroke(11);
+      check(D, 'Magenta: a page-pen stroke is magenta (overlay pixels)', st.s.color === '#b5408e' && st.s.px.n > 40 && near(st.s.px.rgb, [181, 64, 142]), { at: st.p, color: st.s.color, px: st.s.px, res: st.res });
+      await sleep(450);
+      /* the page pen never blocks a click: right after the stroke, a real click or tap on the screenshots */
+      z = await zoom('.hero-deck .screen');
+      check(D, `Magenta: ${dev.hasTouch ? 'tap' : 'click'} on the hero right after a stroke opens the lightbox`, z.lightbox, z);
+      z = await zoom(ROWSCR);
+      check(D, `Magenta: ${dev.hasTouch ? 'tap' : 'click'} on a section row opens the lightbox`, z.lightbox, z);
+      if (dev.viewport.width >= 600) { await page.keyboard.press('Escape'); await sleep(250); }
+      s = await S();
+      check(D, 'Esc closes the card, the ink stays', !s.open && s.swatch.join() === 'magenta' && s.color === '#b5408e', { open: s.open, swatch: s.swatch });
       const bb = await box();
-      if (dev.hasTouch) await page.touchscreen.tap(bb.x + bb.width * 0.6, bb.y + bb.height * 0.4);
-      else {
-        await page.mouse.move(bb.x + bb.width * 0.3, bb.y + bb.height * 0.6); await page.mouse.down();
-        for (let i = 1; i <= 12; i++) await page.mouse.move(bb.x + bb.width * (0.3 + 0.03 * i), bb.y + bb.height * (0.6 - 0.01 * i));
-        await page.mouse.up();
-      }
-      await sleep(400);
-      b = await S();
-      const ev = await page.evaluate(() => window.__ev.slice());
-      check(D, dev.hasTouch ? 'pen on: real tap draws a dot, no lightbox' : 'pen on: real mouse drag draws, no lightbox', !b.lightbox && b.slide === a.slide && b.strokes === a.strokes + 1 && b.inkSum > a.inkSum,
-        { strokes: [a.strokes, b.strokes], ink: [a.inkSum, b.inkSum], lightbox: b.lightbox, events: ev.slice(0, 6) });
-      await vshot('pen');
-      await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
-      const y0 = await page.evaluate(() => scrollY);
-      if (!dev.hasTouch) {
-        await page.mouse.wheel(0, 400); await sleep(500);
-        const wheelOn = (await page.evaluate(() => scrollY)) - y0;
-        check(D, 'pen on: the wheel still scrolls the page', wheelOn > 0, { wheelOn });
-      } else {
-        const tOn = await page.evaluate(`${TOUCH}(${JSON.stringify({ x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 })})`);
-        check(D, 'pen on: finger touches outside the screen are not held back', tOn.outside.every((v) => v === false), tOn);
-      }
-      await page.evaluate(() => window.scrollTo(0, 0)); await sleep(300);
-      await page.keyboard.press('Escape'); await sleep(250);
-      s = await S();
-      check(D, 'Esc puts the pen down and closes the card', !s.pen && !s.open && s.touchAction === t0 && s.strokes > 0, { pen: s.pen, open: s.open, touchAction: s.touchAction, inkKept: s.strokes });
-
-      /* 5. the pen off: swipe turns the carousel, tap opens the lightbox, Esc and the close button close it */
+      let a, b;
+      /* 5. with Magenta picked: a swipe still turns the carousel, tap opens the lightbox, Esc and the close button close it */
       a = await S();
       const dS = await drag(0.7, 0.5, [[-(dev.viewport.width < 600 ? 150 : 220), 0]], 'touch', 0, 21);
       b = await S();
-      check(D, 'pen off: touch swipe turns the carousel, page still', b.slide === (a.slide + 1) % 10 || b.slide === a.slide + 1, { slide: [a.slide, b.slide], drag: dS, strokes: [a.strokes, b.strokes] });
+      check(D, 'Magenta picked: touch swipe turns the carousel, page still', b.slide === (a.slide + 1) % 10 || b.slide === a.slide + 1, { slide: [a.slide, b.slide], drag: dS, strokes: [a.strokes, b.strokes] });
       await tap('.hero-deck .deck-dots button:nth-child(1)');
       /* site.js swallows the click that ends a swipe for 400 ms (data-swiped): a tap is a new gesture after that */
       const swipedAtTap = await page.evaluate(() => document.querySelector('.hero-deck [data-deck-link]').hasAttribute('data-swiped'));
@@ -292,16 +313,16 @@ async function main() {
       const re = await S();
       if (re.lightbox) { await tap('dialog.lightbox .lightbox-close'); await sleep(400); }
       const afterClose = await S();
-      check(D, 'pen off: tap opens the lightbox; Esc and close shut it', b.lightbox && !afterEsc.lightbox && re.lightbox && !afterClose.lightbox, { open: b.lightbox, esc: afterEsc.lightbox, reopen: re.lightbox, close: afterClose.lightbox, swipedAtTap, events: ev2.slice(0, 4) });
+      check(D, 'Magenta picked: tap opens the lightbox; Esc and close shut it', b.lightbox && !afterEsc.lightbox && re.lightbox && !afterClose.lightbox, { open: b.lightbox, esc: afterEsc.lightbox, reopen: re.lightbox, close: afterClose.lightbox, swipedAtTap, events: ev2.slice(0, 4) });
       const y1 = await page.evaluate(() => scrollY);
       s = await S();
       if (!dev.hasTouch) {
         await page.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2); await page.mouse.wheel(0, 400); await sleep(500);
         const wheelOff = (await page.evaluate(() => scrollY)) - y1;
-        check(D, 'pen off: page scrolls, touch-action back', wheelOff > 0 && s.touchAction === t0, { wheelOff, touchAction: s.touchAction });
+        check(D, 'Magenta picked: page scrolls, touch-action untouched', wheelOff > 0 && s.touchAction === t0, { wheelOff, touchAction: s.touchAction });
       } else {
         const tOff = await page.evaluate(`${TOUCH}(${JSON.stringify({ x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 })})`);
-        check(D, 'pen off: touch on the screen not held back, touch-action back', tOff.screen.every((v) => v === false) && tOff.outside.every((v) => v === false) && s.touchAction === t0 && t0 !== 'none', { ...tOff, touchAction: s.touchAction });
+        check(D, 'Magenta picked: touch on the screen not held back, touch-action untouched', tOff.screen.every((v) => v === false) && tOff.outside.every((v) => v === false) && s.touchAction === t0 && t0 !== 'none', { ...tOff, touchAction: s.touchAction });
       }
       /* back to the top, then wait out the overlay scrollbar this scroll shows (about 1 s), so the checks below see
          only what the page itself does */
@@ -342,15 +363,16 @@ async function main() {
       if (tScr.open) await tap('.lk-tab');
       await sleep(2000);
 
-      /* Clear wipes the ink (the ink belongs to the tablet, not to a slide) */
-      a = await S();
+      /* Clear wipes the page pen's strokes */
       await tap('.lk-tab');
       if ((await S()).adv !== 'true') await tap('.lk-adv');
+      const cst = await penStroke(41);
+      a = cst.s;
       await tap('.lk-clear');
       b = await S();
       await tap('.lk-tab');
-      check(D, 'Clear wipes the ink', a.strokes > 0 && b.strokes === 0 && b.canvases === 0, { strokes: [a.strokes, b.strokes], canvases: b.canvases });
-
+      check(D, "Clear wipes the page pen's ink", a.strokes > 0 && b.strokes === 0 && b.px.n === 0 && b.canvases === 0, { strokes: [a.strokes, b.strokes], px: [a.px.n, b.px.n] });
+      await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' })); await sleep(300);
       /* 6. slide 2's hand-written labels */
       await tap('.hero-deck .deck-dots button:nth-child(2)');
       await sleep(900);
@@ -375,18 +397,32 @@ async function main() {
       /* 7. a reload starts over, nothing stored */
       await tap('.lk-tab'); await tap('[data-preset="gray"]');
       if ((await S()).adv !== 'true') await tap('.lk-adv');
-      await tap('[data-pen="red"]');
-      await drag(0.3, 0.5, [[60, 10], [80, -20]], 'touch', 0, 31);
-      const pre = await S();
+      await tap('[data-pen="magenta"]');
+      if (dev.viewport.width < 600) await tap('.lk-tab');
+      const pre = (await penStroke(31)).s;
       await page.reload({ waitUntil: 'load' });
       await sleep(5200);
       const post = await S();
-      const ok7 = pre.pick && pre.pen && pre.strokes > 0 && pre.local.length === 0 && pre.session.length === 0 && pre.cookie === '' &&
-        !post.pick && !post.pen && !post.open && post.adv === 'false' && post.strokes === 0 && post.canvases === 0 && post.eink === 0 &&
+      const ok7 = pre.pick && pre.swatch.join() === 'magenta' && pre.color === '#b5408e' && pre.strokes > 0 && pre.local.length === 0 && pre.session.length === 0 && pre.cookie === '' &&
+        !post.pick && !post.pen && post.swatch.join() === 'black' && !post.cursor && !post.open && post.adv === 'false' && post.strokes === 0 && post.canvases === 0 && post.eink === 0 &&
         post.local.length === 0 && post.session.length === 0 && post.cookie === '' && post.filter === s0.filter;
       check(D, 'reload resets, nothing stored', ok7, { pre: { pick: pre.pick, pen: pre.pen, strokes: pre.strokes, local: pre.local, session: pre.session, cookie: pre.cookie },
-        post: { pick: post.pick, pen: post.pen, open: post.open, adv: post.adv, strokes: post.strokes, filter: post.filter === s0.filter, local: post.local, session: post.session, cookie: post.cookie } });
+        post: { pick: post.pick, pen: post.pen, swatch: post.swatch, open: post.open, adv: post.adv, strokes: post.strokes, filter: post.filter === s0.filter, local: post.local, session: post.session, cookie: post.cookie } });
       await vshot('after-reload');
+      const nst = await penStroke(32);
+      check(D, "after the reload a stroke takes the look's own ink", nst.s.color && nst.s.color === nst.s.look, { color: nst.s.color, look: nst.s.look });
+
+      /* 8. a figure on the guide: a click or tap opens the lightbox, with no swatch and with Magenta */
+      await page.goto(BASE + '/guide.html', { waitUntil: 'load' });
+      await sleep(1500);
+      z = await zoom(FIGSCR);
+      check(D, `no swatch: ${dev.hasTouch ? 'tap' : 'click'} on a figure (guide) opens the lightbox`, z.lightbox, z);
+      await tap('.lk-tab'); await tap('.lk-adv'); await tap('[data-pen="magenta"]');
+      if (dev.viewport.width < 600) await tap('.lk-tab');
+      z = await zoom(FIGSCR);
+      check(D, `Magenta: ${dev.hasTouch ? 'tap' : 'click'} on a figure (guide) opens the lightbox`, z.lightbox, z);
+      w = await page.evaluate(WIDE);
+      check(D, 'no-sideways-scroll (guide)', w.sw <= w.vw && w.sx === 0, w);
       check(D, 'no page errors', errors.length === 0, errors.slice(0, 3));
       if (SHOTS) {
         const b64 = await ana.evaluate(`${SHEET}(${JSON.stringify(sheet)})`);

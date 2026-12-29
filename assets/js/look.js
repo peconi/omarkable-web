@@ -13,14 +13,14 @@
  * - Until the visitor picks something, the page is exactly what site.css draws (Color: the Paper Pro color e-ink
  *   look; Paper: plain gray). A pick (a preset or a slider) sets html.look-pick and draws every screenshot that way
  *   in every look (look.css), until the page is left.
- * - The pen: a color makes the pointer a pen over any tablet screen; a drag draws ink on a canvas over that screen
- *   (the stylus's pressure when there is one; mouse and touch draw too). Meanwhile the screen's click to enlarge and
- *   the carousel's swipe wait, and touch on the screen draws instead of scrolling. Clear wipes the ink; the same
- *   color again, closing the Lab or Esc puts the pen down.
+ * - The pen: the swatches pick the ink of the site's own pen (site.js: a mouse or stylus drag on any plain part of
+ *   the page draws, over the screens too, and fades). Black is the pen's own ink; another color inks its strokes and
+ *   its cursor. The Lab draws nothing itself and never holds a click, a swipe or a touch: a click on any screenshot
+ *   opens the lightbox (the owner, 2026-12-29). Clear wipes the pen's strokes.
  * - Nothing is stored: no localStorage, sessionStorage or cookie. A reload, a new visit or a page brought back from
- *   the back/forward cache starts again at Paper Pro color e-ink, Advanced closed, no pen and no ink.
- * window.OmkLook (for tools/check-paper.py): state, open(), close(), preset(id), set(key, value), pen(id), clear(),
- * strokes(), reset().
+ *   the back/forward cache starts again at Paper Pro color e-ink, Advanced closed, the pen's own ink.
+ * window.OmkLook (for tools/check-paper.py): state, open(), close(), preset(id), set(key, value), pen(id) (the ink),
+ * clear(), strokes() (the page pen's), reset().
  */
 (function () {
   'use strict';
@@ -124,7 +124,7 @@
     inputs.eink.checked = !!v.eink;
     EINK.forEach(function (def) { inputs[def[0]].disabled = !v.eink; inputs[def[0]].closest('.lk-sl').classList.toggle('is-off', !v.eink); });
     PRESETS.forEach(function (p) { presetBtns[p[0]].setAttribute('aria-pressed', same(v, p[2]) ? 'true' : 'false'); });
-    PENS.forEach(function (p) { penBtns[p[0]].setAttribute('aria-pressed', state.pen === p[0] ? 'true' : 'false'); });
+    PENS.forEach(function (p) { penBtns[p[0]].setAttribute('aria-pressed', (state.pen || PENS[0][0]) === p[0] ? 'true' : 'false'); });
     adv.setAttribute('aria-expanded', state.advanced ? 'true' : 'false');
     more.hidden = !state.advanced;
     tab.setAttribute('aria-expanded', state.open ? 'true' : 'false');
@@ -150,7 +150,6 @@
   }
   function open(on) {
     state.open = on !== false;
-    if (!state.open) pen(null);
     sync();
     if (state.open) {
       var first = root.querySelector('.lk-presets [aria-pressed="true"]') || root.querySelector('.lk-presets button');
@@ -179,7 +178,7 @@
       '<div data-eink></div>' +
       '<div class="lk-penhead"><span id="lk-pen-label">Pen</span><button class="lk-btn lk-clear" type="button">Clear</button></div>' +
       '<div class="lk-pens" role="group" aria-labelledby="lk-pen-label"></div>' +
-      '<p class="lk-help lk-penhelp">Pick a color, then draw on any screen.</p>' +
+      '<p class="lk-help lk-penhelp">Pick the pen\'s ink. Draw anywhere on the page.</p>' +
       '</div></div>';
     tab = root.querySelector('.lk-tab');
     card = root.querySelector('.lk-card');
@@ -204,7 +203,7 @@
       b.type = 'button'; b.className = 'lk-sw'; b.setAttribute('data-pen', p[0]);
       b.setAttribute('aria-label', p[1]); b.title = p[1];
       b.style.setProperty('--sw', p[2]);
-      b.addEventListener('click', function () { pen(state.pen === p[0] ? null : p[0]); });
+      b.addEventListener('click', function () { pen(p[0]); });
       penBtns[p[0]] = b; pens.appendChild(b);
     });
     root.querySelector('.lk-clear').addEventListener('click', clear);
@@ -249,16 +248,15 @@
       new MutationObserver(function () {
         var host = lb.open ? lb : document.body;
         if (root.parentNode !== host) host.appendChild(root);
-        if (!lb.open) wipe(lb);   /* the lightbox's ink goes with it */
       }).observe(lb, { attributes: true, attributeFilter: ['open'] });
     }
   }
-  /* Tab stays in the panel while it is open; Esc puts the pen down and closes it (before a lightbox closes). */
+  /* Tab stays in the panel while it is open; Esc closes it (before a lightbox closes). */
   document.addEventListener('keydown', function (e) {
     if (!root) return;
-    if (e.key === 'Escape' && (state.open || state.pen)) {
+    if (e.key === 'Escape' && state.open) {
       e.preventDefault(); e.stopPropagation();
-      if (state.open) close(); else pen(null);
+      close();
       return;
     }
     if (e.key !== 'Tab' || !state.open) return;
@@ -270,137 +268,33 @@
     else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
   }, true);
 
-  /* ---------------------------------------------------------------- the pen */
-  var canvases = [], stroke = null;
-  function penColor(id) { for (var i = 0; i < PENS.length; i++) if (PENS[i][0] === id) return PENS[i][2]; return '#1c1c1c'; }
+  /* ---------------------------------------------------------------- the pen's ink */
+  /* The site's own pen (site.js) draws; the Lab only picks its ink: window.omkInk.ink(color), null for the look's
+     own (Black), and the pen cursor (site.css --omk-pen) in that ink. Nothing here touches pointer, touch or click
+     events, so every screenshot keeps its click to enlarge and its swipe. */
+  function penColor(id) { for (var i = 0; i < PENS.length; i++) if (PENS[i][0] === id) return PENS[i][2]; return null; }
   function cursorFor(color) {
-    /* the site's pen cursor (site.css --omk-pen) with its tip and body in the chosen ink */
+    /* the site's pen cursor with its tip and body in the chosen ink */
     var edge = color.toLowerCase() === '#ffffff' ? '%23555' : '%23fff', c = encodeURIComponent(color);
     return 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' viewBox=\'0 0 24 24\'%3E' +
       '%3Cg transform=\'rotate%28-45 3 21%29\' stroke-linejoin=\'round\'%3E%3Cpath d=\'M3 21L9 18.9V23.1Z\' fill=\'' + c + '\' stroke=\'' + edge +
       '\' stroke-width=\'1.3\'/%3E%3Cpath d=\'M9 18.9H21.2A1.4 1.4 0 0 1 22.6 20.3V21.7A1.4 1.4 0 0 1 21.2 23.1H9Z\' fill=\'' + c +
-      '\' stroke=\'' + edge + '\' stroke-width=\'1.3\'/%3E%3C/g%3E%3C/svg%3E") 3 21, crosshair';
+      '\' stroke=\'' + edge + '\' stroke-width=\'1.3\'/%3E%3C/g%3E%3C/svg%3E")';
   }
   function pen(id) {
-    state.pen = id || null;
-    d.classList.toggle('lk-pen', !!state.pen);
-    if (state.pen) d.style.setProperty('--lk-cursor', cursorFor(penColor(state.pen))); else d.style.removeProperty('--lk-cursor');
-    if (!state.pen) endStroke();
+    state.pen = id && id !== PENS[0][0] && penColor(id) ? id : null;
+    var ink = window.omkInk, c = state.pen ? penColor(state.pen) : null;
+    if (ink && ink.ink) ink.ink(c);
+    if (c) d.style.setProperty('--omk-pen', cursorFor(c)); else d.style.removeProperty('--omk-pen');
     sync();
   }
-  function screenOf(el) {
-    var t = el && el.closest ? el.closest('.tablet') : null;
-    var s = t && t.querySelector('.screen');
-    return s ? { tablet: t, screen: s } : null;
-  }
-  function inkFor(t) {
-    for (var i = 0; i < canvases.length; i++) if (canvases[i].tablet === t.tablet) return canvases[i];
-    var c = document.createElement('canvas');
-    c.className = 'lk-ink'; c.setAttribute('aria-hidden', 'true');
-    t.tablet.appendChild(c);
-    var ink = { tablet: t.tablet, screen: t.screen, c: c, g: c.getContext('2d'), strokes: [], w: 0, h: 0, dpr: 1 };
-    canvases.push(ink);
-    place(ink);
-    return ink;
-  }
-  function place(ink) {
-    var s = ink.screen, w = s.offsetWidth, h = s.offsetHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-    ink.c.style.left = s.offsetLeft + 'px'; ink.c.style.top = s.offsetTop + 'px';
-    ink.c.style.width = w + 'px'; ink.c.style.height = h + 'px';
-    if (ink.w !== w || ink.h !== h || ink.dpr !== dpr) {
-      ink.w = w; ink.h = h; ink.dpr = dpr;
-      ink.c.width = Math.max(1, Math.round(w * dpr)); ink.c.height = Math.max(1, Math.round(h * dpr));
-      redraw(ink);
-    }
-  }
-  function width(ink, p) { return Math.max(1.4, ink.w * 0.0042) * p; }
-  function seg(ink, s, i) {
-    /* the curve through the midpoints, from point i-1 to i (smooth, no corners) */
-    var P = s.pts, g = ink.g, W = ink.w, H = ink.h;
-    var a = P[Math.max(0, i - 2)], b = P[i - 1], c = P[i];
-    var m1x = (a.x + b.x) / 2 * W, m1y = (a.y + b.y) / 2 * H, m2x = (b.x + c.x) / 2 * W, m2y = (b.y + c.y) / 2 * H;
-    g.strokeStyle = s.color; g.lineCap = 'round'; g.lineJoin = 'round';
-    g.lineWidth = width(ink, (b.p + c.p) / 2);
-    g.beginPath(); g.moveTo(i < 2 ? b.x * W : m1x, i < 2 ? b.y * H : m1y); g.quadraticCurveTo(b.x * W, b.y * H, m2x, m2y); g.stroke();
-  }
-  function dot(ink, s) {
-    var q = s.pts[0], g = ink.g;
-    g.fillStyle = s.color; g.beginPath(); g.arc(q.x * ink.w, q.y * ink.h, width(ink, q.p) / 2, 0, Math.PI * 2); g.fill();
-  }
-  function redraw(ink) {
-    var g = ink.g;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, ink.c.width, ink.c.height);
-    g.setTransform(ink.dpr, 0, 0, ink.dpr, 0, 0);
-    ink.strokes.forEach(function (s) { dot(ink, s); for (var i = 1; i < s.pts.length; i++) seg(ink, s, i); });
-  }
-  function pressure(e) {
-    if (e.pointerType === 'pen' && e.pressure > 0) return 0.35 + 1.1 * e.pressure;
-    return 1;
-  }
-  function addPoint(e) {
-    var s = stroke, r = s.ink.c.getBoundingClientRect();
-    var list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
-    if (!list || !list.length) list = [e];
-    list.forEach(function (ev) {
-      var x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height, last = s.pts[s.pts.length - 1];
-      if (last && Math.hypot((x - last.x) * r.width, (y - last.y) * r.height) < 0.8) return;
-      s.pts.push({ x: x, y: y, p: pressure(ev) });
-      if (s.pts.length > 1) seg(s.ink, s, s.pts.length - 1);
-    });
-  }
-  /* capture phase: the pen gets the screen before the carousel's swipe, the lightbox's click and the page's ink */
-  document.addEventListener('pointerdown', function (e) {
-    if (!state.pen || stroke || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    var t = screenOf(e.target);
-    if (!t) return;
-    var r = t.screen.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
-    e.preventDefault(); e.stopPropagation();
-    var ink = inkFor(t);
-    place(ink);
-    stroke = { ink: ink, id: e.pointerId, color: penColor(state.pen), pts: [] };
-    ink.strokes.push(stroke);
-    try { ink.c.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic event */ }
-    addPoint(e);
-    dot(ink, stroke);
-  }, true);
-  window.addEventListener('pointermove', function (e) {
-    if (!stroke || e.pointerId !== stroke.id) return;
-    e.preventDefault();
-    addPoint(e);
-  }, true);
-  function endStroke(e) {
-    if (!stroke || (e && e.pointerId !== undefined && e.pointerId !== stroke.id)) return;
-    if (e && e.type === 'pointerup') { e.stopPropagation(); addPoint(e); }
-    stroke = null;
-  }
-  window.addEventListener('pointerup', endStroke, true);
-  window.addEventListener('pointercancel', endStroke, true);
-  /* while the pen is on, a click on a screen draws and never enlarges it */
-  document.addEventListener('click', function (e) {
-    if (state.pen && screenOf(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); }
-  }, true);
-  document.addEventListener('dragstart', function (e) { if (state.pen && screenOf(e.target)) e.preventDefault(); }, true);
-  function wipe(host) {
-    canvases = canvases.filter(function (ink) {
-      if (host && !host.contains(ink.tablet)) return true;
-      if (ink.c.parentNode) ink.c.parentNode.removeChild(ink.c);
-      return false;
-    });
-  }
-  function clear() { endStroke(); wipe(null); }
-  var resizeT = 0;
-  window.addEventListener('resize', function () {
-    clearTimeout(resizeT);
-    resizeT = setTimeout(function () { canvases.forEach(place); }, 120);
-  });
+  function clear() { var ink = window.omkInk; if (ink && ink.clear) ink.clear(); }
 
   /* ---------------------------------------------------------------- start, and start again */
   function reset() {
-    endStroke(); wipe(null);
     state = fresh();
     window.OmkLook.state = state;
-    d.classList.remove('lk-pen'); d.style.removeProperty('--lk-cursor');
+    pen(null); clear();
     apply(); sync();
   }
   /* a page brought back by the back button is a new visit: our defaults again */
@@ -408,7 +302,7 @@
 
   window.OmkLook = { state: state, open: function () { open(true); }, close: function () { close(); }, preset: preset, set: set,
     pen: pen, clear: clear, reset: reset,
-    strokes: function () { return canvases.reduce(function (n, ink) { return n + ink.strokes.length; }, 0); } };
+    strokes: function () { return window.omkInk ? window.omkInk.strokes() : 0; } };
 
   function start() { apply(); build(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();

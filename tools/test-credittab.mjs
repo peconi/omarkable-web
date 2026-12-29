@@ -141,8 +141,12 @@ async function run(engineName) {
         const mid = { x: Math.round((s.card.l + s.card.r) / 2), y: Math.round((s.card.t + s.card.b) / 2) };
         if (!reduced) {
           check(s.touchAction.includes('pan-y'), `${tag}: the card's touch-action lets the page scroll (pan-y)`, s.touchAction);
-          await drag(page, cdp, mid, -15, 0); await sleep(350);
-          s = await page.evaluate(GEOM);
+          await drag(page, cdp, mid, -15, 0);
+          for (let i = 0; i < 10; i++) {   /* the spring back is a .18 s transition: wait until it has settled (at most 1.3 s) */
+            await sleep(i ? 100 : 350);
+            s = await page.evaluate(GEOM);
+            if (s.transform === 'none' || !s.open) break;
+          }
           check(s.open && s.transform === 'none' && !s.inline, `${tag}: a 15 px left drag leaves it open and springs back`, `open=${s.open} transform=${s.transform} inline=${s.inline}`);
           const y0 = s.y;
           await drag(page, cdp, mid, 2, -160, 10); await sleep(500);

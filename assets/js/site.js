@@ -746,8 +746,9 @@
      page itself (not on a link, button, field, code, a screenshot or a word) draws ink on a transparent canvas
      over the window. Smooth strokes: each point eases toward the pointer (input smoothing), the width follows
      the pen's pressure or, for a mouse, the speed (faster is thinner), both ends taper, and the outline is
-     drawn with curves through the midpoints. The ink is the look's own (black on light, light gray on dark) and
-     fades after a few seconds, so the page never stays scribbled on. Touch never draws (it scrolls as always);
+     drawn with curves through the midpoints. The ink is the look's own (black on light, light gray on dark), or
+     the color picked in the Lab's swatches (look.js, until the page is left), and it fades after a few seconds,
+     so the page never stays scribbled on. Touch never draws (it scrolls as always);
      the keyboard is untouched; a click without a drag still clicks. */
   var fineQ = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)');
   var inkMouse = !!(fineQ && fineQ.matches);
@@ -802,7 +803,7 @@
     });
   }, { passive: true });
 
-  var inkCv = null, inkG = null, inkDpr = 1, inkStrokes = [], inkStroke = null, inkRaf = 0, inkSwallow = 0;
+  var inkCv = null, inkG = null, inkDpr = 1, inkStrokes = [], inkStroke = null, inkRaf = 0, inkSwallow = 0, inkPick = null, inkLast = '';
   var HOLD = 2600, FADE = 1400, SIZE = 3.8;
   var inkLayer = function () {
     if (!inkCv) {
@@ -937,7 +938,7 @@
     inkLayer();
     inkStroke = { id: e.pointerId, pen: e.pointerType === 'pen', real: false, pts: [], sx: 0, sy: 0, p: 0.75, len: 0,
                   x0: e.clientX, y0: e.clientY, moved: false,
-                  color: getComputedStyle(root).getPropertyValue('--ink').trim() || '#000' };
+                  color: inkPick || getComputedStyle(root).getPropertyValue('--ink').trim() || '#000' };
     root.classList.add('inking');
     addEvent(inkStroke, e);
     inkLoop();
@@ -963,13 +964,16 @@
       bake(s);
       s.done = performance.now();
       inkStrokes.push(s);
+      inkLast = s.color;
     }
     inkLoop();
   };
   window.addEventListener('pointerup', endInk);
   window.addEventListener('pointercancel', endInk);
   window.addEventListener('blur', function () { endInk(null); });
-  /* the click that ends a stroke clicks nothing; a click without a drag goes through as always */
+  /* the click that ends a stroke clicks nothing; a click without a drag goes through as always, and so does any
+     click after a new press (a stroke with a stylus ends with no click: its guard must not take the next tap) */
+  document.addEventListener('pointerdown', function () { inkSwallow = 0; }, true);
   document.addEventListener('click', function (e) {
     if (inkSwallow && Date.now() - inkSwallow < 400) { inkSwallow = 0; e.preventDefault(); e.stopPropagation(); }
   }, true);
@@ -983,7 +987,10 @@
           inkAt(document.elementFromPoint(t.clientX, t.clientY), t.clientX, t.clientY) === 'ink') e.preventDefault();
     }, { passive: false });
   }
-  /* for tools/check-paper.py */
+  /* for the Lab (look.js: ink(color) picks the ink, null for the look's own; clear() wipes the strokes) and for
+     tools/check-paper.py (color() is the last stroke's ink) */
   window.omkInk = { strokes: function () { return inkStrokes.length + (inkStroke ? 1 : 0); }, at: inkAt,
-                    color: function () { var s = inkStrokes[inkStrokes.length - 1]; return s ? s.color : ''; } };
+                    color: function () { return inkLast; },
+                    ink: function (c) { inkPick = c || null; },
+                    clear: function () { inkStrokes.length = 0; inkLoop(); } };
 })();

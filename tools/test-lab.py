@@ -3,16 +3,19 @@
 
   python3 tools/test-lab.py [--root DIR]      (default: this checkout; needs node and Chrome or Brave, as shoot.mjs)
 
-1. A reload starts over: Paper (gray), Advanced and a red stroke on the hero's screen, then a reload: Paper Pro color
-   e-ink chosen, no pick drawn over the look, Advanced and the card closed, no pen, no ink; and nothing was stored
-   (only the site's own look keys in localStorage, nothing new in sessionStorage, no cookie).
-2. The pen draws: a mouse drag in black and a stylus drag in blue on the hero's screen leave ink on its canvas, the
-   lightbox stays shut and the carousel stays on its slide; a touch swipe with the pen on draws instead of turning
-   the carousel; with the pen put down again (the same color), a click on the screen opens the lightbox as before.
-3. A preset reaches every screen: Paper (gray) picked, then the lightbox: its screen is gray too; in Paper Light a
-   pick replaces the look's own gray.
-4. The keyboard: the tab is a button, Tab stays in the open panel (both ends wrap), Esc closes it and puts the pen
-   down, focus goes back to the tab.
+The owner, 2026-12-29: the Lab's swatches pick the ink of the site's own page pen (site.js, the pen that draws
+anywhere on the page), never a pen of their own on the screens, and a click on any screenshot opens the lightbox
+whatever the Lab holds.
+1. Every screenshot kind opens the lightbox on a real click, with no swatch picked and with Magenta picked (the
+   Lab still open): the hero's screen, a section row's screen, a figure on the guide.
+2. The page pen takes the swatch's ink: Magenta picked, a mouse drag on the page's own background leaves a stroke
+   whose overlay pixels are magenta, the cursor is the pen in that ink; the overlay never takes a click (pointer-events
+   none, never the element under the pointer); Clear wipes the strokes. No .lk-ink canvas, no lk-pen state.
+3. A reload starts over: Paper (gray), Advanced and Magenta, a stroke, then a reload: Paper Pro color e-ink, no pick,
+   Advanced and the card closed, Black pressed, a new stroke in the look's own ink; nothing stored.
+4. Touch at 390: Magenta picked, a swipe on the hero still turns the carousel and draws nothing; no sideways scroll.
+5. A preset reaches every screen (the lightbox, Paper Light); the keyboard (Tab stays in the panel, Esc closes it,
+   focus back on the tab, the ink kept).
 Prints one line per test and 'test-lab: ok', exit 0; else the failures, exit 1.
 """
 import json
@@ -24,27 +27,53 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
 HERO = ".hero-deck a.tablet"
-STATE = r"""(() => {
+ROW = "section [data-deck]:not(.hero-deck) a[data-deck-link]"
+FIG = "a.zoom:not([data-deck-link])"
+MAGENTA = (181, 64, 142)
+PICK = [".lk-tab", ".lk-adv", '[data-pen="magenta"]']
+# a drag on the page's own background at the top of the page (1440 x 900: the left margin under the header)
+STROKE = {"at": [40, 150], "by": [[60, 12], [120, -10]]}
+STATE = r"""(async () => {
   const d = document.documentElement, L = window.OmkLook, card = document.querySelector('.lk-card');
   const own = { local: ['omk-theme', 'omk-mode'], session: ['__shoot', 'omk-sp-peek'] };
   const keys = (s) => { const o = []; for (let i = 0; i < s.length; i++) o.push(s.key(i)); return o; };
-  const ink = [...document.querySelectorAll('canvas.lk-ink')].map((c) => {
-    const g = c.getContext('2d'), px = g.getImageData(0, 0, c.width, c.height).data; let n = 0;
-    for (let i = 3; i < px.length; i += 4) if (px[i] > 0) n++;
-    return n;
-  });
-  const lb = document.querySelector('dialog.lightbox');
-  const scr = document.querySelector('.hero-deck .screen');
-  return { pick: d.classList.contains('look-pick'), pen: d.classList.contains('lk-pen'), penState: L.state.pen,
+  const px = () => { const c = document.querySelector('canvas.ink-layer'); if (!c) return { n: 0 };
+    const p = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0, R = 0, G = 0, B = 0;
+    for (let i = 0; i < p.length; i += 4) if (p[i + 3] > 230) { n++; R += p[i]; G += p[i + 1]; B += p[i + 2]; }
+    return n ? { n, rgb: [Math.round(R / n), Math.round(G / n), Math.round(B / n)] } : { n }; };
+  const lb = document.querySelector('dialog.lightbox'), scr = document.querySelector('.hero-deck .screen') || document.querySelector('.tablet .screen') || document.body;
+  const cv = document.querySelector('canvas.ink-layer'), sr = scr.getBoundingClientRect(), on = scr.querySelector('img.is-on') || scr;
+  const under = document.elementFromPoint(sr.left + sr.width / 2, Math.min(innerHeight - 20, sr.top + sr.height / 2));
+  const out = { pick: d.classList.contains('look-pick'), lkPen: d.classList.contains('lk-pen'),
     open: card ? !card.hidden : null, adv: document.querySelector('.lk-adv').getAttribute('aria-expanded'),
     pressed: [...document.querySelectorAll('.lk-presets [aria-pressed="true"]')].map((b) => b.dataset.preset),
-    strokes: L.strokes(), ink, lightbox: !!(lb && lb.open),
-    lbFilter: lb && lb.open ? getComputedStyle(lb.querySelector('.screen')).filter : '',
-    heroFilter: getComputedStyle(scr).filter, heroImg: getComputedStyle(scr.querySelector('img.is-on')).filter,
+    swatch: [...document.querySelectorAll('.lk-pens [aria-pressed="true"]')].map((b) => b.dataset.pen),
+    help: (document.querySelector('.lk-penhelp') || {}).textContent || '',
+    strokes: window.omkInk.strokes(), color: window.omkInk.color(), px: px(), lkInk: document.querySelectorAll('canvas.lk-ink').length,
+    cursor: getComputedStyle(d).getPropertyValue('--omk-pen').includes('b5408e'), look: getComputedStyle(d).getPropertyValue('--ink').trim(),
+    layerEvents: cv ? getComputedStyle(cv).pointerEvents : 'none', underIsLayer: under === cv,
+    lightbox: !!(lb && lb.open), lbFilter: lb && lb.open ? getComputedStyle(lb.querySelector('.screen')).filter : '',
+    heroFilter: getComputedStyle(scr).filter, heroImg: getComputedStyle(on).filter,
     slide: [...document.querySelectorAll('.hero-deck .deck-img')].findIndex((i) => i.classList.contains('is-on')),
-    scrollX: scrollX, sw: d.scrollWidth, vw: innerWidth,
+    sw: d.scrollWidth, vw: innerWidth,
     local: keys(localStorage).filter((k) => !own.local.includes(k)), session: keys(sessionStorage).filter((k) => !own.session.includes(k)),
     cookie: document.cookie, focus: document.activeElement ? (document.activeElement.className || document.activeElement.tagName) : '' };
+  if (window.__clear) { document.querySelector('.lk-clear').click(); await new Promise((r) => setTimeout(r, 120));
+    out.cleared = { strokes: window.omkInk.strokes(), px: px().n }; }
+  return out;
+})()"""
+CLEAR = "window.__clear = 1;" + STATE
+# after the reload: a mouse stroke on the page's background (dispatched; site.js reads pointer events), then STATE
+AFTER = r"""(async () => {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  await wait(5200);
+  const t = document.elementFromPoint(40, 150), base = { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'mouse', isPrimary: true };
+  const ev = (k, x, y, b) => new PointerEvent(k, Object.assign({}, base, { clientX: x, clientY: y, button: k === 'pointermove' ? -1 : 0, buttons: b }));
+  t.dispatchEvent(ev('pointerdown', 40, 150, 1));
+  for (let i = 1; i <= 20; i++) { window.dispatchEvent(ev('pointermove', 40 + i * 6, 150 + Math.sin(i / 4) * 20, 1)); await wait(12); }
+  window.dispatchEvent(ev('pointerup', 160, 150, 0));
+  await wait(80);
+  return """ + STATE + """;
 })()"""
 TRAP = r"""(async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -59,40 +88,42 @@ TRAP = r"""(async () => {
   out.back = document.activeElement === f[f.length - 1];
   document.body.focus(); document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }));
   out.pulled = document.querySelector('.lk').contains(document.activeElement);
-  window.OmkLook.pen('red');
+  document.querySelector('.lk-adv').click(); await wait(50);
+  document.querySelector('[data-pen="red"]').click(); await wait(50);
   document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
   out.closed = document.querySelector('.lk-card').hidden;
-  out.penOff = !document.documentElement.classList.contains('lk-pen');
+  out.inkKept = [...document.querySelectorAll('.lk-pens [aria-pressed="true"]')].map((b) => b.dataset.pen).join() === 'red';
   out.back2tab = document.activeElement === tab;
   return out;
 })()"""
 
 
+def job(url="serve:/", w=1440, h=900, theme="color-light", **kw):
+    j = {"url": url, "w": w, "h": h, "theme": theme, "prewait": 5200, "eval": STATE}
+    j.update(kw)
+    return j
+
+
+def near(rgb, want, tol=34):
+    return bool(rgb) and all(abs(a - b) <= tol for a, b in zip(rgb, want))
+
+
 def main():
     root = os.path.abspath(sys.argv[sys.argv.index("--root") + 1]) if "--root" in sys.argv else ROOT
-    tests = [
-        ("reload", {"url": "serve:/", "w": 1440, "h": 900, "theme": "color-light", "prewait": 5200,
-                    "clicks": [".lk-tab", '[data-preset="gray"]', ".lk-adv", '[data-pen="red"]'],
-                    "drags": [{"sel": HERO, "by": [[60, 10], [140, -30]]}], "eval": STATE, "reload": True, "after": STATE}),
-        ("pen", {"url": "serve:/", "w": 1440, "h": 900, "theme": "color-dark", "prewait": 5200,
-                 "clicks": [".lk-tab", ".lk-adv", '[data-pen="black"]'],
-                 "drags": [{"sel": HERO, "by": [[-120, 20], [-40, 60]]}], "eval": STATE}),
-        ("stylus", {"url": "serve:/", "w": 1440, "h": 900, "theme": "color-light", "prewait": 5200,
-                    "clicks": [".lk-tab", ".lk-adv", '[data-pen="blue"]'],
-                    "drags": [{"sel": HERO, "type": "pen", "force": 0.8, "by": [[90, 40], [180, 0]]}], "eval": STATE}),
-        ("touch", {"url": "serve:/", "w": 390, "h": 844, "mobile": True, "theme": "color-light", "prewait": 5200,
-                   "clicks": [".lk-tab", ".lk-adv", '[data-pen="green"]'], "swipes": [{"sel": HERO, "dx": -150, "dy": 10}],
-                   "eval": STATE}),
-        ("pen-off", {"url": "serve:/", "w": 1440, "h": 900, "theme": "color-light", "prewait": 5200,
-                     "clicks": [".lk-tab", ".lk-adv", '[data-pen="black"]', '[data-pen="black"]', HERO], "eval": STATE}),
-        ("no-lab", {"url": "serve:/", "w": 1440, "h": 900, "theme": "color-light", "prewait": 5200, "clicks": [HERO], "eval": STATE}),
-        ("lightbox", {"url": "serve:/", "w": 1440, "h": 900, "theme": "color-light", "prewait": 5200,
-                      "clicks": [".lk-tab", '[data-preset="gray"]', ".lk-tab", HERO], "eval": STATE}),
-        ("paper", {"url": "serve:/", "w": 1440, "h": 900, "theme": "paper-light", "prewait": 5200,
-                   "clicks": [".lk-tab", '[data-preset="lcd"]'], "eval": STATE}),
-        ("esc", {"url": "serve:/", "w": 1440, "h": 900, "theme": "color-light", "prewait": 5200,
-                 "clicks": [".lk-tab"], "keys": ["Escape"], "eval": STATE}),
-        ("trap", {"url": "serve:/", "w": 1440, "h": 900, "theme": "color-light", "eval": TRAP}),
+    tests = []
+    for kind, url, sel in (("hero", "serve:/", HERO), ("row", "serve:/", ROW), ("figure", "serve:/guide.html", FIG)):
+        tests.append((f"zoom-{kind}", job(url, clicks=[sel])))
+        tests.append((f"zoom-{kind}-magenta", job(url, clicks=PICK + [sel])))
+    tests += [
+        ("ink", job(theme="color-dark", clicks=PICK, drags=[STROKE], eval=CLEAR)),
+        ("ink-closed", job(clicks=PICK + [".lk-tab"], drags=[STROKE])),
+        ("reload", job(clicks=[".lk-tab", '[data-preset="gray"]', ".lk-adv", '[data-pen="magenta"]'], drags=[STROKE],
+                       reload=True, reloadwait=200, after=AFTER)),
+        ("touch", job(w=390, h=844, mobile=True, clicks=PICK + [".lk-tab"], swipes=[{"sel": HERO, "dx": -150, "dy": 10}])),
+        ("lightbox", job(clicks=[".lk-tab", '[data-preset="gray"]', ".lk-tab", HERO])),
+        ("paper", job(theme="paper-light", clicks=[".lk-tab", '[data-preset="lcd"]'])),
+        ("esc", job(clicks=[".lk-tab"], keys=["Escape"])),
+        ("trap", job(eval=TRAP)),
     ]
     jobs = [j for _, j in tests]
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as fh:
@@ -105,7 +136,7 @@ def main():
     got, k = {}, 0
     for name, j in tests:
         if k >= len(lines):
-            sys.exit(f"test-lab: no result for {name}\n{r.stdout}\n{r.stderr}")
+            sys.exit(f"test-lab: no result for {name}\n{r.stdout[-3000:]}\n{r.stderr[-2000:]}")
         got[name] = json.loads(lines[k].split(": ", 1)[1]); k += 1
         if j.get("reload"):
             got[name + "-after"] = json.loads(lines[k].split(": ", 1)[1]); k += 1
@@ -116,25 +147,33 @@ def main():
         if not cond:
             fails.append(f"{name}: {what}")
 
+    for kind in ("hero", "row", "figure"):
+        g, m = got[f"zoom-{kind}"], got[f"zoom-{kind}-magenta"]
+        check(f"zoom-{kind}", g["lightbox"] and g["swatch"] == ["black"], f"click, no swatch: lightbox {g['lightbox']}, swatch {g['swatch']}")
+        check(f"zoom-{kind}-magenta", m["lightbox"] and m["swatch"] == ["magenta"] and not m["lkPen"] and m["lkInk"] == 0,
+              f"click, Magenta picked, Lab open: lightbox {m['lightbox']}, swatch {m['swatch']}, lk-pen {m['lkPen']}, .lk-ink {m['lkInk']}")
+    g = got["ink"]
+    check("ink", g["strokes"] == 1 and g["color"] == "#b5408e" and g["px"]["n"] > 80 and near(g["px"].get("rgb"), MAGENTA) and g["cursor"],
+          f"Magenta, a stroke on the page (Color Dark): {g['strokes']} stroke, color {g['color']}, {g['px']}, magenta cursor {g['cursor']}")
+    check("ink", g["layerEvents"] == "none" and not g["underIsLayer"], f"the overlay never takes a click: pointer-events {g['layerEvents']}, under the pointer {g['underIsLayer']}")
+    check("ink", g.get("cleared", {}).get("strokes") == 0 and g.get("cleared", {}).get("px") == 0, f"Clear wipes the page pen's ink: {g.get('cleared')}")
+    check("ink", "Draw anywhere" in g["help"] and "screen" not in g["help"], f"the helper line: {g['help']!r}")
+    g = got["ink-closed"]
+    check("ink-closed", not g["open"] and g["color"] == "#b5408e" and near(g["px"].get("rgb"), MAGENTA),
+          f"Magenta, the Lab closed, a stroke: color {g['color']}, {g['px']}")
     b, a = got["reload"], got["reload-after"]
-    check("reload", b["pick"] and b["pressed"] == ["gray"] and b["adv"] == "true" and b["pen"] and b["strokes"] == 1 and max(b["ink"] or [0]) > 50,
-          f"before: gray {b['pressed']}, Advanced {b['adv']}, pen {b['penState']}, {b['strokes']} stroke, {b['ink']} ink pixels, filter {b['heroFilter'][:40]}")
-    check("reload", not a["pick"] and a["pressed"] == ["paperpro"] and a["adv"] == "false" and a["open"] is False and not a["pen"]
-          and a["strokes"] == 0 and not a["ink"] and a["heroFilter"].startswith("saturate(0.55) contrast(0.92) brightness(1.02) sepia(0.08)"),
-          f"after: {a['pressed']}, pick {a['pick']}, Advanced {a['adv']}, open {a['open']}, pen {a['pen']}, {a['strokes']} strokes, filter {a['heroFilter'][:60]}")
+    check("reload", b["pick"] and b["pressed"] == ["gray"] and b["adv"] == "true" and b["swatch"] == ["magenta"] and b["color"] == "#b5408e",
+          f"before: {b['pressed']}, Advanced {b['adv']}, swatch {b['swatch']}, stroke {b['color']}")
+    check("reload", not a["pick"] and a["pressed"] == ["paperpro"] and a["adv"] == "false" and a["open"] is False and a["swatch"] == ["black"]
+          and a["strokes"] == 1 and a["color"] == a["look"] and not a["cursor"]
+          and a["heroFilter"].startswith("saturate(0.55) contrast(0.92) brightness(1.02) sepia(0.08)"),
+          f"after: {a['pressed']}, pick {a['pick']}, Advanced {a['adv']}, open {a['open']}, swatch {a['swatch']}, new stroke {a['color']} (look ink {a['look']})")
     check("reload", not b["local"] and not b["session"] and not b["cookie"] and not a["local"] and not a["session"] and not a["cookie"],
           f"nothing stored: localStorage {b['local']} {a['local']}, sessionStorage {b['session']} {a['session']}, cookie {b['cookie']!r}")
-    for name, color in (("pen", "black"), ("stylus", "blue")):
-        g = got[name]
-        check(name, g["strokes"] == 1 and max(g["ink"] or [0]) > 50 and not g["lightbox"] and g["slide"] == 0,
-              f"{color}: {g['strokes']} stroke, {g['ink']} ink pixels, lightbox {g['lightbox']}, slide {g['slide']}")
     g = got["touch"]
-    check("touch", g["strokes"] == 1 and max(g["ink"] or [0]) > 20 and g["slide"] == 0 and g["sw"] == g["vw"],
-          f"swipe with the pen: {g['strokes']} stroke, {g['ink']} ink pixels, slide {g['slide']}, scrollWidth {g['sw']}/{g['vw']}")
-    g = got["pen-off"]
-    check("pen-off", not g["pen"] and g["lightbox"] and g["strokes"] == 0, f"pen down again, click: lightbox {g['lightbox']}")
-    g = got["no-lab"]
-    check("no-lab", g["lightbox"] and not g["pick"], f"click without the Lab: lightbox {g['lightbox']}")
+    check("touch", g["slide"] == 1 and g["strokes"] == 0 and not g["lightbox"] and g["sw"] == g["vw"] and g["swatch"] == ["magenta"],
+          f"390, Magenta, swipe on the hero: slide {g['slide']}, {g['strokes']} strokes, lightbox {g['lightbox']}, scrollWidth {g['sw']}/{g['vw']}")
+    check("wide", got["zoom-hero"]["sw"] == got["zoom-hero"]["vw"], f"1440: scrollWidth {got['zoom-hero']['sw']}/{got['zoom-hero']['vw']}")
     g = got["lightbox"]
     check("lightbox", g["lightbox"] and "saturate(0)" in g["lbFilter"] and "url(" in g["lbFilter"],
           f"Paper (gray) in the lightbox: {g['lbFilter'][:80]}")
@@ -144,7 +183,7 @@ def main():
     check("esc", g["open"] is False and "lk-tab" in g["focus"], f"Esc: open {g['open']}, focus {g['focus']}")
     g = got["trap"]
     check("trap", g["tag"] == "BUTTON" and g["type"] == "button" and g["first"] == "paperpro" and g["wrapped"] and g["back"] and g["pulled"]
-          and g["closed"] and g["penOff"] and g["back2tab"], f"{g}")
+          and g["closed"] and g["inkKept"] and g["back2tab"], f"{g}")
     if "page errors" in r.stdout:
         fails.append("page errors: " + [ln for ln in r.stdout.splitlines() if "page errors" in ln][0])
         print("  FAIL  " + fails[-1])

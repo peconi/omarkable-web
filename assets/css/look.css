@@ -3,7 +3,7 @@
       shift); on narrow screens the card sits at the bottom, so the tablet above it stays free to draw on
    2. the screenshot look a visitor picked: html.look-pick, drawn over site.css's own look on every tablet screen
       (the hero, every row, the figures, the lightbox); without a pick nothing here applies
-   3. the pen: its ink canvas over a tablet's screen, and the pen cursor while a color is picked */
+   (the pen's ink is site.js's own pen: look.js only sets its color and cursor) */
 
 /* ---------- 1. the panel ---------- */
 .lk {
@@ -80,12 +80,8 @@
     position: fixed; left: 8px; right: calc(var(--lk-w) + 6px); bottom: 10px; width: auto; max-width: none;
     max-height: 46vh; margin: 0;
   }
-  /* while the pen is on, only the pen's row stays, so the screen above is free to draw on */
-  html.lk-pen .lk-card > :not(.lk-more), html.lk-pen .lk-more > :not(.lk-penhead):not(.lk-pens) { display: none; }
-  html.lk-pen .lk-more { margin: 0; padding: 0; border: 0; }
-  html.lk-pen .lk-penhead { margin-top: 0; padding-top: 0; border: 0; }
 }
-@media print { .lk, .lk-ink { display: none; } }
+@media print { .lk { display: none; } }
 
 /* ---------- 2. the screenshot look a visitor picked (look.js sets the variables) ---------- */
 html.look-pick .tablet .screen {
@@ -103,10 +99,3 @@ html.look-pick.look-nograin .tablet .screen::after { content: none; }
 /* a pick draws every look's screenshots the same way: Paper's own gray steps aside for it */
 html.look-pick[data-theme="paper"] .tablet .screen img { filter: none; }
 html.look-pick[data-theme="paper"] .hero-feats { color: var(--feat-ink-color); }
-
-/* ---------- 3. the pen ---------- */
-.lk-ink { position: absolute; z-index: 6; display: block; pointer-events: none; border-radius: 3px; }
-html.lk-pen .tablet, html.lk-pen .tablet .screen, html.lk-pen .tablet .lk-ink { cursor: var(--lk-cursor, crosshair); }
-html.lk-pen .tablet .screen, html.lk-pen .deck.is-live .tablet .screen, html.lk-pen .lb-tablet .screen,
-html.lk-pen .tablet .lk-ink { touch-action: none; }
-html.lk-pen .tablet { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
