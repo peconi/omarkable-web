@@ -8,7 +8,13 @@ it ... like if it was a balloon ... shows its little press mark"): a small, stra
 bottom-left, under the GitHub mark's side, turned 36 degrees (tines up-left into the button, handle down-right
 away from it). Its four tines are all the same length and drawn whole in solid lines, in front of the button: they
 cross its bottom edge, so about half of the fork's tines lie on its face, and just beyond their tips, on the face, a
-thin scalloped press mark about as wide as the tines shows where they push in, like a finger pressing a balloon.
+press mark about as wide as the tines shows where they push in, like a finger pressing a balloon. On the owner's
+next look ("the lines where we fork ... show up a bit too late to the party as one is already forked, and should be
+a bit more gray, not pure black, just to indicate a wrinkle in the fabric of the button ... like if it was a bubble
+and we pressed it, you could see the shadow of the press") the mark is a soft shadow: one curved crescent bowed away
+from the tips like the rim of a pressed-in bubble, thickest in the middle and tapering to points, slightly blurred,
+drawn in the ink at about 40 % (site.css), and it moves with the fork, so it can appear the instant a tip touches
+the button's border. This script also prints where that touch happens along the push, for the keyframes in site.css.
 A hand-written "fork me!" sits right of the handle, below the button; fork and words link to the GitHub fork page.
 
 The fork is straight lines in the button outline's ink: four parallel tines, a head that narrows in straight lines
@@ -57,9 +63,14 @@ NECK, FLARE = 3.5, 2.4           # the neck's length, then its straight widening
 HANDLE = 18.0                    # the handle's straight length before its round end
 NECK_W, HANDLE_W = 1.0, 2.4      # half widths
 SINK = 8.5                       # how far the tips are past the bottom edge, along the fork
-PRESS_GAP = 2.2                  # the press mark's line, beyond the tips
-PRESS_HALF = 1.5 * SPREAD + 1.4  # its half width: about the tines' own
-PRESS_ARCH = 0.9                 # the height of each of its three little arches
+PRESS_END = 1.2                  # the press shadow's two pointed ends, this far beyond the tips' line
+PRESS_GAP = 2.0                  # its inner edge's middle, beyond the tips
+PRESS_THICK = 1.7                # its thickness in the middle (it tapers to nothing at the ends)
+PRESS_HALF = 1.5 * SPREAD + 1.6  # its half width: a little wider than the tines
+PRESS_BLUR = 0.45                # its soft edge (feGaussianBlur stdDeviation, px)
+TINE_CAP = 1.7 / 2               # site.css .fk-tines stroke-width / 2: how far a tine's round end reaches past its tip
+LEAD = 6.0                       # the push starts this far (px along the fork) before the first tip touches the border
+DEEP = 0.7                       # and goes this far past the resting place before it settles back
 TEXT_X, TEXT_BASE = 56.0, 23.0   # the words' left edge and baseline (right of the handle, below the button)
 TILT = -4.0                      # the words, degrees (a hand writes uphill)
 
@@ -87,11 +98,43 @@ def fork():
     body = (f"M{fmt(-NECK_W)} {fmt(yb)}V{fmt(y1)}L{fmt(-HANDLE_W)} {fmt(y2)}V{fmt(y3)}"
             f"A{fmt(HANDLE_W)} {fmt(HANDLE_W)} 0 0 0 {fmt(HANDLE_W)} {fmt(y3)}V{fmt(y2)}L{fmt(NECK_W)} {fmt(y1)}"
             f"V{fmt(yb)}Z")
-    seg, y = 2 * PRESS_HALF / 3, -PRESS_GAP
-    press = f"M{fmt(-PRESS_HALF)} {fmt(y)}" + "".join(
-        f"Q{fmt(-PRESS_HALF + seg * (k + .5))} {fmt(y - 2 * PRESS_ARCH)} {fmt(-PRESS_HALF + seg * (k + 1))} {fmt(y)}"
-        for k in range(3))
+    h, e = PRESS_HALF, -PRESS_END
+    c_out, c_in = press_ctrl(PRESS_GAP + PRESS_THICK), press_ctrl(PRESS_GAP)
+    press = (f"M{fmt(-h)} {fmt(e)}Q0 {fmt(c_out)} {fmt(h)} {fmt(e)}"
+             f"Q0 {fmt(c_in)} {fmt(-h)} {fmt(e)}Z")
     return tines, body, press, y3 + HANDLE_W
+
+
+def press_ctrl(depth):
+    """The control point's y of a quadratic from (-PRESS_HALF, -PRESS_END) to (PRESS_HALF, -PRESS_END) whose middle
+    is `depth` beyond the tips."""
+    return -2 * depth + PRESS_END
+
+
+def press_outer(k, n=40):
+    """The k-th of n+1 points along the press shadow's outer edge (upright fork coordinates)."""
+    t = k / n
+    c = press_ctrl(PRESS_GAP + PRESS_THICK)
+    return (PRESS_HALF * (2 * t - 1), (1 - t) ** 2 * -PRESS_END + 2 * t * (1 - t) * c + t * t * -PRESS_END)
+
+
+def outside(px, py):
+    """How far (px) the SVG point is outside the button's outer edge (negative: inside), in its bottom-left end."""
+    rad = BTN_H / 2
+    if px >= rad:
+        return py
+    return math.hypot(px - rad, py + rad) - rad
+
+
+def touch():
+    """How far along the fork (px, tips toward handle) the fork sits from its resting place when the first tine's
+    round end touches the button's outer edge: pushing in from farther out, the mark starts there."""
+    o = 1.5 * SPREAD
+    for k in range(4000, -1, -1):
+        d = k / 100
+        if any(outside(*place(tx, d)) <= TINE_CAP for tx in (-o, -o / 3, o / 3, o)):
+            return d
+    return 0.0
 
 
 def place(x, y):
@@ -116,7 +159,7 @@ def checks(length):
         on_face.append(max([y for y in ys if place(tx, y)[1] < face_y(place(tx, y)[0])] or [0]))
     if min(on_face) < 1.5:
         sys.exit(f"make-fork-me: a tine does not reach the button's face ({on_face})")
-    press = [place(PRESS_HALF * (-1 + k / 20), -PRESS_GAP - PRESS_ARCH) for k in range(41)]
+    press = [place(*press_outer(k)) for k in range(41)]
     if any(py > face_y(px) - 1 for px, py in press):
         sys.exit("make-fork-me: the press mark leaves the button's face")
     top = min([py for px, py in press if MARK[0] - 1 <= px <= MARK[1] + 1] or [0])
@@ -159,9 +202,10 @@ def main():
     svg = (
         f'<svg class="fk-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {fmt(W)} {fmt(H)}" '
         f'focusable="false" aria-hidden="true">'
-        f'<path class="fk-press" transform="{at}" d="{press}" fill="none" stroke="currentColor" '
-        f'stroke-linecap="round" stroke-linejoin="round"/>'
-        f'<g class="fk-move"><g class="fk-fork" transform="{at}" fill="none" stroke="currentColor" '
+        f'<defs><filter id="fk-soft" x="-25%" y="-150%" width="150%" height="400%">'
+        f'<feGaussianBlur stdDeviation="{fmt(PRESS_BLUR)}"/></filter></defs>'
+        f'<g class="fk-move"><g class="fk-dent"><path class="fk-press" transform="{at}" d="{press}" '
+        f'fill="currentColor" filter="url(#fk-soft)"/></g><g class="fk-fork" transform="{at}" fill="none" stroke="currentColor" '
         f'stroke-linecap="round" stroke-linejoin="round"><path class="fk-body" d="{body}"/>'
         f'<path class="fk-tines" d="{tines}"/></g></g>'
         f'<g class="fk-words" transform="rotate({fmt(TILT)} {fmt(TEXT_X)} {fmt(TEXT_BASE)})">'
@@ -173,6 +217,11 @@ def main():
     print(f"{os.path.normpath(out)}: {len(svg)} bytes, fork {length:.1f} px, tines on the face "
           f"{', '.join(f'{v:.1f}' for v in on_face)} of {TINES:.0f} px, press mark top {-top:.1f} px up "
           f"(GitHub mark from {MARK[2]:.0f}), handle end {end[0]:.1f},{end[1]:.1f}, words {TEXT_X:.1f}..{text_right:.1f}")
+    d_touch = touch()
+    r = math.radians(ANGLE)
+    ux, uy = -math.sin(r), math.cos(r)              # one px along the fork, tips toward handle, in SVG px
+    for name, d in (("start", d_touch + LEAD), ("touch", d_touch), ("deepest", -DEEP)):
+        print(f"  push {name}: {d:.2f} px along the fork = translate({ux * d:.2f}px, {uy * d:.2f}px)")
 
 
 if __name__ == "__main__":

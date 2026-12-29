@@ -6,7 +6,8 @@
 //   node tools/shoot.mjs --url URL --out shot.png [--w 1440 --h 900] [--dpr 1]
 //        [--mobile] [--full] [--maxh 6000] [--theme paper|color[-light|-dark]] [--scheme light|dark]
 //        [--reduced] [--wait 1200] [--eval "js"] [--scrollto "#id"]
-//        [--frames DIR --every 40 --for 1600]   (screenshots every N ms)
+//        [--frames DIR --every 40 --for 1600 [--from MS] [--virtual]]   (screenshots every N ms, from MS after
+//                                         navigation; --virtual: on the page's paused animation clock, exact)
 //        [--measure]                             (prints scrollWidth etc.)
 //        [--pages]          (viewport-sized shots down the page: OUT-p00.png, OUT-p01.png, ...)
 //        [--prewait MS] [--clicks '["sel"]']      (real CDP pointer clicks, after an optional wait)
@@ -129,9 +130,23 @@ async function runJob(b, job) {
     mkdirSync(frameDir, { recursive: true });
     const every = +(job.every || 40), total = +(job.for || 1600);
     if (job.afterload) await loaded;
+    const from = +(job.from || 0);
+    if (job.virtual) {
+      // --virtual: exact frames on the page's own animation clock. After load, every animation (CSS, WAAPI) is
+      // paused and set to each time in turn (ms since it was created, its delay included), so a short poke gets
+      // a frame every N ms however slow a capture is.
+      await loaded; await sleep(300);
+      for (let t = from; t <= from + total; t += every) {
+        await evaluate(send, `new Promise((r) => { document.getAnimations().forEach((a) => { a.pause(); a.currentTime = ${t}; }); requestAnimationFrame(() => requestAnimationFrame(() => r(1))); })`);
+        const shot = await send('Page.captureScreenshot', { format: 'png', clip: job.clip ? { ...JSON.parse(job.clip), scale: 1 } : undefined });
+        const name = join(frameDir, `f-${String(t).padStart(5, '0')}.png`);
+        writeFileSync(name, Buffer.from(shot.data, 'base64')); frames.push(name);
+      }
+    }
+    if (from && !job.virtual) await sleep(Math.max(0, t0 + from - Date.now()));
     const start = Date.now();
-    while (Date.now() - start < total) {
-      const t = Date.now() - start;
+    while (!job.virtual && Date.now() - start < total) {
+      const t = Date.now() - start + (job.afterload ? 0 : from);
       try {
         const shot = await send('Page.captureScreenshot', { format: 'png', clip: job.clip ? { ...JSON.parse(job.clip), scale: 1 } : undefined });
         const name = join(frameDir, `f-${String(t).padStart(5, '0')}.png`);

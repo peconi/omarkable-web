@@ -514,9 +514,9 @@ DUAL_POINTS = [
 # paths, assets/brand/keys-x2.svg from tools/make-keys-x2.py), then one short line. The owner (2026-12-28): the
 # line says it switches both ways; the shortcut from omarkable to the reMarkable OS ships in v1.0.2, right after
 # launch (his call).
-DUAL_KEYS_SAY = ("Hold Ctrl, Alt and the reMarkable key together, twice within 5 seconds, to switch between "
+DUAL_KEYS_SAY = ("Hold Ctrl, Alt and the reMarkable key together, twice within 5 seconds, to reboot between "
                  "omarkable and the reMarkable OS, any time.")
-DUAL_KEYS_NOTE = "Press it twice to switch between omarkable and the reMarkable OS, any time."
+DUAL_KEYS_NOTE = "Press it twice to reboot between omarkable and the reMarkable OS, any time."
 # The parentheses, drawn in the keycaps' line (a round-capped stroke in the look's ink), taller than the keys.
 PAREN_SVG = ('<svg class="keys-paren" viewBox="0 0 14 56" width="14" height="56" fill="none" stroke="currentColor" '
              'stroke-width="2" stroke-linecap="round" focusable="false"><path d="{d}"/></svg>')

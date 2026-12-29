@@ -1032,12 +1032,19 @@ html.inking, html.inking * { cursor: var(--omk-pen) 3 21, default !important; -w
    are pressing into it ... like if it was a balloon". assets/brand/fork-me.svg (tools/make-fork-me.py): a small
    straight table fork at the button's bottom-left, turned 36 degrees (tines up-left, handle down-right), drawn
    whole in solid lines in front of the button: its four equal tines cross the bottom edge onto the face, and just
-   beyond their tips a thin scalloped press mark shows them pushing in; a hand-written "fork me!" right of the
-   handle, below the button. Both link to the GitHub fork page; the fork and press mark in the button outline's
+   beyond their tips a press mark shows them pushing in; a hand-written "fork me!" right of the handle, below the
+   button. The owner's next look: the mark came "a bit too late to the party as one is already forked" and should be
+   "a bit more gray, not pure black ... like if it was a bubble and we pressed it, you could see the shadow of the
+   press". So the mark is a soft shadow (a blurred crescent bowed away from the tips, thickest in the middle, in the
+   ink at about 40 %), it rides with the fork, and its keyframes share the push's timeline: it starts at 25 %, the
+   instant the first tine's round end touches the button's outer edge (make-fork-me.py prints that point: 13.25 px
+   along the fork, the push starting 6 px before it), deepens with the push to full at the deepest point (72 %) and
+   settles with the fork. Both link to the GitHub fork page; the fork and press mark in the button outline's
    ink, the words in Caveat paths in the hero note's color. The tines and press mark stop below the GitHub mark,
    and only their few px take the fork's clicks; the neck, handle and words stay below the button, which keeps its
    size. Absolutely placed in the gap below the buttons: no layout shift; left out below 360 px, where the buttons
-   could wrap. One straight push in on load, the press mark showing as it lands; none with reduced motion. */
+   could wrap. One straight push in on load, the press mark growing with it; with reduced motion only the final
+   state. */
 .gh-fork { position: relative; display: inline-flex; isolation: isolate; }
 .fork-me {
   position: absolute; left: 0; top: 100%; z-index: 1; width: 124px; height: 32px; display: block;
@@ -1047,21 +1054,34 @@ html.inking, html.inking * { cursor: var(--omk-pen) 3 21, default !important; -w
 .fk-fork { stroke-width: 2; }
 .fk-tines { stroke-width: 1.7; }
 .fk-body { fill: var(--paper); }
-.fk-press { stroke-width: 1.1; }
+.fk-press { opacity: .42; }
+[data-mode="dark"] .fk-press { opacity: .4; }
+.fk-dent { transform-box: fill-box; transform-origin: 50% 50%; }
 .fk-words { color: var(--heading); }
 .fork-me:focus-visible { outline-offset: 0; }
 @media (max-width: 359px) { .fork-me { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  html.fx .fk-move { animation: fk-push .7s cubic-bezier(.3, .7, .4, 1) 1.5s both; }
-  html.fx .fk-press { animation: fk-show .25s ease 1.95s both; }
-  html.fx .fk-words { animation: fk-show .5s ease 1.9s both; }
+  html.fx .fk-move { animation: fk-push .9s linear 1.5s both; }
+  html.fx .fk-dent { animation: fk-dent .9s linear 1.5s both; }
+  html.fx .fk-words { animation: fk-show .5s ease 2.1s both; }
 }
-/* along the fork's own axis (36 degrees from vertical): from down-right, in, a hair too far, back */
+/* Along the fork's own axis (36 degrees from vertical): from down-right, gathering speed until the first tip
+   touches the button's border (25 %), then in against the button, slowing, a hair too far (72 %), and back. The
+   two curves meet at about the same speed at the touch. */
 @keyframes fk-push {
-  0%   { transform: translate(4.1px, 5.7px); opacity: 0; }
-  30%  { opacity: 1; }
-  70%  { transform: translate(-.3px, -.4px); }
+  0%   { transform: translate(11.31px, 15.57px); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .75, .55); }
+  15%  { opacity: 1; }
+  25%  { transform: translate(7.79px, 10.72px); animation-timing-function: cubic-bezier(.25, .45, .45, 1); }
+  72%  { transform: translate(-.41px, -.57px); animation-timing-function: ease-in-out; }
   100% { transform: translate(0, 0); }
+}
+/* the press shadow, on the same timeline and curves: nothing until the touch, then at once a faint shadow (most of
+   its tone within ~50 ms, so it reads as the touch's own) that deepens and widens with the push */
+@keyframes fk-dent {
+  0%, 25% { opacity: 0; transform: scale(.7); animation-timing-function: cubic-bezier(.25, .45, .45, 1); }
+  31%  { opacity: .65; animation-timing-function: linear; }
+  72%  { opacity: 1; transform: scale(1.06); animation-timing-function: ease-in-out; }
+  100% { opacity: 1; transform: scale(1); }
 }
 @keyframes fk-show { from { opacity: 0; } }
 
