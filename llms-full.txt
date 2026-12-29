@@ -6,7 +6,7 @@
 
 Page: Home (https://omarkable.org/)
 
-Version 1.0.6 · Dual boot with the reMarkable OS
+Version 1.0.7 · Dual boot with the reMarkable OS
 
 Omarchy on Paper Pro
 
