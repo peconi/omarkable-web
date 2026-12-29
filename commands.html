@@ -399,7 +399,7 @@ WHAT=version</code></pre>
     <div class="wrap">
       <div class="section-head">
         <h2 id="display-title">Display and power</h2>
-        <p>8 commands.</p>
+        <p>9 commands.</p>
       </div>
       <div class="cmd-list">
         <div class="cmd" id="omarkable-display">
@@ -476,11 +476,12 @@ control FIFO (docs/bridge.md). Without a running daemon a command only saves the
 How each part works (docs/rootfs.md &quot;Display and power settings&quot;):
 - Refresh level: the bridge&#x27;s idle-ms, max-age-ms and full-after (docs/hardware.md 8.5).
 - Color: sets of rectangles for the bridge in compositor pixels (docs/bridge.md, bridge 0.5.0):
-  zones (always color: the bar&#x27;s strip when ticked, the color apps&#x27; windows), wallpaper (the
-  workspace when ticked) and covers (every other window). The bridge decides per change: a key typed
-  in a terminal stays black and white even over a color wallpaper, and what a closed window uncovers
-  gets one color pass. It draws color only where the image really holds color. An older bridge gets
-  the visible wallpaper as zones (zones_for).
+  zones (always color: a Solid bar&#x27;s strip when ticked, the color apps&#x27; windows), wallpaper (the
+  workspace when ticked; with a Transparent bar the whole screen, since the wallpaper shows through
+  the bar&#x27;s strip, and the Status bar tick then follows the Wallpaper tick) and covers (every other
+  window). The bridge decides per change: a key typed in a terminal stays black and white even over
+  a color wallpaper, and what a closed window uncovers gets one color pass. It draws color only
+  where the image really holds color. An older bridge gets the visible wallpaper as zones (zones_for).
 - Rotation: the motion sensor&#x27;s orientation events (a root helper reads them), the Type Folio&#x27;s
   presence from sway&#x27;s input list; a change switches the headless output between 2160x1620 and
   1620x2160, the touch and pen matrices and the bridge&#x27;s rotation together, behind the bridge&#x27;s
@@ -505,15 +506,35 @@ How each part works (docs/rootfs.md &quot;Display and power settings&quot;):
         </div>
         <div class="cmd" id="omarkable-power">
           <h3><code>omarkable-power</code></h3>
-          <p>Lock, restart, power off, or go to the reMarkable software. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <p>Lock, restart, power off, or go to the reMarkable OS. <span class="cmd-where">Tablet: full and light mode</span></p>
           <pre class="cmd-usage" tabindex="0" aria-label="omarkable-power --help"><code>omarkable-power: the power menu&#x27;s actions, shared by the Omarchy menu (System), Settings
 (omarkable-grid) and the keys. The menus ask for the confirmation; this command does not.
 
   omarkable-power lock         lock the session (omarkable-lock: the PIN screen)
   omarkable-power reboot       restart the tablet
-  omarkable-power remarkable   go to the reMarkable software
+  omarkable-power remarkable   go to the reMarkable OS
+  omarkable-power remarkable-check   only the checks remarkable runs first; nothing changes
   omarkable-power poweroff     power the tablet off
   omarkable-power mode         print light or full</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-remarkable-chord">
+          <h3><code>omarkable-remarkable-chord</code></h3>
+          <p>Ctrl + Alt + the reMarkable key, twice within 5 s: go to the reMarkable OS. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-remarkable-chord --help"><code>omarkable-remarkable-chord: hold Ctrl + Alt and press the reMarkable key, twice within 5 seconds,
+to go to the reMarkable OS. The same path as Go to reMarkable in the power menu
+(omarkable-power remarkable) with its checks; the mirror of the reMarkable-side launcher&#x27;s chord.
+
+  omarkable-remarkable-chord press    what the sway binding runs for each chord
+  omarkable-remarkable-chord status   armed, switching or idle (read-only)
+  omarkable-remarkable-chord reset    forget a first press
+
+Feedback, as on the reMarkable side: the front light dims once on the first chord (armed), twice
+when the switch starts, with the notification &quot;Switching to the reMarkable OS&quot;; four times when
+it is refused (what Go to reMarkable refuses, such as a staged reMarkable update), with a
+notification saying why. One chord and nothing for 5 s: nothing happens. Never from the lock
+screen: the locked sway mode has no such binding, and a press while the lock is up is refused.
+Dry run: OMK_CHORD_DRY_RUN=1 or the file $XDG_RUNTIME_DIR/omarkable-remarkable-chord.dry-run:
+the checks and the feedback, and the switch only logged. Docs: docs/guide/keyboard.md.</code></pre>
         </div>
         <div class="cmd" id="omarkable-lock">
           <h3><code>omarkable-lock</code></h3>
@@ -537,7 +558,7 @@ How each part works (docs/rootfs.md &quot;Display and power settings&quot;):
   2 s closes what took the keyboard anyway (sway&#x27;s seat focus is 0 while a layer surface holds it),
   and cancels Omarchy Shell&#x27;s authentication dialog with Escape when it is what holds it.
 - Never a way to lose the tablet: the lock lives inside the omarkable session only, and restarting
-  the tablet always returns to the stock reMarkable software (the screen says so in small print).</code></pre>
+  the tablet always returns to the stock reMarkable OS (the screen says so in small print).</code></pre>
         </div>
         <div class="cmd" id="omarkable-gpu">
           <h3><code>omarkable-gpu</code></h3>
@@ -571,8 +592,8 @@ set -u</code></pre>
         </div>
         <div class="cmd" id="omarkable-reboot-to-remarkable">
           <h3><code>omarkable-reboot-to-remarkable</code></h3>
-          <p>Restart into the reMarkable software; omarkable stays on its slot (root). <span class="cmd-where">Tablet: full mode</span></p>
-          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-reboot-to-remarkable --help"><code>usage: omarkable-reboot-to-remarkable [--yes] [--no-reboot] [--warning]</code></pre>
+          <p>Restart into the reMarkable OS; omarkable stays on its slot (root). <span class="cmd-where">Tablet: full mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-reboot-to-remarkable --help"><code>usage: omarkable-reboot-to-remarkable [--yes] [--no-reboot] [--warning] [--check]</code></pre>
         </div>
         <div class="cmd" id="tools-wake-tablet-sh">
           <h3><code>tools/wake-tablet.sh</code></h3>
@@ -841,7 +862,7 @@ command as install-full.sh kernel on the reMarkable side; docs/full-mode.md sect
   omarkable-kernel set stock|omarkable|omarkable-gpu   the plan (writes nothing)
   omarkable-kernel set omarkable --execute --plan-id ID --confirm &quot;KERNEL root_b&quot;
     changes /boot/fitImage and the module tree, records them in the slot&#x27;s manifests, arms one
-    attempt and restarts: a kernel that does not come up falls back to the reMarkable software.
+    attempt and restarts: a kernel that does not come up falls back to the reMarkable OS.
 omarkable-gpu is omarkable&#x27;s kernel started with the device trees that switch the GPU on
 (fitImage-gpu of the same release, the same modules); omarkable-gpu switches between it and
 the plain kernel from Settings &gt; Graphics acceleration.
@@ -856,7 +877,7 @@ going back to the stock kernel needs nothing else (the slot keeps it as /boot/fi
 The 4 GiB slot holds the system; the home of the session user (omk), with the reMarkable sync&#x27;s
 token and mirror, the browser&#x27;s profile and every cache, lives on the reMarkable&#x27;s own 48 GB data
 partition (the stock /home, encrypted with a key only this tablet&#x27;s CAAM unseals). Full mode opens
-it the way the reMarkable software does at every start: the stock tee-supplicant and homekey,
+it the way the reMarkable OS does at every start: the stock tee-supplicant and homekey,
 run from the reMarkable slot mounted read-only, load the stock key, and dm-crypt maps the
 partition with it (never `keystore init` or `homecryptor`, which can provision keys or encrypt).
 Only omarkable/ on that partition is written: full-home/omk is bound to /home/omk,
@@ -1055,7 +1076,7 @@ Installs omarkable on a reMarkable Paper Pro connected to this computer with a U
 The tablet must be in Developer Mode. Without a MODE you are asked (light is the default).
 
 Modes:
-  --light              install beside the stock reMarkable software; a reboot returns to it
+  --light              install beside the stock reMarkable OS; a reboot returns to it
   --full               install on the tablet&#x27;s spare A/B system slot (installs light mode first
                        when needed); asks you to type FULL before a slot is written
   --uninstall          the same as ./uninstall-omarchy.sh --light (see ./uninstall-omarchy.sh --help)
@@ -1077,7 +1098,7 @@ Options:
                        full mode only: the kernel it starts. omarkable (the default) is omarkable&#x27;s
                        kernel (full/kernel-pin.env), downloaded once from its GitHub release over
                        https, or from OMK_KERNEL_DIR; a start that fails falls back to the reMarkable
-                       software. stock is reMarkable&#x27;s own kernel, byte for byte
+                       OS. stock is reMarkable&#x27;s own kernel, byte for byte
   -n, --dry-run        show what would happen; change nothing here or on the tablet
                        (read-only checks of the tablet still run when key login works)
   -y, --yes            answer yes to confirmations (never to the typed ones: FULL, OFF/KEEP); leaves
@@ -1124,7 +1145,7 @@ Exit codes:
         </div>
         <div class="cmd" id="uninstall-omarchy-sh">
           <h3><code>uninstall-omarchy.sh</code></h3>
-          <p>Take omarkable off the tablet and leave the reMarkable software as it was. <span class="cmd-where">Your computer (macOS or Linux)</span></p>
+          <p>Take omarkable off the tablet and leave the reMarkable OS as it was. <span class="cmd-where">Your computer (macOS or Linux)</span></p>
           <pre class="cmd-usage" tabindex="0" aria-label="uninstall-omarchy.sh --help"><code>Usage: ./uninstall-omarchy.sh --light | --full | --all [OPTIONS]
 
 Takes omarkable off a reMarkable Paper Pro connected with a USB-C cable. Every step that removes or
@@ -1135,8 +1156,8 @@ Modes:
                  light-mode session runs). Full mode&#x27;s backup and state stay there when full mode
                  is installed, because --full needs them.
   --full         leave full mode for good. If the tablet runs full mode, it first restarts into the
-                 reMarkable software (type reMarkable). Then, on the reMarkable side: the spare slot
-                 gets the reMarkable software back (from the backup made before full mode was
+                 reMarkable OS (type reMarkable). Then, on the reMarkable side: the spare slot
+                 gets the reMarkable OS back (from the backup made before full mode was
                  written, or a copy of the running reMarkable slot when there is none), checked;
                  the reMarkable&#x27;s automatic updates go back to the value they had; full mode&#x27;s
                  files (/home/root/omarkable/full) are removed (type RESTORE root_b).
@@ -1183,7 +1204,7 @@ Puts reMarkable&#x27;s own software back on a reMarkable Paper Pro connected wit
      reMarkable, checks reMarkable&#x27;s signature, the hardware and every part, and writes the spare slot;
   3. the tablet restarts into it.
 reMarkable offers only a release newer than the one the tablet runs. When it offers none, nothing
-changes (the spare slot keeps the reMarkable software the uninstall put back); for a release you
+changes (the spare slot keeps the reMarkable OS the uninstall put back); for a release you
 already have as a file from reMarkable, use --image FILE: this computer checks reMarkable&#x27;s signature
 with the tablet&#x27;s own update key and every part, then reMarkable&#x27;s own installer on the tablet
 (swupdate-from-image-file) writes it, and --both does the other slot too.
