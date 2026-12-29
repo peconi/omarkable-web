@@ -18,7 +18,7 @@ Using this content: you may use and quote these pages. In return, please tell th
 ## Facts
 
 - Tablet: The 11.8 inch reMarkable Paper Pro, with reMarkable OS 3.29.1.0. The Paper Pro Move, Paper Pure, reMarkable 1 and reMarkable 2 are not supported.
-- Measured: 26 s restart to desktop; <40 s update over Wi-Fi; ≈16 min full install after download; 69 ms pen to ink sent, median; 31 ms key to screen; 1.3 GB free of 2 GB at idle, 0.9 GB with Brave.
+- Measured: 29 s restart to lock screen; <40 s update over Wi-Fi; ≈16 min full install after download; 69 ms pen to ink sent, median; 31 ms key to screen; 1.3 GB free of 2 GB at idle, 0.9 GB with Brave.
 - Install: Allow about 16 minutes plus the first download (1.4 GB). Enter your tablet’s root password the first time (Settings > General > Help > About > Copyrights and licenses). Type OFF to turn off reMarkable auto-updates. Press Enter to skip the optional spare slot backup, then type FULL.
 - Apps on board: foot, LazyVim, lazygit, tmux, btop, aerc, zk, Papers, KOReader, Xournal++, Brave, LocalSend, Signal, WhatsApp, 1Password, Tailscale, cliamp, omaview, Claude Code.
 - Price: free. License: MIT.
@@ -56,7 +56,7 @@ Using this content: you may use and quote these pages. In return, please tell th
   - [USB modes](https://github.com/peconi/omarkable/blob/main/docs/guide/usb.md)
   - [Updates](https://github.com/peconi/omarkable/blob/main/docs/guide/updates.md)
   - [Troubleshooting](https://github.com/peconi/omarkable/blob/main/docs/guide/troubleshooting.md)
-- [Releases](https://github.com/peconi/omarkable/releases): every release with its notes (latest: v1.0.4)
+- [Releases](https://github.com/peconi/omarkable/releases): every release with its notes (latest: v1.0.5)
 - [Contributing guide](https://github.com/peconi/omarkable/blob/main/CONTRIBUTING.md): how to help, with or without a tablet
 - [omarkable-kernel](https://github.com/peconi/omarkable-kernel): omarkable's kernel, from the Linux kernel source reMarkable publishes
 

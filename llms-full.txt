@@ -6,7 +6,7 @@
 
 Page: Home (https://omarkable.org/)
 
-Version 1.0.4 · Dual boot with the reMarkable OS
+Version 1.0.5 · Dual boot with the reMarkable OS
 
 Omarchy on Paper Pro
 
@@ -16,7 +16,7 @@ Get started [GitHub](https://github.com/peconi/omarkable) [](https://github.com/
 
 - ~16 min One command installs the full system
 
-- 26 s From the restart command to the full desktop
+- 29 s From a restart to the lock screen
 
 - Read Books & PDFs in KOReader
 
@@ -78,7 +78,7 @@ Speed
 
 The screen draws in fast black and white while you type, then cleans up in gray when you pause.
 
-- 26 s Restart to desktop
+- 29 s Restart to lock screen
 
 - <40 s Update over Wi-Fi
 
@@ -192,9 +192,9 @@ First start setup
 
 About 1 min
 
-Restart to the full desktop
+Restart to the lock screen
 
-26 s
+29 s
 
 Update over Wi-Fi
 
@@ -386,9 +386,9 @@ First start setup
 
 About 1 min
 
-Restart to the full desktop
+Restart to the lock screen
 
-26 s
+29 s
 
 Update over Wi-Fi
 
@@ -404,7 +404,7 @@ About 3 to 3.5 min
 
 ### From then on
 
-The tablet starts straight into omarkable. The first time, setup takes about a minute. After that, a restart takes about 26 seconds to reach the full desktop. If omarkable does not start, the tablet goes back to the reMarkable OS by itself and the installer stops with exit code 17. To log in from your computer:
+The tablet starts straight into omarkable. The first time, setup takes about a minute. After that, a restart takes about 29 seconds to reach the lock screen. If omarkable does not start, the tablet goes back to the reMarkable OS by itself and the installer stops with exit code 17. To log in from your computer:
 
 ```
 ssh -i ~/.ssh/omarkable_ed25519 -o HostKeyAlias=omarkable-full -o UserKnownHostsFile=~/.ssh/omarkable_known_hosts root@10.11.99.1
@@ -888,6 +888,9 @@ omarkable-grid: the touch launcher and Settings screen of the omarkable session.
   omarkable-grid palm auto|on omarkable-display's palm rejection changed outside Settings (the
                               reMarkable key, the command line): an open Settings page on General
                               redraws its Palm rejection row; nothing opens, nothing without a resident grid
+  omarkable-grid usbmode      omarkable-usbmode changed the USB mode, Keep or the drive (a terminal,
+                              the automatic return to Network): an open Settings page on USB reads the
+                              status again and redraws; nothing opens, nothing without a resident grid
   omarkable-grid --daemon     stay resident and hidden: the calls above then only show or hide it
 
 Opened by the Apps and Settings buttons and the status items of the bar, Super+Space (apps) and
@@ -1440,8 +1443,10 @@ files need omarkable's kernel v6.12.49-omk3 or later, which has that function bu
 
 Drive and reMarkable files drop the USB network, so each switch arms a timer first (a systemd
 timer, 120 s): unless Keep is tapped in Settings (or `keep` runs), the tablet goes back to Network
-by itself. A switch whose timer cannot be armed is refused. Runs as root; the session user gets
-here through sudo (/etc/sudoers.d/50-omarkable-usbmode). docs/usb.md has the design and tests.
+by itself. A switch whose timer cannot be armed is refused. After every change (these commands or
+the timer) an open Settings > USB page is told to read the status again (`omarkable-grid usbmode`,
+as the session user). Runs as root; the session user gets here through sudo
+(/etc/sudoers.d/50-omarkable-usbmode). docs/usb.md has the design and tests.
 ```
 
 ### `omarkable-tailscale`
