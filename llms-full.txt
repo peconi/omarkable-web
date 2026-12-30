@@ -6,7 +6,7 @@
 
 Page: Home (https://omarkable.org/)
 
-Version 1.0.974 · Dual boot with the reMarkable OS
+Version 1.0.1030 · Dual boot with the reMarkable OS
 
 Omarchy on Paper Pro
 
@@ -827,6 +827,7 @@ session launcher and knows the same update verbs.
   omarkable pin restore            root only: undo the reset while no new PIN is set
   omarkable pin status             is a PIN set, or a reset waiting for a new one?
   omarkable keys list|remove N     the SSH keys that may log in as root (omarkable-keys)
+  omarkable sleep                  sleep now the product's way, also over SSH (Wake on LAN wakes it)
 Root runs the updater directly; the session user through sudo (it asks for the PIN where one is set).
 ```
 
@@ -887,6 +888,10 @@ omarkable-grid: the touch launcher and Settings screen of the omarkable session.
   omarkable-grid goodbye      a blank white page, the front light off, then the session ends (power off)
   omarkable-grid sleep        the sleep screen (the mark with "Sleeping") until `omarkable-grid wake`
                               (omarkable-display shows it before the tablet suspends)
+  omarkable-grid sleep wol [ssh]
+                              the same page with small icons in its top right corner (a dark wake:
+                              the Wake on LAN square, the user icon left of it while SSH is open);
+                              on a page already shown only the corner changes
   omarkable-grid palm auto|on omarkable-display's palm rejection changed outside Settings (the
                               reMarkable key, the command line): an open Settings page on General
                               redraws its Palm rejection row; nothing opens, nothing without a resident grid
@@ -1172,8 +1177,12 @@ omarkable-display: the tablet's display and power settings, live in the running 
                                   sleep after that many idle minutes (full mode)
   omarkable-display wake-net on|off
                                   Wake from the network: Wake-on-WLAN armed for each sleep, so a
-                                  magic packet or an SSH attempt wakes the tablet (full mode; off by
-                                  default, and on by itself while an agent's stay-awake hold is set)
+                                  magic packet wakes the tablet (full mode; off by default, and on by
+                                  itself while an agent's stay-awake hold is set)
+  omarkable-display wake-net-filter magic|any
+                                  what wakes it: magic = only a Wake-on-LAN magic packet (the
+                                  default), any = also any network connection to it (an SSH attempt,
+                                  an app's server); kernels before omk7 always wake on any
   omarkable-display palm auto|on|next
                                   palm rejection: auto = touch pauses while the pen is near (libinput's
                                   own pen and touch arbitration), on = touch off (pen and keys only);
@@ -1185,9 +1194,24 @@ omarkable-display: the tablet's display and power settings, live in the running 
                                   that many seconds, for tests) with the front light back at its level and
                                   the lock screen up; left alone at the lock for 30 s it sleeps again
   omarkable-display power-key     the power key: lock and sleep at once in full mode (a held tablet
-                                  too), else the lock screen
+                                  too), else the lock screen; nothing while the system goes down (a
+                                  long press powers off)
   omarkable-display lock-idle     the lock screen after a wake had no input for 30 s: sleep again
                                   (swayidle runs it; nothing while unlocked or held awake)
+  omarkable-display folio         the folio closed: sleep, whatever app holds a wake lock (only an
+                                  agent's stay-awake hold keeps it awake)
+  omarkable-display idle-resume   input after an idle sleep waited for an app's wake lock: the normal
+                                  idle timer again (swayidle runs it)
+  omarkable-display wake          during a dark wake (the network woke it: the page still says Sleeping,
+                                  with the Wake on LAN square in its top right corner and a user icon
+                                  left of it while an SSH session is open; the light stays off, no lock):
+                                  the normal wake, light back and the lock (the folio opening does it, and
+                                  the power key); a dark wake with no SSH session or agent hold for 30 s
+                                  clears the icons and sleeps again
+  omarkable-display sleep-now     sleep at once the product's way, held or not (`omarkable sleep` over SSH)
+Wake locks: the power key, the folio and `omarkable sleep` always sleep (the owner asked; no app's wake
+lock stops them). Idle sleep (auto-sleep, the lock screen's 30 s) waits for an app's kernel wake lock
+(a download) only until that lock is APP_LOCK_CAP_S (10 min) old, then sleeps anyway.
   omarkable-display orient landscape|portrait|landscape-flipped|portrait-flipped|sensor
                                   act as if the motion sensor reported this (tests); sensor = the
                                   real sensor again
