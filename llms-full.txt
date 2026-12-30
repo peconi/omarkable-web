@@ -6,7 +6,7 @@
 
 Page: Home (https://omarkable.org/)
 
-Version 1.0.938 · Dual boot with the reMarkable OS
+Version 1.0.974 · Dual boot with the reMarkable OS
 
 Omarchy on Paper Pro
 
@@ -884,8 +884,8 @@ omarkable-grid: the touch launcher and Settings screen of the omarkable session.
   omarkable-grid wifi         Settings, opened on the Network tab
   omarkable-grid bluetooth    Settings, opened on the Bluetooth tab
   omarkable-grid power        Settings, opened on the Display & power tab (the battery status item)
-  omarkable-grid goodbye      the lock screen artwork, then the session ends (power off)
-  omarkable-grid sleep        the sleep screen (the lock screen artwork) until `omarkable-grid wake`
+  omarkable-grid goodbye      a blank white page, the front light off, then the session ends (power off)
+  omarkable-grid sleep        the sleep screen (the mark with "Sleeping") until `omarkable-grid wake`
                               (omarkable-display shows it before the tablet suspends)
   omarkable-grid palm auto|on omarkable-display's palm rejection changed outside Settings (the
                               reMarkable key, the command line): an open Settings page on General
@@ -1052,6 +1052,7 @@ bar or with Super+Ctrl+K.
 
   omarkable-osk [toggle]   show it, or hide it when it is shown (starts it first when needed)
   omarkable-osk show|hide  show or hide it
+  omarkable-osk state      print shown or hidden
   omarkable-osk start      start it hidden
 ```
 
@@ -1178,10 +1179,15 @@ omarkable-display: the tablet's display and power settings, live in the running 
                                   own pen and touch arbitration), on = touch off (pen and keys only);
                                   next switches between them (the reMarkable key, tapped alone) and
                                   shows an Omarchy notification "Palm rejection: Auto" or "... On"
-  omarkable-display sleep [SECS]  sleep now: the sleep screen, then suspend to RAM (full mode); wakes
-                                  on the power key and on opening the folio (SECS: also on the RTC
-                                  alarm after that many seconds, for tests)
-  omarkable-display power-key     the power key: sleep in full mode, else the lock screen
+  omarkable-display sleep [SECS]  sleep now (full mode): the PIN lock, the sleep screen (the mark with
+                                  "Sleeping" under it), the front light off, then suspend to RAM; wakes on
+                                  the power key and on opening the folio (SECS: also on the RTC alarm after
+                                  that many seconds, for tests) with the front light back at its level and
+                                  the lock screen up; left alone at the lock for 30 s it sleeps again
+  omarkable-display power-key     the power key: lock and sleep at once in full mode (a held tablet
+                                  too), else the lock screen
+  omarkable-display lock-idle     the lock screen after a wake had no input for 30 s: sleep again
+                                  (swayidle runs it; nothing while unlocked or held awake)
   omarkable-display orient landscape|portrait|landscape-flipped|portrait-flipped|sensor
                                   act as if the motion sensor reported this (tests); sensor = the
                                   real sensor again
@@ -1309,19 +1315,29 @@ omarkable-gpu: Graphics acceleration in full mode (Settings > Display & power).
   omarkable-gpu renderer      pixman or gles2: what the full-mode session starts sway with
                               (read by /usr/lib/omarkable/full/session before each start)
   omarkable-gpu on|off        switch, in a terminal: on = the omarkable-gpu kernel (omarkable's
-                              kernel with the device trees that switch the Vivante GPU on), off =
-                              the plain omarkable kernel. It shows omarkable-kernel's plan, asks
+                              kernel with the device trees that switch the Vivante GPU on) and sway
+                              drawing with the GPU (GLES2); off = the plain omarkable kernel and
+                              software rendering (pixman). It shows omarkable-kernel's dry run, asks
                               for the typed phrase KERNEL root_b, and restarts the tablet; that
-                              start gets one attempt, a failure falls back to the reMarkable.
+                              start gets one attempt, a failure falls back to the reMarkable OS.
+  omarkable-gpu check on|off  can it switch now? one JSON object for Settings: {"ok": true} or
+                              {"ok": false, "reason": "..."} in plain words (exit 0 or 3)
+  omarkable-gpu switch on|off --yes
+                              the same switch without a terminal (Settings' own confirm screen,
+                              through omarkable-settings-root as root): the dry run, its own plan
+                              id, then the execute in a unit of its own outside the session, so
+                              the restart cannot cut it short; plan ids and phrases stay inside
 
 The GPU needs a kernel switch and a restart because only the device tree a kernel is started
 with can enable it (docs/full-mode.md section 14). Light mode keeps reMarkable's kernel, so it
-has no GPU. Which renderer the session uses with the GPU on: OMK_RENDERER in
-/var/lib/omarkable/state/session.conf (auto, pixman or gles2). auto means pixman: the panel bridge
-reads every frame back into shared memory, and with the GLES2 renderer on etnaviv that readback
-made each update 2.6 times slower and cost sway 44 % more CPU (docs/hardware.md, GPU rows).
+has no GPU. Settings and this command take the same path, and the renderer follows the kernel:
+OMK_RENDERER in /var/lib/omarkable/state/session.conf is auto by default, which is gles2 (sway on
+the GPU, the configuration docs/hardware.md section 2.3 measured: 79 against 31 ms per key, +44 %
+sway CPU, +12 % power) while the omarkable-gpu kernel's etnaviv render node is there, and pixman
+otherwise. OMK_RENDERER=pixman keeps software rendering on the GPU kernel (on then refuses, saying
+so). A session that fails to start on gles2 leaves /run/omarkable/gpu-renderer-failed, and the
+next start (until the next boot) is pixman. Omarchy Shell stays on Qt Quick's software renderer.
 MIT License, part of omarkable (https://github.com/peconi/omarkable).
-set -u
 ```
 
 ### `omarkable-reboot`
@@ -1702,7 +1718,8 @@ The reMarkable cloud: pair, sync, upload. Tablet: full and light mode
 
 ```
 usage: omarkable-rmsync [-h] [--version]
-                        {pair,unpair,status,auto,background,ls,get,put,sync,new,append-page,add-layer,rename,move,mkdir,edit,write-back,restore,backups,tui,open} ...
+                        {pair,unpair,status,auto,background,ls,get,put,sync,new,append-page,add-layer,rename,move,mkdir,edit,write-back,restore,backups,tui,open}
+                        ...
 
 the reMarkable cloud on omarkable
 
