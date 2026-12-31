@@ -599,6 +599,10 @@
     {
       "path": "rootfs/bin/omarkable-weather",
       "reason": "internal: the status bar's weather line"
+    },
+    {
+      "path": "rootfs/bin/omarkable-wvkbd-pkg",
+      "reason": "root-only: the update's apply step and setup-chroot.sh run it (the prebuilt on-screen keyboard, packages/wvkbd-omarkable/README.md)"
     }
   ]
 }
