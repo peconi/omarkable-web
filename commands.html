@@ -125,7 +125,7 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="everyday-title">Everyday</h2>
-        <p>12 commands.</p>
+        <p>13 commands.</p>
       </div>
       <div class="cmd-list">
         <div class="cmd" id="omarkable">
@@ -352,9 +352,20 @@ colors, GTK selection colors, lock screen, app grid, bar accent) follow from
 bar or with Super+Ctrl+K.
 
   omarkable-osk [toggle]   show it, or hide it when it is shown (starts it first when needed)
-  omarkable-osk show|hide  show or hide it
+  omarkable-osk show|hide  show or hide it (show --overlay: over the window, with osk-overlay)
   omarkable-osk state      print shown or hidden
-  omarkable-osk start      start it hidden</code></pre>
+  omarkable-osk start      start it hidden
+  omarkable-osk restart    start it again with the current switches (shown again if it was shown)
+  omarkable-osk keys       bind or unbind the shortcut row&#x27;s keys in sway (sway&#x27;s exec_always)</code></pre>
+        </div>
+        <div class="cmd" id="omarkable-key">
+          <h3><code>omarkable-key</code></h3>
+          <p>The on-screen keyboard&#x27;s shortcut keys (Undo, Redo, Copy, Paste, Cut, Select all) as the focused app&#x27;s chord. <span class="cmd-where">Tablet: full and light mode</span></p>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-key --help"><code>omarkable-key: the on-screen keyboard&#x27;s shortcut keys (Undo, Redo, Copy, Paste, Cut, Select all,
+Hide), sent as the chord the focused app understands. sway runs it for the shortcut row&#x27;s keys while
+the developer switch osk-shortcuts is on (omarkable-osk keys binds them).
+
+  omarkable-key undo|redo|copy|paste|cut|selectall|hide</code></pre>
         </div>
         <div class="cmd" id="omarkable-screenshot">
           <h3><code>omarkable-screenshot</code></h3>
@@ -474,6 +485,12 @@ lines and exit 0); 2 usage; 3 refused (the target is the reMarkable OS&#x27;s ow
                                   what wakes it: magic = only a Wake-on-LAN magic packet (the
                                   default), any = also any network connection to it (an SSH attempt,
                                   an app&#x27;s server); kernels before omk7 always wake on any
+  omarkable-display feature [list] | feature on|off NAME
+                                  developer switches (OMK_FEAT_&lt;NAME&gt; in session.conf; no line = off),
+                                  each turned on alone to be measured: direct-ink = the pen&#x27;s own
+                                  reports draw provisional ink in Xournal++&#x27;s page; slumber = suspend
+                                  on a still reading page (docs/slumber.md). New installs start with
+                                  draw-once, flash-on-view, direct-ink and the six osk-* on
   omarkable-display palm auto|on|next
                                   palm rejection: auto = touch pauses while the pen is near (libinput&#x27;s
                                   own pen and touch arbitration), on = touch off (pen and keys only);
@@ -546,7 +563,7 @@ How each part works (docs/rootfs.md &quot;Display and power settings&quot;):
         <div class="cmd" id="omarkable-refresh">
           <h3><code>omarkable-refresh</code></h3>
           <p>A full refresh now, or the panel&#x27;s refresh policy. <span class="cmd-where">Tablet: full and light mode</span></p>
-          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-refresh --help"><code>usage: omarkable-refresh [full|clean|cycle|auto|fast|quality]</code></pre>
+          <pre class="cmd-usage" tabindex="0" aria-label="omarkable-refresh --help"><code>usage: omarkable-refresh [full|clean|cycle|auto|fast|quality|batch [MS|end]]</code></pre>
         </div>
         <div class="cmd" id="omarkable-power">
           <h3><code>omarkable-power</code></h3>
@@ -601,6 +618,8 @@ the checks and the feedback, and the switch only logged. Docs: docs/guide/keyboa
   ~/.local/state/omarkable/lock-dnd survives a crash, so a later unlock still restores it); (4) every
   2 s closes what took the keyboard anyway (sway&#x27;s seat focus is 0 while a layer surface holds it),
   and cancels Omarchy Shell&#x27;s authentication dialog with Escape when it is what holds it.
+- The on-screen keyboard (wvkbd, a layer surface too) goes away while a PIN is asked and comes back after
+  the right PIN when it was up before (osk_off below); a passphrase lock keeps it.
 - Never a way to lose the tablet: the lock lives inside the omarkable session only, and restarting
   the tablet always returns to the stock reMarkable OS (the screen says so in small print).</code></pre>
         </div>
@@ -663,13 +682,18 @@ connection attempt to the tablet&#x27;s SSH port (reMarkable&#x27;s Wi-Fi driver
 frame), from this computer or, with --via HOST, from HOST over ssh (a computer on the tablet&#x27;s
 network, for example the Mac mini: `--via macmini`). Only `ssh HOST python3 -` runs there; the
 sender is tools/wake-tablet.py, fed on stdin. --wait SECS then waits until the tablet&#x27;s SSH port
-answers (exit 1 if it does not).
+answers (exit 1 if it does not), at IP=, at the address the sending host&#x27;s neighbor table holds for
+the MAC and at NAME (mDNS), so a tablet the router gave another address is still found.
+
+A plain ssh never wakes a sleeping tablet: omarkable&#x27;s kernel wakes only for a magic packet (Wakes on:
+Magic packet, the default), and a network wake goes back to sleep after 30 s with no SSH session.
+A check of a sleeping tablet is `tools/wake-tablet.sh --wait 30`, then ssh to the address it printed.
 
 The tablet&#x27;s Wi-Fi MAC and IP come from a private config outside the repository, never from the
 command line and never committed (the MAC identifies one tablet):
   ${OMK_WAKE_CONF:-$HOME/.config/omarkable/wake.conf}, mode 600, lines KEY=value:
   MAC (required), IP, VIA (default sending host), BROADCAST (default 255.255.255.255),
-  PORT (default 9), SSH_PORT (default 22).
+  PORT (default 9), SSH_PORT (default 22), NAME (default omarkable.local; NAME=none for no lookup).
 --setup TABLET_SSH_HOST writes it: reads the address and IP of the tablet&#x27;s Wi-Fi interface over
 ssh while the tablet is awake, and saves them without printing them.
 
