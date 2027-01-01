@@ -6,7 +6,7 @@
 
 Page: Home (https://omarkable.org/)
 
-[Version 1.0.1290](https://omarkable.org/releases.html) · Dual boot with the reMarkable OS
+[Version 1.0.1328](https://omarkable.org/releases.html) · Dual boot with the reMarkable OS
 
 Omarchy on Paper Pro
 
@@ -1189,11 +1189,12 @@ omarkable-display: the tablet's display and power settings, live in the running 
                                   always shown) and the front light (off by default)
   omarkable-display autosleep 5|15|30|45|60|off   (off = never)
                                   sleep after that many idle minutes (full mode)
-  omarkable-display wake-net on|off
+  omarkable-display wake-net on|off [--json]
                                   Wake from the network: Wake-on-WLAN armed for each sleep, so a
                                   magic packet wakes the tablet (full mode; off by default, and on by
-                                  itself while an agent's stay-awake hold is set)
-  omarkable-display wake-net-filter magic|any
+                                  itself while an agent's stay-awake hold is set); says one line,
+                                  --json prints the status instead
+  omarkable-display wake-net-filter magic|any [--json]
                                   what wakes it: magic = only a Wake-on-LAN magic packet (the
                                   default), any = also any network connection to it (an SSH attempt,
                                   an app's server); kernels before omk7 always wake on any
@@ -1356,6 +1357,11 @@ omarkable-lock: lock the desktop until the PIN (or passphrase) is entered, on th
   the right PIN when it was up before (osk_off below); a passphrase lock keeps it.
 - Never a way to lose the tablet: the lock lives inside the omarkable session only, and restarting
   the tablet always returns to the stock reMarkable OS (the screen says so in small print).
+- Full mode on a reMarkable OS with a passcode (3.30): while omarkable-storage's state says the data
+  partition asks for it (OMK_STORAGE_ASK=passcode), the first window is the passcode pad
+  (omarkable-firstrun-ui passcode, under the same guard and sway mode), once per start; then the PIN
+  lock as usual. `omarkable-lock --passcode` (omarkable-firstrun, before the wizard): nothing unless
+  the pad is needed; before the first run the pad alone.
 ```
 
 ### `omarkable-gpu`
@@ -1743,7 +1749,14 @@ data-apps.txt (Codex and 1Password, too large for the slot).
   omarkable-storage apps              move the app directories of data-apps.txt that are still in
                                       the slot to the data partition (plan; then --execute
                                       --plan-id ID --confirm "APPS root_b")
-  omarkable-storage retry             forget an earlier failed unlock and try again
+  omarkable-storage retry             forget an earlier failed unlock (and the wrong passcodes
+                                      counted here) and try again
+  omarkable-storage unlock            open the data partition with the reMarkable's passcode, when
+                                      the reMarkable asks for it (read from the terminal without
+                                      echo, or one line on stdin; never an argument), then move the
+                                      desktop from its temporary home to the real one; at most 3
+                                      wrong passcodes, then it asks for retry (the reMarkable locks
+                                      after 7). Exit 6 wrong passcode (and a line left=N), 7 too many
   omarkable-storage bar               one short warning for the bar (empty when all is well)
   omarkable-storage boot | shutdown   omarkable-storage.service (at start and at shutdown)
   omarkable-storage ensure-home       the session's last check before it starts the desktop
@@ -1781,8 +1794,7 @@ The reMarkable cloud: pair, sync, upload. Tablet: full and light mode
 
 ```
 usage: omarkable-rmsync [-h] [--version]
-                        {pair,unpair,status,auto,background,ls,get,put,sync,new,append-page,add-layer,rename,move,mkdir,edit,write-back,restore,backups,tui,open}
-                        ...
+                        {pair,unpair,status,auto,background,ls,get,put,sync,new,append-page,add-layer,rename,move,mkdir,edit,write-back,restore,backups,tui,open} ...
 
 the reMarkable cloud on omarkable
 
@@ -1974,7 +1986,7 @@ Options:
                        it is how you get root on the tablet, e.g. to reset a forgotten PIN
   --wait SECONDS       how long to wait for the tablet to appear (default 180; 0 = check once), and
                        in full mode for the restart (default 420)
-  --allow-untested-os  continue on a reMarkable OS version omarkable was not tested on
+  --allow-untested-os  answer yes to the untested reMarkable OS question (Enter or --yes do too)
   -v, --verbose        print more detail
   -h, --help           show this help
 
@@ -1990,10 +2002,11 @@ Exit codes:
   4  tablet not reachable          13  you said no (or a confirmation had no answer)
   5  SSH login or key problem      14  this copy has no full mode
   6  not a reMarkable Paper Pro    15  uninstall failed or was partial
-  7  untested reMarkable OS        16  the tablet has no internet connection
+  7  unsupported reMarkable OS     16  the tablet has no internet connection
   8  not enough free space         17  full mode did not start (see docs/recovery.md)
                                    18  the tablet runs the other system for this command
                                    19  the SSH key file is not on this computer
+                                   20  full mode is too large for its slot (remove packages)
                                   130  interrupted (Ctrl-C)
 ```
 
