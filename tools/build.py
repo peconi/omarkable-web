@@ -10,8 +10,8 @@
 - Builds modes.html, install.html and guide.html in the home page's wrapper: its <head> (title, description and
   URLs changed), its header (the section links point back home, the page links stay), its footer and lightbox,
   read from the built index.html at build time, so the pages can never drift from the home page. modes.html is
-  the MODES_PAGE table, checked against the product repo's docs/modes.json (../repo, or --repo PATH): a row the
-  product does not prove yet must carry the "not yet verified" mark. install.html and guide.html wrap
+  the MODES_PAGE table, checked against the product's docs/modes.json (product_repo(): the public product's clone,
+  or --repo PATH): a row the product does not prove yet must carry the "not yet verified" mark. install.html and guide.html wrap
   install.src.html and guide.src.html; commands.html wraps commands.src.html, its command list drawn from
   data/commands.json, a copy of the product's docs/commands.json that the build compares with the product's.
 - Writes assets/favicon.svg from the mark.
@@ -20,6 +20,10 @@
   the public export included, keeps the committed sitemap.xml's dates), llms.txt and llms-full.txt (the pages as
   Markdown), and 404.html in the home page's wrapper; the front page's schema.org JSON-LD comes from jsonld_html().
 - Fills {{RELEASE}}, the hero pill's "Version 1.0.1", from the product's latest release (latest_release()).
+- The product it reads is the PUBLIC product, the one the site documents: a clean clone of GitHub peconi/omarkable
+  at ~/src/omarkable-public/omarkable (PUBLIC_PRODUCT; OMK_WEB_PRODUCT names another), which must sit on the
+  RELEASE_PIN tag, or the build stops and says how to fix it; --repo PATH takes any checkout as it is (../repo,
+  the development product, previews the next release's commands page).
 - --check: exits 1 if a generated file would change (for a pre-commit check), or if a built page names an older
   release than the latest one (a stale site).
 - The Lab (assets/js/look.js, assets/css/look.css) is public and loads from every page's head. The dev-only Lab is
@@ -38,14 +42,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.abspath(os.path.join(HERE, ".."))
 REPO_URL = "https://github.com/peconi/omarkable"
 SITE = "https://omarkable.org/"
-REPO = os.path.join(WEB, "..", "repo")     # the product repository (--repo PATH)
+# The product the site documents: the PUBLIC product, a clean clone of GitHub peconi/omarkable's main at
+# PUBLIC_PRODUCT, fast-forwarded after every release (AGENTS.md, After a product release). OMK_WEB_PRODUCT names
+# another clone; either must sit on the RELEASE_PIN tag (product_repo()). Never the development checkout by default:
+# its docs run ahead of the release, so --check would fail on work that is not released.
+PUBLIC_PRODUCT = os.path.join(os.path.expanduser("~"), "src", "omarkable-public", "omarkable")
+REPO = PUBLIC_PRODUCT                       # the product checkout this build reads, set by main() (product_repo())
 
 # The product's latest public release, shown in the hero's pill as "Version 1.0.1" (the tag without its v).
 # Read at build time from GitHub (gh api), else from the highest v* tag on the product checkout's 'public'
 # remote, else this pin (with a warning). Keep the pin at the newest release. assets/js/release.js asks GitHub
 # once per page load and shows a newer number in place when a release came out after the last rebuild.
 RELEASE_API = "repos/peconi/omarkable/releases/latest"
-RELEASE_PIN = "v1.0.1258"
+RELEASE_PIN = "v1.0.1290"
 RELEASE = None                              # set by main()
 
 LIGHT = '<span class="mode-tag">Light mode</span>'
@@ -1482,7 +1491,7 @@ def releases_slots():
 # ---------------------------------------------------------------- the commands page
 # commands.html is commands.src.html with the COMMANDS_TOC and COMMANDS_SECTIONS slots drawn from data/commands.json,
 # a byte-identical copy of the product's docs/commands.json (tools/render-commands.py there, from each command's own
-# --help). The build stops when the product's copy (../repo or --repo PATH) differs; a product checkout without one
+# --help). The build stops when the product's copy (product_repo()) differs; a product checkout without one
 # (older than the command reference) is only noted, so the site still builds.
 COMMANDS_JSON = os.path.join(WEB, "data", "commands.json")
 
@@ -1990,9 +1999,19 @@ def built_release(path):
     return m.group(1) if m else None
 
 
+def release_remote(repo):
+    """The remote of the product checkout REPO that holds the public release tags: 'public' (the development checkout's
+    remote of the public repository), else 'origin' when it is the public repository (the public product's clone), else
+    None (a private origin's tags are never read: they name builds that are not released)."""
+    if git_out(repo, "remote", "get-url", "public"):
+        return "public"
+    url = (git_out(repo, "remote", "get-url", "origin") or "").rstrip("/")
+    return "origin" if url in (REPO_URL, REPO_URL + ".git") else None
+
+
 def latest_release(repo):
     """The product's latest release without its v: GitHub's latest release (gh), else the highest v* tag of
-    `git ls-remote --tags public` in the product checkout, else RELEASE_PIN (never lower than what index.html
+    `git ls-remote --tags REMOTE` in the product checkout (release_remote()), else RELEASE_PIN (never lower than what index.html
     already shows, so an offline build does not step the site back), with a warning."""
     try:
         r = subprocess.run(["gh", "api", RELEASE_API, "--jq", ".tag_name"], capture_output=True, text=True, timeout=20)
@@ -2000,11 +2019,12 @@ def latest_release(repo):
             return r.stdout.strip().lstrip("v")
     except (OSError, subprocess.TimeoutExpired):
         pass
+    remote = release_remote(repo)
     try:
-        r = subprocess.run(["git", "-C", repo, "ls-remote", "--tags", "public"], capture_output=True, text=True, timeout=30)
-        tags = [ln.split("refs/tags/", 1)[1] for ln in r.stdout.splitlines() if "\trefs/tags/v" in ln and not ln.endswith("^{}")]
+        r = subprocess.run(["git", "-C", repo, "ls-remote", "--tags", remote], capture_output=True, text=True, timeout=30) if remote else None
+        tags = [ln.split("refs/tags/", 1)[1] for ln in r.stdout.splitlines() if "\trefs/tags/v" in ln and not ln.endswith("^{}")] if r else []
         tags = [t for t in tags if version_key(t)]
-        if r.returncode == 0 and tags:
+        if r and r.returncode == 0 and tags:
             return max(tags, key=version_key).lstrip("v")
     except (OSError, subprocess.TimeoutExpired):
         pass
@@ -2012,15 +2032,62 @@ def latest_release(repo):
     shown = built_release(os.path.join(WEB, "index.html"))
     if version_key(shown) and version_key(shown) > version_key(pin):
         pin = shown
-    print(f"build: warning: could not read the latest release (gh api, git ls-remote public); using {pin}", file=sys.stderr)
+    print(f"build: warning: could not read the latest release (gh api, git ls-remote of the public remote); using {pin}", file=sys.stderr)
     return pin
+
+
+def git_out(path, *args):
+    """git -C PATH ARGS: its output without the newline, or None when git fails."""
+    try:
+        r = subprocess.run(["git", "-C", path, *args], capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def public_product_problem(path):
+    """Why PATH is not a clean clone of the public product on the RELEASE_PIN tag, or None when it is."""
+    ff = f"git -C {path} pull --ff-only"
+    if not os.path.exists(os.path.join(path, ".git")):
+        return (f"the public product is missing: {path} is not a git checkout. Clone it: git clone {REPO_URL} {path} "
+                f"(or name a clone with OMK_WEB_PRODUCT, or any checkout with --repo PATH)")
+    head = git_out(path, "rev-parse", "-q", "--verify", "HEAD^{commit}")
+    pin = git_out(path, "rev-parse", "-q", "--verify", f"refs/tags/{RELEASE_PIN}^{{commit}}")
+    at = git_out(path, "describe", "--tags", "--always", "HEAD") or head
+    if not pin:
+        return (f"{path} is at {at} and has no tag {RELEASE_PIN} (RELEASE_PIN): a clone older than that release "
+                f"(fast-forward it: {ff}) or not a clone of {REPO_URL}")
+    if head != pin:
+        if head and git_out(path, "merge-base", "--is-ancestor", pin, head) is not None:
+            return (f"{path} is at {at}, past RELEASE_PIN {RELEASE_PIN}: the product released again; set RELEASE_PIN in "
+                    f"tools/build.py to its tag and copy its docs/commands.json to data/commands.json (AGENTS.md, After a product release)")
+        return f"{path} is at {at}, not on RELEASE_PIN {RELEASE_PIN}: fast-forward it: {ff}"
+    if git_out(path, "status", "--porcelain", "--untracked-files=no"):
+        return f"{path} has local changes: it must be a clean clone of {REPO_URL} (git -C {path} checkout -- ., or clone it again)"
+    return None
+
+
+def product_repo(argv=None, env=None):
+    """The product checkout the build reads (docs/commands.json, docs/modes.json, the uninstaller note): --repo PATH
+    as given, else $OMK_WEB_PRODUCT, else PUBLIC_PRODUCT; the last two must be a clean clone on RELEASE_PIN."""
+    argv = sys.argv if argv is None else argv
+    env = os.environ if env is None else env
+    if "--repo" in argv:
+        i = argv.index("--repo")
+        if i + 1 >= len(argv):
+            sys.exit("build: --repo needs a path")
+        return argv[i + 1]
+    path = env.get("OMK_WEB_PRODUCT") or PUBLIC_PRODUCT
+    why = public_product_problem(path)
+    if why:
+        sys.exit(f"build: {why}")
+    return path
 
 
 def main():
     check = "--check" in sys.argv
     global REPO
-    if "--repo" in sys.argv:
-        REPO = sys.argv[sys.argv.index("--repo") + 1]
+    REPO = product_repo()
     repo = REPO
     global RELEASE, LAB
     LAB = lab_mode()

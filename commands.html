@@ -501,14 +501,16 @@ lines and exit 0); 2 usage; 3 refused (the target is the reMarkable OS&#x27;s ow
                                   shows an Omarchy notification &quot;Palm rejection: Auto&quot; or &quot;... On&quot;
   omarkable-display sleep [SECS]  sleep now (full mode): the PIN lock, the sleep screen (the mark with
                                   &quot;Sleeping&quot; under it), the front light off, then suspend to RAM; wakes on
-                                  the power key and on opening the folio (SECS: also on the RTC alarm after
-                                  that many seconds, for tests) with the front light back at its level and
-                                  the lock screen up; left alone at the lock for 30 s it sleeps again.
-                                  The command answers after the wake (it waits up to SECS + 300 s,
-                                  at least 900 s). SECS during a dark wake: that wake ends and the
-                                  tablet sleeps again with the alarm (the answer comes after that wake;
-                                  the power key or the folio first: an error); while a sleep is on its
-                                  way: an error
+                                  the power key and on opening the folio with the front light back at
+                                  its level and the lock screen up; left alone at the lock for 30 s it
+                                  sleeps again. SECS (tests): also the RTC alarm after that many
+                                  seconds, a dark wake: the page stays Sleeping, the light off, no lock
+                                  drawn; the command answers then (it waits up to SECS + 300 s, at
+                                  least 900 s), the tablet stays awake while an SSH session or an
+                                  agent&#x27;s hold keeps it, then sleeps again. SECS during a dark wake:
+                                  that wake ends and the tablet sleeps again with the alarm (the answer
+                                  comes at that wake; the power key or the folio first: an error);
+                                  while a sleep is on its way: an error
   omarkable-display power-key     the power key: lock and sleep at once in full mode (a held tablet
                                   too), else the lock screen; nothing while the system goes down (a
                                   long press powers off)
@@ -518,9 +520,10 @@ lines and exit 0); 2 usage; 3 refused (the target is the reMarkable OS&#x27;s ow
                                   agent&#x27;s stay-awake hold keeps it awake)
   omarkable-display idle-resume   input after an idle sleep waited for an app&#x27;s wake lock: the normal
                                   idle timer again (swayidle runs it)
-  omarkable-display wake          during a dark wake (the network woke it: the page still says Sleeping,
-                                  with the Wake on LAN square in its top right corner and a user icon
-                                  left of it while an SSH session is open; the light stays off, no lock):
+  omarkable-display wake          during a dark wake (the network, a charger or a test alarm woke it: the
+                                  page still says Sleeping, with the Wake on LAN square in its top right
+                                  corner for the network and a user icon while an SSH session is open;
+                                  the light stays off, no lock):
                                   the normal wake, light back and the lock (the folio opening does it, and
                                   the power key); a dark wake with no SSH session or agent hold for 30 s
                                   clears the icons and sleeps again

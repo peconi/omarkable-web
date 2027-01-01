@@ -39,7 +39,8 @@ Open http://localhost:8000/. Press T to go through Color Light, Color Dark, Pape
 
 - Change markup in `index.src.html`, `install.src.html` or `guide.src.html` and the words in the `COPY`, `SHOW`,
   `DECKS`, `FAQ` and `MODES_HOME` tables of `tools/build.py`, then run `python3 tools/build.py`. It fills the slots,
-  builds `modes.html` from `MODES_PAGE` (checked against `../repo/docs/modes.json`), wraps the pages in the home page's
+  builds `modes.html` from `MODES_PAGE` (checked against the public product's `docs/modes.json`, a clone of
+  github.com/peconi/omarkable at `~/src/omarkable-public/omarkable` on the release `tools/build.py` pins), wraps the pages in the home page's
   head, header and footer, and writes the favicon. `python3 tools/build.py --check` exits 1 when a page is out of date.
 - New tablet captures: `tools/capture-site-shots.sh` (or `--only NAME,NAME`) takes every picture fresh on the tablet in
   full mode, through the tablet lock, with demo content only, and puts the owner's session back afterwards. Look at
