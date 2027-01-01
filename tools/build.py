@@ -45,7 +45,7 @@ REPO = os.path.join(WEB, "..", "repo")     # the product repository (--repo PATH
 # remote, else this pin (with a warning). Keep the pin at the newest release. assets/js/release.js asks GitHub
 # once per page load and shows a newer number in place when a release came out after the last rebuild.
 RELEASE_API = "repos/peconi/omarkable/releases/latest"
-RELEASE_PIN = "v1.0.1215"
+RELEASE_PIN = "v1.0.1258"
 RELEASE = None                              # set by main()
 
 LIGHT = '<span class="mode-tag">Light mode</span>'
@@ -106,8 +106,9 @@ FAQ = [
      "Sync them to the reMarkable cloud before you turn on Developer Mode: it erases the tablet once. omarkable never opens "
      "the notebooks on your tablet."),
     ("Do I need the Type Folio?",
-     "No. Navigate with the pen or a finger, and the on-screen keyboard comes up when you tap a text field. The Type Folio "
-     "adds Mac or PC shortcuts."),
+     "No. You can navigate with the pen or a finger, and the on-screen keyboard comes up when you tap a text field. "
+     "The Type Folio (or an external keyboard, USB or Bluetooth) just makes things easier. Omarchy is a "
+     "keyboard-first Linux desktop, and it’s much faster to use this way."),
     ("Does it replace the reMarkable OS?",
      "No. omarkable is dual boot: the reMarkable OS stays on the tablet and works as usual. Choose Go to reMarkable in the "
      "menu and the tablet restarts into it in about a minute. If omarkable ever fails to start, the tablet returns to "
@@ -325,8 +326,9 @@ DECKS = {
          "rejection, time zone, PIN, power, and switching to the reMarkable OS.", "General options in Settings."),
         ("settings", "The Display & power tab shows controls for screen refresh, color, rotation, the folio keyboard, "
          "interface size, menu text, and power profiles.", "Display and power in Settings."),
-        ("settings-display-2", "The lower part of Display & power shows power profiles, auto-sleep intervals from 5 to 60 "
-         "minutes, a Never option, front light, and graphics acceleration.", "Power profiles and auto-sleep."),
+        ("settings-display-2", "The lower part of Display & power shows auto-sleep intervals from 5 to 60 minutes and a Never "
+         "option, when to charge the Marker, charging in full or to a limit, overnight charging, front light, and graphics "
+         "acceleration.", "Auto-sleep and charging."),
         ("settings-network", "The Network tab shows the demo network connected, Wake on LAN turned on, two printers found, "
          "and saved and nearby Wi-Fi networks.", "Wi-Fi networks in Settings."),
         ("settings-bluetooth", "The Bluetooth tab shows Bluetooth turned on, no paired devices, and a Scan button.",
@@ -654,13 +656,13 @@ DECKS.update({
         ("rel-osk-koreader", "KOReader showing chapter 1 of Pride and Prejudice across the whole screen, with the keyboard "
          "lying over the bottom of the page.", "Over the page in KOReader."),
         ("rel-osk-portrait", "The tablet upright: the terminal above and the keyboard below, with a top row of Esc, Tab, "
-         "Undo, Redo, Copy, Paste, All, the arrows and Hide.", "Upright, with the shortcut row."),
+         "Undo, Redo, Copy, Paste, All, the arrows and Hide.", "The new keyboard, upright."),
     ]),
     "REL_1205_BATT": ("omarkable 1.0.1205, Battery care", [
         ("rel-charging", "Settings, Display and power: Charge the Marker when it is below 60 %, Only if the tablet is "
          "above 25 %, Charging Full or Limit, Limit to 80 % or 90 %, and Overnight Off or On.", "Battery care in Settings."),
         ("rel-pen-holder", "The battery panel over the Great Wave: the tablet at 86 % and charging, the power profiles, "
-         "and the Marker at 98 %, in its holder and not charging.", "The Marker, in its holder."),
+         "and the Marker at 98 %, in its holder and not charging.", "The Marker in its holder."),
     ]),
     "REL_1030": ("omarkable 1.0.1030", [
         ("rel-lock-sun-off", "The lock screen: the omarkable mark, the PIN pad and, in the top right corner, a solid sun: "
@@ -673,7 +675,7 @@ DECKS.update({
     ]),
     "REL_974": ("omarkable 1.0.974", [
         ("rel-settings-bar", "Settings on Display and power, opened below the status bar, whose clock, battery and front "
-         "light stay in view.", "Settings, below the bar."),
+         "light stay in view.", "Settings below the status bar."),
     ]),
     "REL_938": ("omarkable 1.0.938", [
         ("rel-bar-frontlight", "The front light panel open from the bar: on at 20 %, the steps Off, Low, Medium and Full, "
@@ -851,7 +853,8 @@ PAGES = {
     "releases.html": {"nav": "releases.html", "title": "Releases",
                       "desc": "What is new in each omarkable release for the reMarkable Paper Pro, newest first, with screenshots and links to GitHub.",
                       "h1": "Releases",
-                      "lede": "What is new in each omarkable release, newest first, with the kernel that came with it. Every entry links to its notes and code on GitHub."},
+                      "lede": "What's new in omarkable, newest first. Each entry links to the notes and code on "
+                              "GitHub and covers the new kernel if one shipped."},
     "guide.html": {"nav": "guide.html", "title": "Guide",
                    "desc": "How to use omarkable on a reMarkable Paper Pro: gestures, the keyboard, Settings, themes, sync, messages and the way back.",
                    "h1": "Guide",
@@ -1105,19 +1108,45 @@ def gh_compare(a, b, repo=GH):
 
 
 RELEASES = [
-    {"tag": "v1.0.1215", "date": "2026-12-31", "name": "omarkable 1.0.1215", "deck": None,
-     "title": "The new keyboard, by update",
-     "summary": "Tablets on 1.0.1205 or earlier now get the new keyboard's program with <code>omarkable update</code>, "
-                "and the charging of kernel omk8 is proven on a real tablet. What the new keyboard and Battery care do "
-                "is in <a href=\"#v1.0.1205\">1.0.1205</a>.",
+    # omarkable 1.0.1258 (released 2026-12-31, public commit 22e40f5 = private main ed748f9 + NBASE). Its text was
+    # agreed with Astra and checked against the candidate's merges; the numbers are the lanes' measurements
+    # (night1, lend2, chargeproof, smallfix7, oskwork). A new entry starts as "draft": True (the public build stops).
+    {"tag": "v1.0.1258", "date": "2026-12-31", "name": "omarkable 1.0.1258", "deck": None,
+     "title": "Smoother screen, direct ink, new keyboard",
+     "summary": "Run <code>omarkable update</code> to get the smoother screen, direct ink in Xournal++ and the new "
+                "on-screen keyboard. There's nothing to turn on, and switches you turned off stay off. See the "
+                "screen and keyboard in <a href=\"#v1.0.1205\">1.0.1205</a>.",
      "points": [
-         "<strong>A ready-made keyboard program.</strong> The update downloads wvkbd-omarkable 0.21.1-1 from "
-         "omarkable's releases and checks it against the sha256 it carries. Nothing is built on the tablet, and the "
-         "keyboard restarts on the new program by itself.",
-         "<strong>Then turn it on.</strong> An updated tablet keeps its keyboard settings; the release notes give the "
-         "one line that turns the new keyboard on. New installs have it on already.",
-         "<strong>Charging, proven.</strong> Asleep on a charger, about 1.4 A goes into the battery instead of 9 mA, "
-         "and the Battery care hold keeps the battery flat while the charger runs the tablet.",
+         "<strong>A smoother screen.</strong> Menus, windows, dialogs and page turns are drawn once, in their final "
+         "gray or color. The screen flashes to clear ghosting right after you make a change, never while you read. "
+         "At a page every 10 seconds in KOReader, the tablet drew 154 panel frames per page turn instead of 818 and "
+         "used 1.29 W instead of 2.53 W.",
+         "<strong>Direct ink.</strong> In Xournal++, the line appears under the pen tip at once. From the pen's "
+         "report to the display engine, it took 0.4 ms instead of 75 ms (median), before the e-ink panel's own "
+         "refresh.",
+         "<strong>The new keyboard.</strong> In KOReader, Xournal++ and the viewer, the keyboard sits over the page "
+         "without shrinking the window.",
+         "<strong>Fewer update prompts.</strong> If the build number stays the same, changes to the documentation "
+         "alone no longer prompt you to update.",
+         "<strong>After a restart.</strong> The lock screen comes up sooner. It starts 12 programs instead of 20 "
+         "before drawing its window (counted on a computer, with stand-ins for all the programs).",
+     ],
+     "links": [("Release notes", gh_release("v1.0.1258")),
+               ("Commit 22e40f5", gh_commit("22e40f5fadd7585198fcb2957edff2492a840d1a")),
+               ("Changes since 1.0.1215", gh_compare("v1.0.1215", "v1.0.1258"))]},
+    {"tag": "v1.0.1215", "date": "2026-12-31", "name": "omarkable 1.0.1215", "deck": None,
+     "title": "The update brings the new keyboard",
+     "summary": "If you're on 1.0.1205 or earlier, <code>omarkable update</code> now installs the new on-screen "
+                "keyboard. See <a href=\"#v1.0.1205\">1.0.1205</a> for what's new in the keyboard and how Battery "
+                "care works.",
+     "points": [
+         "<strong>Nothing to build on the tablet.</strong> The update downloads wvkbd-omarkable 0.21.1-1 if needed, "
+         "checks the download and restarts the keyboard for you.",
+         "<strong>Turn it on when you're ready.</strong> The update keeps your keyboard settings, so use the command "
+         "in the release notes to switch. New installs already have it on.",
+         "<strong>With kernel omk8 from 1.0.1205,</strong> the battery went from 64 % to 77 % during a 15-minute "
+         "sleep on a 15 W charger. In a separate test, Battery care held the charge steady while the charger "
+         "powered the tablet, with under 1 mA in or out of the battery on average.",
      ],
      "links": [("Release notes", gh_release("v1.0.1215")),
                ("Commit e5b5818", gh_commit("e5b58189716a13cd98010a49f6f02de2879756ca")),
@@ -1125,22 +1154,23 @@ RELEASES = [
                ("The keyboard's source", gh_release("wvkbd-omarkable-0.21.1-1", GH_KERNEL))]},
     {"tag": "v1.0.1205", "date": "2026-12-31", "name": "omarkable 1.0.1205", "deck": "REL_1205", "figs": {3: "REL_1205_BATT"},
      "title": "A new keyboard and Battery care",
-     "summary": "The on-screen keyboard is new: black keys like the reMarkable's own, accents under a long press, and "
-                "keys for Undo, Copy and Paste. In KOReader and Xournal++ it floats over the page. Battery care can "
-                "hold the tablet at 80 % overnight or stop at a limit you pick, and a tablet asleep on its charger now "
-                "keeps the charger's full current.",
+     "summary": "The new on-screen keyboard has black keys like the reMarkable's own, accents on a long press and "
+                "keys for Undo, Copy and Paste. In KOReader and Xournal++ it floats over the page. Battery care lets "
+                "you set a charge limit or have the tablet finish charging by 07:00 on a wall charger.",
      "points": [
-         "<strong>New keyboard.</strong> Black keys with white letters, the same height at every Interface size, "
-         "Super next to Space, a Hide key, and keys for Undo, Redo, Copy, Paste, Cut and Select all.",
-         "<strong>Hold for accents.</strong> Hold a letter for its accents; hold Shift for Caps Lock.",
-         "<strong>Over the page.</strong> In KOReader, Xournal++ and the viewer the keyboard lies over the page "
-         "instead of shrinking the window.",
-         "<strong>Battery care.</strong> Settings &gt; Display &amp; power &gt; Charging: Full, with Overnight "
-         "(80 % from midnight, full by 07:00), or Limit to 80 % or 90 %.",
-         "<strong>Charging asleep, and the Marker.</strong> A sleeping tablet keeps the charger's full current. The "
-         "Marker charges the way the reMarkable OS charges it, and the battery panel shows it in its holder.",
-         "<strong>A calmer screen.</strong> Menus, windows and page turns are drawn once in their final gray or "
-         "color, and reading takes about half the power. KOReader can search all its catalogs at once.",
+         "<strong>The keyboard</strong> stays the same height at every Interface size. Super sits next to Space, and "
+         "Hide, Undo, Redo, Copy, Paste, Cut and Select all have their own keys.",
+         "<strong>Hold a letter</strong> for its accents or hold Shift for Caps Lock.",
+         "<strong>The keyboard floats</strong> over the page in KOReader, Xournal++ and the viewer without shrinking "
+         "the window.",
+         "<strong>Battery care.</strong> In Settings &gt; Display &amp; power &gt; Charging, choose Full or limit "
+         "charging to 80 % or 90 %. Under Full, Overnight holds at 80 % from midnight.",
+         "<strong>The tablet charges at full speed</strong> even while asleep. With the tablet asleep on a charger, "
+         "about 1.4 A goes into the battery instead of 9 mA with the previous kernel. The Marker charges as it does "
+         "in the reMarkable OS and shows up in the battery panel when it's in its holder.",
+         "<strong>A smoother screen.</strong> Menus, windows and page turns now draw just once, and the tablet used "
+         "1.29 W instead of 2.53 W reading a page every 10 seconds in KOReader. KOReader can search all its catalogs "
+         "at once.",
      ],
      "compare": {
          "title": "The keyboard, before and now",
@@ -1153,80 +1183,81 @@ RELEASES = [
                   ("rel-osk-old-portrait", "The tablet upright with the original keyboard: light gray keys and no shortcut row."),
                   ("rel-osk-new-portrait", "The tablet upright with the new keyboard: a shortcut row of Esc, Tab, Undo, Redo, "
                    "Copy, Paste, All, the arrows and Hide over the letters.")],
-         "note": "The same screen, captured on the tablet with the keyboard's switches off and on. The new keyboard takes "
-                 "less of the screen and is easier to read: white letters on black keys, one size at every Interface "
-                 "size. Super sits next to Space, Undo, Redo, Copy, Paste, Cut and Select all have their own keys, a long "
-                 "press gives a letter's accents, and in KOReader it floats over the page."},
-     "note": "New installs get the new keyboard and the calmer screen by default. An updated tablet keeps its "
-             "settings; the release notes say how to turn them on.",
+         "note": "The same screen on the tablet, with the old keyboard and the new one. At every Interface size, the "
+                 "new keyboard takes up 26 % of the screen's height upright and 27 % sideways, instead of 45 % for "
+                 "the old keyboard at Medium. The white letters on black keys are easier to read."},
+     "note": "New installs get the new keyboard and smoother screen by default. If you updated, the release notes "
+             "explain how to turn them on. You'll need 1.0.1215 for the full keyboard.",
      "links": [("Release notes", gh_release("v1.0.1205")),
                ("Commit c804481", gh_commit("c804481e701fb79aa7dba9d2d8276490ae750f7a")),
                ("Changes since 1.0.1030", gh_compare("v1.0.1030", "v1.0.1205"))],
      "kernel": {"tag": "v6.12.49-omk8", "name": "Kernel v6.12.49-omk8",
-                "text": "A sleeping tablet keeps the charger's full current, and the charger can run the tablet "
-                        "without charging or draining the battery, which Battery care uses to hold its limit.",
+                "text": "The tablet keeps charging at full speed while asleep. With the tablet asleep on a charger, "
+                        "about 1.4 A goes into the battery instead of 9 mA with the previous kernel. When Battery "
+                        "care reaches its limit, the charger powers the tablet with under 1 mA in or out of the "
+                        "battery on average.",
                 "links": [("Kernel release", gh_release("v6.12.49-omk8", GH_KERNEL)),
                           ("Patch 0010", f"{GH_KERNEL}/blob/v6.12.49-omk8/patches/0010-usb-typec-fusb303b-keep-the-"
                                          "charger-input-limit-through-system-sleep.patch"),
                           ("Patch 0011", f"{GH_KERNEL}/blob/v6.12.49-omk8/patches/0011-power-supply-max77963-the-"
                                          "buck-only-mode-as-charge-behaviour-inhibit-charge.patch")]}},
     {"tag": "v1.0.1030", "date": "2026-12-30", "name": "omarkable 1.0.1030", "deck": "REL_1030",
-     "title": "A light switch on the lock screen",
-     "summary": "A sun in the top right corner of the lock screen sets the front light without the PIN, for when you "
-                "pick the tablet up in the dark. Asleep, the tablet now wakes only for you: the power button, opening "
-                "the Folio, or a Wake on LAN packet. A network wake stays dark and sleeps again by itself.",
+     "title": "Front light on the lock screen",
+     "summary": "Pick up the tablet in the dark and tap the sun on the lock screen to turn on the front light. You "
+                "don't need your PIN. Wake on LAN now leaves the light off and puts the tablet back to sleep on its "
+                "own.",
      "points": [
-         "<strong>The lock screen's sun.</strong> One step per tap: Off, Low, Medium, Full. No PIN needed, and the "
-         "level stays yours for the next wake.",
-         "<strong>Nothing else wakes it.</strong> No app, no timer and no incoming connection wakes a sleeping tablet.",
-         "<strong>A dark network wake.</strong> The screen keeps saying Sleeping, two small icons in its corner say "
-         "why it is awake, and it sleeps again 30 s after the last SSH session.",
-         "<strong><code>omarkable sleep</code></strong> puts it to sleep at once, also over SSH.",
+         "<strong>Tap the sun</strong> in the top right corner to step through Off, Low, Medium and Full. The tablet "
+         "remembers your choice the next time it wakes.",
+         "<strong>Apps and timers</strong> no longer wake the tablet. Press the power button or open the Folio to "
+         "wake it yourself.",
+         "<strong>On a network wake,</strong> the light stays off and the Sleeping screen shows a Wake on LAN icon, "
+         "plus a person at a screen during an SSH session. The tablet sleeps again 30 s after waking or 30 s after "
+         "the last SSH session ends.",
+         "<strong><code>omarkable sleep</code></strong> puts the tablet to sleep right away, even over SSH.",
          "<strong>Power off</strong> clears the screen to white, with the light off.",
-         "<strong>KOReader.</strong> The online catalogs open and search again, and English dictionaries come "
-         "with it: hold a word to see its meaning.",
+         "<strong>KOReader's online catalogs</strong> open and search again. English dictionaries are included, so "
+         "you can hold a word to look it up.",
      ],
      "links": [("Release notes", gh_release("v1.0.1030")),
                ("Commit d926932", gh_commit("d926932d3b481209f79dfa021328c47d1cabf6a6")),
                ("Changes since 1.0.974", gh_compare("v1.0.974", "v1.0.1030"))],
      "kernel": {"tag": "v6.12.49-omk7", "name": "Kernel v6.12.49-omk7",
-                "text": "Wake on LAN wakes the tablet on the standard magic packet only (reMarkable's driver also woke "
-                        "it on any incoming network traffic). Settings &gt; Network &gt; Wake on LAN chooses between "
-                        "the two.",
+                "text": "By default, Wake on LAN now responds only to a magic packet. To let incoming connections "
+                        "wake the tablet too, choose Any network traffic in Settings &gt; Network &gt; Wake on LAN.",
                 "links": [("Kernel release", gh_release("v6.12.49-omk7", GH_KERNEL)),
                           ("Patch 0009", f"{GH_KERNEL}/blob/v6.12.49-omk7/patches/0009-wifi-iw61x-wake-filters-by-"
                                          "name-magic-packet-by-default.patch")]}},
     {"tag": "v1.0.974", "date": "2026-12-29", "name": "omarkable 1.0.974", "deck": "REL_974",
      "title": "One press to sleep",
-     "summary": "The power button now locks the tablet and puts it to sleep in one press, with the front light off. "
-                "On the wake the light comes back at your level, with the lock screen up. Settings opens below the "
-                "status bar, and the on-screen keyboard waits until you tap a search line.",
+     "summary": "Press the power button once to lock the tablet, turn off the front light and put it to sleep. When "
+                "you wake it, the lock screen comes back with the light at your usual level. Settings now leaves the "
+                "status bar in view.",
      "points": [
-         "<strong>The power button</strong> shows the lock and the Sleeping screen and turns the light off at once. "
-         "Left alone at the lock for 30 s after a wake, the tablet sleeps again.",
-         "<strong>Settings opens below the status bar,</strong> so the clock, battery and front light stay on "
-         "screen and work while it is open.",
-         "<strong>Menus and the Apps grid</strong> no longer pop up the keyboard, and a round X above the keyboard "
-         "puts it away.",
-         "<strong>Graphics acceleration On</strong> now really draws with the GPU. Settings asks first and says why "
-         "software drawing is the default on this panel.",
+         "<strong>The power button</strong> brings up the Sleeping screen and turns off the light right away. If you "
+         "leave the lock screen untouched for 30 s after waking the tablet, it goes back to sleep.",
+         "<strong>Settings opens below the status bar,</strong> so you can still use the clock, battery and front "
+         "light controls.",
+         "<strong>In menus and the Apps grid,</strong> the keyboard waits until you tap the search field. Tap the "
+         "round X above the keyboard to hide it.",
+         "<strong>Graphics acceleration</strong> now uses the GPU when you turn it on. Settings asks first and "
+         "explains why software rendering is faster on this screen.",
      ],
      "links": [("Release notes", gh_release("v1.0.974")),
                ("Commit 4e56fbc", gh_commit("4e56fbca9341450c84a32980a6d1cd7bcf4c3bbe")),
                ("Changes since 1.0.938", gh_compare("v1.0.938", "v1.0.974"))]},
     {"tag": "v1.0.938", "date": "2026-12-29", "name": "omarkable 1.0.938", "deck": "REL_938",
-     "title": "Icons that show their state",
-     "summary": "The front light and battery icons in the bar now show their state at a glance, and each can show its "
-                "percent. reMarkable sync works on any network, Brave comes with the 1Password extension, and "
-                "KOReader opens books in book mode. Versions now carry the build number: 1.0.938 came after 1.0.7.",
+     "title": "Front light and battery icons",
+     "summary": "The status bar now shows the front light and battery levels, with optional percentages. reMarkable "
+                "sync works on any network, Brave includes the 1Password extension, and KOReader opens new books in "
+                "book mode. Version numbers now include the build number, so 1.0.938 follows 1.0.7.",
      "points": [
-         "<strong>Front light icon:</strong> solid when off, half filled when on, hollow at full. "
-         "<strong>Battery:</strong> fills in tenths and gets a bolt on the charger.",
-         "<strong>Percent toggles</strong> at the bottom of the battery and front light panels.",
-         "<strong>reMarkable sync</strong> works away from the network the tablet was installed on.",
-         "<strong>Sleep goes in every time,</strong> the first sleep after a restart included.",
-         "<strong>Files:</strong> a finger tap selects and a hold opens the menu, a temporary patch of upstream's "
-         "fix until Omarchy's Folio carries it.",
+         "<strong>The front light icon</strong> is solid when off, half filled when on and hollow at full. "
+         "<strong>The battery icon</strong> fills in tenths and shows a bolt on the charger.",
+         "<strong>Show the percentage</strong> with the switch at the bottom of each panel.",
+         "<strong>reMarkable sync</strong> now works away from the network you installed omarkable on.",
+         "<strong>Sleep works</strong> even on the first try after a restart.",
+         "<strong>In Files,</strong> tap a file to select it or press and hold to open the menu.",
      ],
      "links": [("Release notes", gh_release("v1.0.938")),
                ("Commit ea49037", gh_commit("ea490377d2730b35399fa2e9b89b2abcf8f3673a")),
@@ -1234,34 +1265,33 @@ RELEASES = [
                ("The Folio package", gh_release("folio-0.8.7-1.1", GH_KERNEL)),
                ("omacom/folio#660", "https://github.com/omacom/folio/pull/660")]},
     {"tag": "v1.0.7", "date": "2026-12-29", "name": "omarkable 1.0.7", "deck": None,
-     "title": "File pickers, and a lighter start",
-     "summary": "Apps that open and save files through the desktop's document portal now get their file picker. The "
-                "portal needs FUSE, which the new kernel omk6 brings. The lock screen and the desktop also arrive "
-                "sooner after a restart.",
+     "title": "File pickers and faster restarts",
+     "summary": "Apps that use the desktop's document portal can now open and save files through a file picker. The "
+                "lock screen and desktop also come up sooner after a restart.",
      "points": [
-         "<strong>App file pickers work</strong> on omarkable's kernel: run <code>omarkable update --kernel</code> "
-         "after the update.",
-         "<strong>A lighter session start:</strong> fewer helper programs at start, the reMarkable sync waits, and "
-         "Omarchy Shell starts once the lock screen has drawn.",
+         "<strong>To get file pickers</strong> in full mode, run <code>omarkable update --kernel</code> after the "
+         "update.",
+         "<strong>Fewer programs run at startup.</strong> reMarkable sync waits a little, and Omarchy Shell starts "
+         "once the lock screen appears.",
          "<strong>The first restart after an update</strong> is no longer slower than the others.",
      ],
      "links": [("Release notes", gh_release("v1.0.7")),
                ("Commit f1c823b", gh_commit("f1c823b456960a4e0eda93a12c13213aa1b2fc76")),
                ("Changes since 1.0.2", gh_compare("v1.0.2", "v1.0.7"))],
      "kernel": {"tag": "v6.12.49-omk6", "name": "Kernel v6.12.49-omk6",
-                "text": "FUSE as a module, so the document portal can mount and app file pickers work. Built with "
-                        "GCC 16.1 on the project's own arm64 build host.",
+                "text": "Kernel omk6 adds FUSE, which the desktop's document portal needs for file pickers. "
+                        "AppImages and sshfs can use it too.",
                 "links": [("Kernel release", gh_release("v6.12.49-omk6", GH_KERNEL)),
                           ("Commit 28c28ed", gh_commit("28c28ed65dae18078fe23c1c6ba14ff427768ee1", GH_KERNEL))]}},
     {"tag": "v1.0.2", "date": "2026-12-28", "name": "omarkable 1.0.2", "deck": None,
      "title": "Super and a finger",
-     "summary": "Hold Super and drag a window with a finger, the same as with the pen. Pressing Ctrl + Alt + the "
-                "reMarkable key twice on the Type Folio restarts into the reMarkable OS, and the same chord there "
+     "summary": "Hold Super and drag a window with a finger, just as you would with the pen. On the Type Folio, "
+                "press Ctrl + Alt + the reMarkable key twice to restart into the reMarkable OS. The same shortcut "
                 "brings you back.",
      "points": [
          "<strong>Super + finger</strong> moves windows.",
-         "<strong>Ctrl + Alt + the reMarkable key, twice within 5 seconds,</strong> takes the same path as Go to "
-         "reMarkable in the power menu, with the same checks.",
+         "<strong>Press the shortcut twice</strong> within 5 seconds. It runs the same checks as Go to reMarkable in "
+         "the power menu.",
          "<strong>A palm on the glass</strong> never starts a gesture.",
          "<strong>A double tap on the status bar</strong> switches it between Transparent and Solid.",
      ],
@@ -1270,31 +1300,53 @@ RELEASES = [
                ("Changes since 1.0", gh_compare("v1.0", "v1.0.2"))]},
     {"tag": "v1.0", "date": "2026-12-28", "name": "omarkable 1.0", "deck": "REL_10",
      "title": "Omarchy on Paper Pro",
-     "summary": "The first release. omarkable brings an Omarchy-style Linux desktop to the reMarkable Paper Pro: Arch "
-                "Linux ARM and Omarchy Shell on a keyboard-first tiling desktop, with terminal and pen apps tuned for "
-                "color e-ink and the Type Folio. Full mode is a dual boot: the reMarkable OS stays on the other slot "
-                "with your notebooks.",
+     "summary": "The first release of omarkable brings a keyboard-first tiling desktop to the reMarkable Paper Pro. "
+                "It runs Omarchy Shell on Arch Linux ARM, with terminal and pen apps tuned for color e-ink and the "
+                "Type Folio. Full mode is a dual boot, so the reMarkable OS stays in the other slot with your "
+                "notebooks.",
      "points": [
-         "<strong>One command</strong> installs or removes it over USB-C from a Mac or Linux computer.",
-         "<strong>Omarchy Shell on e-ink:</strong> the bar, the menu and its panels, a touch app grid, Settings and "
+         "<strong>One command installs</strong> omarkable over USB-C from a Mac or Linux computer. Another removes "
+         "it.",
+         "<strong>Omarchy Shell on e-ink.</strong> You get the bar, menus and panels, a touch app grid, Settings and "
          "a PIN lock.",
          "<strong>Eight e-ink themes</strong> with real artwork, each in paper and color.",
          "<strong>Apps:</strong> KOReader, Xournal++, Brave, Files, Neovim, LocalSend, Claude Code, Codex and more. "
          "And DOOM.",
-         "<strong>Its own kernel,</strong> built from reMarkable's published source, with VPN drivers, USB storage "
-         "and Wake on LAN.",
+         "<strong>In full mode,</strong> omarkable's own kernel includes VPN drivers, USB storage support and Wake "
+         "on LAN.",
      ],
      "links": [("Release notes", gh_release("v1.0")),
                ("Commit 04ce08b", gh_commit("04ce08b2ac5ccd0638f2b29300a5edd7ed7a0393")),
                ("Install", "install.html")],
      "kernel": {"tag": "v6.12.49-omk5", "name": "Kernel v6.12.49-omk5",
-                "text": "omarkable's first public kernel, built from reMarkable's published source of OS 3.29.1.0, "
-                        "with Bluetooth that recovers after an off and on.",
+                "text": "omarkable's kernel is built from reMarkable's published source for OS 3.29.1.0. Bluetooth "
+                        "no longer gets stuck off when you turn it off and back on.",
                 "links": [("Kernel release", gh_release("v6.12.49-omk5", GH_KERNEL)),
                           ("Commit f41c7c8", gh_commit("f41c7c8a67ab504584e68cd958a8a845d7a4ac14", GH_KERNEL))]}},
 ]
 # Small fix releases, on GitHub only (named once at the end of the page).
 RELEASES_SMALL = "1.0.1 and 1.0.3 to 1.0.6"
+
+
+# A release entry may be written before its release is out ("draft": True), so the owner can read it in a local
+# preview first (the owner, 2026-12-31: "before publishing any new release on the web under releases, I would like to
+# see it locally first to approve"). It carries a visible mark, and the public build (--public, which
+# claude/launch/make-web-export.sh runs) stops while any entry is a draft, unless OMK_WEB_ALLOW_DRAFT=1 is set for a
+# local preview of the export.
+DRAFT_MARK = "Draft: not published yet"
+
+
+def draft_mark(r):
+    return f' <span class="rel-draft">{DRAFT_MARK}</span>' if r.get("draft") else ""
+
+
+def draft_guard():
+    drafts = [r["tag"] for r in RELEASES if r.get("draft")]
+    if drafts and "--public" in sys.argv and os.environ.get("OMK_WEB_ALLOW_DRAFT") != "1":
+        sys.exit(f"build: releases.html has a draft entry ({', '.join(drafts)}): publish the release, then drop "
+                 "its \"draft\" flag (OMK_WEB_ALLOW_DRAFT=1 builds it anyway, for a local preview only)")
+    for t in drafts:
+        print(f"note: releases.html shows {t} as a draft (not for publishing)")
 
 
 def release_date(d):
@@ -1361,11 +1413,11 @@ def releases_html():
         media = f"        {deck_html(r['deck'], ' rel-media rel-float')}\n" if has_deck else ""
         compare = compare_html(r["compare"]) if r.get("compare") else ""
         out.append(
-            f'  <section id="{tag}" class="show rel{"" if has_deck else " rel-solo"}" aria-labelledby="{tag}-title">\n'
+            f'  <section id="{tag}" class="show rel{"" if has_deck else " rel-solo"}{" rel-is-draft" if r.get("draft") else ""}" aria-labelledby="{tag}-title">\n'
             f'    <div class="wrap">\n'
             f'      <article class="rel-body">\n'
             f'        <p class="rel-meta"><span class="eyebrow"><time datetime="{r["date"]}">{release_date(r["date"])}</time></span>'
-            f' <a class="rel-ver rel-anchor" href="#{tag}">{label}</a></p>\n'
+            f' <a class="rel-ver rel-anchor" href="#{tag}">{label}</a>{draft_mark(r)}</p>\n'
             f'        <h2 id="{tag}-title" class="show-title">{html.escape(r["title"])}</h2>\n'
             f'{media}'
             f'        <p class="benefit">{r["summary"]}</p>\n'
@@ -1420,7 +1472,7 @@ def missing_pictures(texts):
 
 def releases_toc_html():
     return "".join(f'<li><a href="#{r["tag"]}"><span>{html.escape(r["tag"].lstrip("v"))}</span>'
-                   f'<small>{html.escape(r["title"])}</small></a></li>' for r in RELEASES)
+                   f'<small>{html.escape(r["title"])}{" (draft)" if r.get("draft") else ""}</small></a></li>' for r in RELEASES)
 
 
 def releases_slots():
@@ -1972,6 +2024,7 @@ def main():
     repo = REPO
     global RELEASE, LAB
     LAB = lab_mode()
+    draft_guard()
     RELEASE = latest_release(repo)
     index = build_index()
     w = wrapper(index)

@@ -494,7 +494,8 @@ shot() {
     xournalpp) run "xournalpp $DEMO/markup/walden.xopp"; wait_new 40 10; grab "$name" ;;
     keyboard)
       run "omawrite $DEMO/write/ideas.md"; wait_new 25 3
-      omarkable-osk toggle >/dev/null 2>&1; settle 4; grab "$name"; omarkable-osk toggle >/dev/null 2>&1 ;;
+      # show and hide, never toggle: the new keyboard may already be up for the text window, and a toggle then hides it
+      omarkable-osk show >/dev/null 2>&1; settle 6; grab "$name"; omarkable-osk hide >/dev/null 2>&1 ;;
     sync-library) rmsync_demo config; wait_new 15 6; wtype -k Down; sleep 1; wtype -k Down; settle 2; grab "$name" ;;
     sync-files) yazi_demo omk-site-yazi reMarkable; wait_new 15 6; wtype -k Down; sleep 1; wtype -k Down; settle 3; grab "$name" ;;
     sync-pair) rmsync_demo unpaired; wait_new 15 4; grab "$name" ;;

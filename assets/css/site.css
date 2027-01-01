@@ -1170,6 +1170,7 @@ html.inking, html.inking * { cursor: var(--omk-pen) 3 21, default !important; -w
 .rel-ver { font: 700 0.86rem/1.3 var(--mono); color: var(--heading); text-decoration: none; }
 .rel-ver:hover, .rel-ver:focus-visible { text-decoration: underline; text-decoration-color: var(--pen); text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .rel-plus { font-weight: 500; color: var(--muted); }
+.rel-draft { font: 700 0.72rem/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--heading); border: 1.5px dashed var(--pen); border-radius: 999px; padding: 3px 10px; }
 .rel-points { margin: 18px 0 0; padding-left: 1.15em; }
 .rel-points-more { margin-top: 8px; }
 .rel-points li { margin-bottom: 8px; line-height: 1.5; }

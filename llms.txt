@@ -28,7 +28,7 @@ Using this content: you may use and quote these pages. In return, please tell th
 
 - Which tablets does it run on? The 11.8 inch reMarkable Paper Pro, with reMarkable OS 3.29.1.0. The Paper Pro Move, Paper Pure, reMarkable 1 and reMarkable 2 are not supported.
 - Will I lose my notebooks? Sync them to the reMarkable cloud before you turn on Developer Mode: it erases the tablet once. omarkable never opens the notebooks on your tablet.
-- Do I need the Type Folio? No. Navigate with the pen or a finger, and the on-screen keyboard comes up when you tap a text field. The Type Folio adds Mac or PC shortcuts.
+- Do I need the Type Folio? No. You can navigate with the pen or a finger, and the on-screen keyboard comes up when you tap a text field. The Type Folio (or an external keyboard, USB or Bluetooth) just makes things easier. Omarchy is a keyboard-first Linux desktop, and it’s much faster to use this way.
 - Does it replace the reMarkable OS? No. omarkable is dual boot: the reMarkable OS stays on the tablet and works as usual. Choose Go to reMarkable in the menu and the tablet restarts into it in about a minute. If omarkable ever fails to start, the tablet returns to reMarkable on its own.
 - Does the tablet sleep? Yes. By default omarkable sleeps after 30 minutes without a touch; choose 5, 15, 30, 45 or 60 minutes or Never in Settings. The power button and the folio cover put it to sleep too.
 - How do I update? Choose Omarchy menu > Update > omarkable or run omarkable update on your Paper Pro. You can also update from your computer with one command over the cable or Wi-Fi.
@@ -57,7 +57,7 @@ Using this content: you may use and quote these pages. In return, please tell th
   - [USB modes](https://github.com/peconi/omarkable/blob/main/docs/guide/usb.md)
   - [Updates](https://github.com/peconi/omarkable/blob/main/docs/guide/updates.md)
   - [Troubleshooting](https://github.com/peconi/omarkable/blob/main/docs/guide/troubleshooting.md)
-- [Releases](https://github.com/peconi/omarkable/releases): every release with its notes (latest: v1.0.1215)
+- [Releases](https://github.com/peconi/omarkable/releases): every release with its notes (latest: v1.0.1258)
 - [Contributing guide](https://github.com/peconi/omarkable/blob/main/CONTRIBUTING.md): how to help, with or without a tablet
 - [omarkable-kernel](https://github.com/peconi/omarkable-kernel): omarkable's kernel, from the Linux kernel source reMarkable publishes
 
