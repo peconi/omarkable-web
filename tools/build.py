@@ -54,7 +54,7 @@ REPO = PUBLIC_PRODUCT                       # the product checkout this build re
 # remote, else this pin (with a warning). Keep the pin at the newest release. assets/js/release.js asks GitHub
 # once per page load and shows a newer number in place when a release came out after the last rebuild.
 RELEASE_API = "repos/peconi/omarkable/releases/latest"
-RELEASE_PIN = "v1.0.1328"
+RELEASE_PIN = "v1.0.1355"
 RELEASE = None                              # set by main()
 
 LIGHT = '<span class="mode-tag">Light mode</span>'
@@ -67,7 +67,8 @@ NV = '<span class="nv">not yet verified</span>'
 # are copied as he wrote them.
 COPY = {
     "HW_LINE": "Run a Linux desktop on the Paper Pro you read and write on.",
-    "N6_ONLY": "Paper Pro only, with reMarkable OS 3.29.1.0.",
+    "N6_ONLY": "Paper Pro only, on any reMarkable OS release that has what full mode needs. Tested on 3.29.1.0 "
+               "(production) and 3.30.0.121 (beta).",
     # Install
     "N5_HEAD": "Install in three steps",
     # Step 0 (the owner, 2026-12-26: "0 is PreRequisite: Enable Developer Mode on your Paper Pro ... with a link"),
@@ -109,7 +110,8 @@ UNDO_READY = "Takes omarkable off the tablet and leaves the reMarkable OS as it 
 
 FAQ = [
     ("Which tablets does it run on?",
-     "The 11.8 inch reMarkable Paper Pro, with reMarkable OS 3.29.1.0. The Paper Pro Move, Paper Pure, reMarkable 1 and "
+     "The 11.8 inch reMarkable Paper Pro, on any reMarkable OS release that has what full mode needs (the installer "
+     "checks). Tested on 3.29.1.0 (production) and 3.30.0.121 (beta). The Paper Pro Move, Paper Pure, reMarkable 1 and "
      "reMarkable 2 are not supported."),
     ("Will I lose my notebooks?",
      "Sync them to the reMarkable cloud before you turn on Developer Mode: it erases the tablet once. omarkable never opens "
@@ -1117,6 +1119,31 @@ def gh_compare(a, b, repo=GH):
 
 
 RELEASES = [
+    # omarkable 1.0.1355 (released 2027-01-01, public commit f214c85 on GitHub's merge of pull request 2, b771d1c =
+    # private release/1.0.x a420ce4 + NBASE: main up to 4ae8328, the safe first screen's copy 6532b0b, without the
+    # bootloader alignment). Worded with Astra (omk-release10 astra-r1, piece D) from the release notes.
+    {"tag": "v1.0.1355", "date": "2027-01-01", "name": "omarkable 1.0.1355", "deck": None,
+     "title": "Full mode on 3.30 if you've never set a passcode",
+     "summary": "Full mode installs and runs on reMarkable OS 3.30 if your tablet has never had a reMarkable passcode. "
+                "Once a passcode has been set, full mode can't open your files yet. A fix is being tested.",
+     "points": [
+         "<strong>3.30 with no passcode ever set.</strong> On a Paper Pro running 3.30.0.121 (beta), the full install "
+         "from the base image took about 14.5 minutes. The desktop filled the screen, the tablet's files opened and the "
+         "PIN lock worked.",
+         "<strong>3.30 if you've ever set a passcode.</strong> Full mode starts with a temporary home folder. Your files "
+         "stay untouched and still open in reMarkable OS. While the passcode is set, full mode uses none of your 7 tries. "
+         "If you turned it off again, the first start counts as one failed try. Full mode doesn't try again. A fix that "
+         "uses reMarkable OS's own bootloader is being tested.",
+         "<strong>Reinstall fix.</strong> A reinstall that kept your files could leave out 1Password, its "
+         "command-line tool and Claude Code. Already missing them? Run <code>omarkable update</code>, get your tablet "
+         "online, then run <code>sudo omarkable-left-out --yes</code> in full mode's terminal.",
+         "<strong>Thanks to Peter Skaronis</strong> (GitHub <a href=\"https://github.com/Peterskaronis\">@Peterskaronis</a>, "
+         "X <a href=\"https://x.com/skaronis\">@skaronis</a>) for the passcode hand-over in pull request #2 and the "
+         "first full mode report on 3.30.",
+     ],
+     "links": [("Release notes", gh_release("v1.0.1355")),
+               ("Commit f214c85", gh_commit("f214c85dd6101c20b4132fd7a253a8160f6647d6")),
+               ("Changes since 1.0.1328", gh_compare("v1.0.1328", "v1.0.1355"))]},
     # omarkable 1.0.1258 (released 2026-12-31, public commit 22e40f5 = private main ed748f9 + NBASE). Its text was
     # agreed with Astra and checked against the candidate's merges; the numbers are the lanes' measurements
     # (night1, lend2, chargeproof, smallfix7, oskwork). A new entry starts as "draft": True (the public build stops).

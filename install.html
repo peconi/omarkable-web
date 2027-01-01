@@ -131,7 +131,7 @@
         <div>
           <ul class="needs">
             <li>A reMarkable Paper Pro, the 11.8 inch color model with the Type Folio keyboard. The Paper Pro Move, Paper Pure, reMarkable 1 and reMarkable 2 are not supported.</li>
-            <li>reMarkable OS 3.29.1.0. The installer refuses versions it has not been tested on.</li>
+            <li>Any reMarkable OS release that has what full mode needs (the installer checks). Tested on 3.29.1.0 (production) and 3.30.0.121 (beta).</li>
             <li>A Mac or a Linux computer with Git, <code>ssh</code>, <code>curl</code> and <code>tar</code>.</li>
             <li>A USB-C cable that carries data. A charge-only cable will not work, and neither will Apple’s USB-C to Lightning cable.</li>
             <li>Wi-Fi on the tablet with internet access: the install downloads packages on the tablet itself.</li>
@@ -289,7 +289,7 @@
                 <tr><th scope="row"><code><span class="nowrap">--host</span> HOST</code></th><td>Another address for the tablet. Prefer the cable.</td></tr>
                 <tr><th scope="row"><code><span class="nowrap">--key</span> FILE</code></th><td>Another SSH key (created if missing).</td></tr>
                 <tr><th scope="row"><code><span class="nowrap">--wait</span> SECONDS</code></th><td>How long to wait for the tablet (default 180) and for a restart (default 420).</td></tr>
-                <tr><th scope="row"><code><span class="nowrap">--allow-untested-os</span></code></th><td>Continue on a reMarkable OS version that is not on the tested list.</td></tr>
+                <tr><th scope="row"><code><span class="nowrap">--allow-untested-os</span></code></th><td>Answers yes to the question on an untested reMarkable OS release, like <code>--yes</code> (kept for scripts).</td></tr>
                 <tr><th scope="row"><code><span class="nowrap">-v</span></code>, <code><span class="nowrap">--verbose</span></code></th><td>More detail.</td></tr>
                 <tr><th scope="row"><code><span class="nowrap">-h</span></code>, <code><span class="nowrap">--help</span></code></th><td>Usage and exit codes.</td></tr>
               </tbody>
@@ -303,7 +303,7 @@
               <tbody>
                 <tr><th scope="row">4</th><td>The tablet does not answer, or refuses SSH. Check the cable, wake the tablet, check Developer Mode.</td></tr>
                 <tr><th scope="row">5</th><td>SSH login or key problem. After a reset or an OS update: <code>ssh-keygen <span class="nowrap">-R</span> 10.11.99.1 <span class="nowrap">-f</span> ~/.ssh/omarkable_known_hosts</code>, then run it again.</td></tr>
-                <tr><th scope="row">6, 7</th><td>Not a Paper Pro, or an untested reMarkable OS version.</td></tr>
+                <tr><th scope="row">6, 7</th><td>6: not a Paper Pro. 7: the reMarkable OS lacks something omarkable needs, or you answered <code>n</code> to <code>Continue? [Y/n]</code> on an untested release.</td></tr>
                 <tr><th scope="row">8, 9</th><td>Not enough free space, or the battery is below 30% and not charging.</td></tr>
                 <tr><th scope="row">10, 11</th><td>A download or a copy failed. Run it again to resume.</td></tr>
                 <tr><th scope="row">12</th><td>The installer on the tablet failed. Its message is shown above; nothing is left half-enabled.</td></tr>

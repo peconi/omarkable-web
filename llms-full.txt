@@ -6,7 +6,7 @@
 
 Page: Home (https://omarkable.org/)
 
-[Version 1.0.1328](https://omarkable.org/releases.html) · Dual boot with the reMarkable OS
+[Version 1.0.1355](https://omarkable.org/releases.html#v1.0.1355) · Dual boot with the reMarkable OS
 
 Omarchy on Paper Pro
 
@@ -52,7 +52,7 @@ Run a Linux desktop on the Paper Pro you read and write on.
 
 - 525 g weight
 
-Paper Pro only, with reMarkable OS 3.29.1.0.
+Paper Pro only, on any reMarkable OS release that has what full mode needs. Tested on 3.29.1.0 (production) and 3.30.0.121 (beta).
 
 First start
 
@@ -249,7 +249,7 @@ omarkable comes "as is" with no warranty of any kind. You use it at your own ris
 
 ### Which tablets does it run on?
 
-The 11.8 inch reMarkable Paper Pro, with reMarkable OS 3.29.1.0. The Paper Pro Move, Paper Pure, reMarkable 1 and reMarkable 2 are not supported.
+The 11.8 inch reMarkable Paper Pro, on any reMarkable OS release that has what full mode needs (the installer checks). Tested on 3.29.1.0 (production) and 3.30.0.121 (beta). The Paper Pro Move, Paper Pure, reMarkable 1 and reMarkable 2 are not supported.
 
 ### Will I lose my notebooks?
 
@@ -321,7 +321,7 @@ omarkable installs on the tablet’s spare system slot with one command, and reM
 
 - A reMarkable Paper Pro, the 11.8 inch color model with the Type Folio keyboard. The Paper Pro Move, Paper Pure, reMarkable 1 and reMarkable 2 are not supported.
 
-- reMarkable OS 3.29.1.0. The installer refuses versions it has not been tested on.
+- Any reMarkable OS release that has what full mode needs (the installer checks). Tested on 3.29.1.0 (production) and 3.30.0.121 (beta).
 
 - A Mac or a Linux computer with Git, `ssh`, `curl` and `tar`.
 
@@ -479,7 +479,7 @@ On your computer, the installer kept `~/.ssh/omarkable_ed25519*`, `~/.ssh/omarka
 | `--host HOST` | Another address for the tablet. Prefer the cable. |
 | `--key FILE` | Another SSH key (created if missing). |
 | `--wait SECONDS` | How long to wait for the tablet (default 180) and for a restart (default 420). |
-| `--allow-untested-os` | Continue on a reMarkable OS version that is not on the tested list. |
+| `--allow-untested-os` | Answers yes to the question on an untested reMarkable OS release, like `--yes` (kept for scripts). |
 | `-v`, `--verbose` | More detail. |
 | `-h`, `--help` | Usage and exit codes. |
 
@@ -488,7 +488,7 @@ On your computer, the installer kept `~/.ssh/omarkable_ed25519*`, `~/.ssh/omarka
 | 4 | The tablet does not answer, or refuses SSH. Check the cable, wake the tablet, check Developer Mode. |
 | --- | --- |
 | 5 | SSH login or key problem. After a reset or an OS update: `ssh-keygen -R 10.11.99.1 -f ~/.ssh/omarkable_known_hosts`, then run it again. |
-| 6, 7 | Not a Paper Pro, or an untested reMarkable OS version. |
+| 6, 7 | 6: not a Paper Pro. 7: the reMarkable OS lacks something omarkable needs, or you answered `n` to `Continue? [Y/n]` on an untested release. |
 | 8, 9 | Not enough free space, or the battery is below 30% and not charging. |
 | 10, 11 | A download or a copy failed. Run it again to resume. |
 | 12 | The installer on the tablet failed. Its message is shown above; nothing is left half-enabled. |
@@ -1682,7 +1682,9 @@ not pass on (packages/proprietary.txt: 1Password, Claude Code) and lists it in
 that list, so they fetch those from their official sources exactly as the on-tablet install does
 ([omarchy] for the packages). In full mode the large apps land on the
 data partition by omarkable-storage's pacman hooks. The computer's installer runs it after the first
-start when the tablet is online; offline, run it later on the tablet.
+start when the tablet is online; offline, run it later on the tablet. After a reinstall that kept
+full mode's data, an earlier install's copy of such an app there (no package owns it, so pacman
+would refuse it as conflicting files) is set aside first and deleted once the package is installed.
 
   omarkable-left-out           show what is left out, then ask before installing
   omarkable-left-out --yes     install without asking
@@ -1794,7 +1796,8 @@ The reMarkable cloud: pair, sync, upload. Tablet: full and light mode
 
 ```
 usage: omarkable-rmsync [-h] [--version]
-                        {pair,unpair,status,auto,background,ls,get,put,sync,new,append-page,add-layer,rename,move,mkdir,edit,write-back,restore,backups,tui,open} ...
+                        {pair,unpair,status,auto,background,ls,get,put,sync,new,append-page,add-layer,rename,move,mkdir,edit,write-back,restore,backups,tui,open}
+                        ...
 
 the reMarkable cloud on omarkable
 
@@ -2150,6 +2153,22 @@ Page: Releases (https://omarkable.org/releases.html)
 # Releases
 
 What's new in omarkable, newest first. Each entry links to the notes and code on GitHub and covers the new kernel if one shipped.
+
+January 1, 2027 omarkable 1.0.1355
+
+## Full mode on 3.30 if you've never set a passcode
+
+Full mode installs and runs on reMarkable OS 3.30 if your tablet has never had a reMarkable passcode. Once a passcode has been set, full mode can't open your files yet. A fix is being tested.
+
+- 3.30 with no passcode ever set. On a Paper Pro running 3.30.0.121 (beta), the full install from the base image took about 14.5 minutes. The desktop filled the screen, the tablet's files opened and the PIN lock worked.
+
+- 3.30 if you've ever set a passcode. Full mode starts with a temporary home folder. Your files stay untouched and still open in reMarkable OS. While the passcode is set, full mode uses none of your 7 tries. If you turned it off again, the first start counts as one failed try. Full mode doesn't try again. A fix that uses reMarkable OS's own bootloader is being tested.
+
+- Reinstall fix. A reinstall that kept your files could leave out 1Password, its command-line tool and Claude Code. Already missing them? Run `omarkable update`, get your tablet online, then run `sudo omarkable-left-out --yes` in full mode's terminal.
+
+- Thanks to Peter Skaronis (GitHub [@Peterskaronis](https://github.com/Peterskaronis), X [@skaronis](https://x.com/skaronis)) for the passcode hand-over in pull request #2 and the first full mode report on 3.30.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0.1355)[Commit f214c85](https://github.com/peconi/omarkable/commit/f214c85dd6101c20b4132fd7a253a8160f6647d6)[Changes since 1.0.1328](https://github.com/peconi/omarkable/compare/v1.0.1328...v1.0.1355)
 
 December 31, 2026 omarkable 1.0.1258
 

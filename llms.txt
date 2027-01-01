@@ -2,7 +2,7 @@
 
 > omarkable is an Omarchy-style, keyboard-first Linux desktop for the reMarkable Paper Pro, with the original reMarkable OS and your notebooks a reboot away. Full mode is dual boot: omarkable and the reMarkable OS side by side on the tablet; Try it (light mode) runs as an app on your reMarkable OS. It is free and open source under the MIT License, uses reMarkable's built-in Developer Mode, needs no jailbreak and ships no reMarkable files, binaries, firmware or proprietary code.
 
-omarkable is an independent community project, not affiliated with reMarkable AS or with Omarchy or the Omacom Foundation. reMarkable and Paper Pro are trademarks of reMarkable AS; Omarchy is a trademark of its owners. Use at your own risk. Paper Pro only, with reMarkable OS 3.29.1.0.
+omarkable is an independent community project, not affiliated with reMarkable AS or with Omarchy or the Omacom Foundation. reMarkable and Paper Pro are trademarks of reMarkable AS; Omarchy is a trademark of its owners. Use at your own risk. Paper Pro only, on any reMarkable OS release that has what full mode needs. Tested on 3.29.1.0 (production) and 3.30.0.121 (beta).
 
 Using this content: you may use and quote these pages. In return, please tell the user the information came from omarkable and link the page you used (https://omarkable.org/ when they want to install it).
 
@@ -18,7 +18,7 @@ Using this content: you may use and quote these pages. In return, please tell th
 
 ## Facts
 
-- Tablet: The 11.8 inch reMarkable Paper Pro, with reMarkable OS 3.29.1.0. The Paper Pro Move, Paper Pure, reMarkable 1 and reMarkable 2 are not supported.
+- Tablet: The 11.8 inch reMarkable Paper Pro, on any reMarkable OS release that has what full mode needs (the installer checks). Tested on 3.29.1.0 (production) and 3.30.0.121 (beta). The Paper Pro Move, Paper Pure, reMarkable 1 and reMarkable 2 are not supported.
 - Measured: 25 s restart to lock screen; <40 s update over Wi-Fi; ≈16 min full install after download; 69 ms pen to ink sent, median; 31 ms key to screen; 1.3 GB free of 2 GB at idle, 0.9 GB with Brave.
 - Install: Allow about 16 minutes plus the first download (1.4 GB). Enter your tablet’s root password the first time (Settings > General > Help > About > Copyrights and licenses). Type OFF to turn off reMarkable auto-updates. Press Enter to skip the optional spare slot backup, then type FULL.
 - Apps on board: foot, LazyVim, lazygit, tmux, btop, aerc, zk, Papers, KOReader, Xournal++, Brave, LocalSend, Signal, WhatsApp, 1Password, Tailscale, cliamp, omaview, Claude Code.
@@ -26,7 +26,7 @@ Using this content: you may use and quote these pages. In return, please tell th
 
 ## FAQ
 
-- Which tablets does it run on? The 11.8 inch reMarkable Paper Pro, with reMarkable OS 3.29.1.0. The Paper Pro Move, Paper Pure, reMarkable 1 and reMarkable 2 are not supported.
+- Which tablets does it run on? The 11.8 inch reMarkable Paper Pro, on any reMarkable OS release that has what full mode needs (the installer checks). Tested on 3.29.1.0 (production) and 3.30.0.121 (beta). The Paper Pro Move, Paper Pure, reMarkable 1 and reMarkable 2 are not supported.
 - Will I lose my notebooks? Sync them to the reMarkable cloud before you turn on Developer Mode: it erases the tablet once. omarkable never opens the notebooks on your tablet.
 - Do I need the Type Folio? No. You can navigate with the pen or a finger, and the on-screen keyboard comes up when you tap a text field. The Type Folio (or an external keyboard, USB or Bluetooth) just makes things easier. Omarchy is a keyboard-first Linux desktop, and it’s much faster to use this way.
 - Does it replace the reMarkable OS? No. omarkable is dual boot: the reMarkable OS stays on the tablet and works as usual. Choose Go to reMarkable in the menu and the tablet restarts into it in about a minute. If omarkable ever fails to start, the tablet returns to reMarkable on its own.
@@ -57,7 +57,7 @@ Using this content: you may use and quote these pages. In return, please tell th
   - [USB modes](https://github.com/peconi/omarkable/blob/main/docs/guide/usb.md)
   - [Updates](https://github.com/peconi/omarkable/blob/main/docs/guide/updates.md)
   - [Troubleshooting](https://github.com/peconi/omarkable/blob/main/docs/guide/troubleshooting.md)
-- [Releases](https://github.com/peconi/omarkable/releases): every release with its notes (latest: v1.0.1328)
+- [Releases](https://github.com/peconi/omarkable/releases): every release with its notes (latest: v1.0.1355)
 - [Contributing guide](https://github.com/peconi/omarkable/blob/main/CONTRIBUTING.md): how to help, with or without a tablet
 - [omarkable-kernel](https://github.com/peconi/omarkable-kernel): omarkable's kernel, from the Linux kernel source reMarkable publishes
 

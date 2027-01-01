@@ -934,7 +934,9 @@ not pass on (packages/proprietary.txt: 1Password, Claude Code) and lists it in
 that list, so they fetch those from their official sources exactly as the on-tablet install does
 ([omarchy] for the packages). In full mode the large apps land on the
 data partition by omarkable-storage&#x27;s pacman hooks. The computer&#x27;s installer runs it after the first
-start when the tablet is online; offline, run it later on the tablet.
+start when the tablet is online; offline, run it later on the tablet. After a reinstall that kept
+full mode&#x27;s data, an earlier install&#x27;s copy of such an app there (no package owns it, so pacman
+would refuse it as conflicting files) is set aside first and deleted once the package is installed.
 
   omarkable-left-out           show what is left out, then ask before installing
   omarkable-left-out --yes     install without asking
@@ -1038,7 +1040,8 @@ mismatch, 5 confirmation missing or wrong, 6 a step or the check after it failed
           <h3><code>omarkable-rmsync</code></h3>
           <p>The reMarkable cloud: pair, sync, upload. <span class="cmd-where">Tablet: full and light mode</span></p>
           <pre class="cmd-usage" tabindex="0" aria-label="omarkable-rmsync --help"><code>usage: omarkable-rmsync [-h] [--version]
-                        {pair,unpair,status,auto,background,ls,get,put,sync,new,append-page,add-layer,rename,move,mkdir,edit,write-back,restore,backups,tui,open} ...
+                        {pair,unpair,status,auto,background,ls,get,put,sync,new,append-page,add-layer,rename,move,mkdir,edit,write-back,restore,backups,tui,open}
+                        ...
 
 the reMarkable cloud on omarkable
 
