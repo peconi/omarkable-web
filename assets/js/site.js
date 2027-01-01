@@ -1012,6 +1012,30 @@
           inkAt(document.elementFromPoint(t.clientX, t.clientY), t.clientX, t.clientY) === 'ink') e.preventDefault();
     }, { passive: false });
   }
+
+  /* ---------- a link to a section lands on it (index.html#faq, guide.html#switch, a shared link) ---------- */
+  /* The browser's own jump to #section is not enough on a fresh load: under the page's smooth scrolling it is a
+     smooth scroll, and the pictures loading stop it short (index.html#faq from the header ended about 700 px down,
+     the section 13778 px down). So it lands here at once, again when the page has loaded (pictures above may move
+     it) and once more a moment later, and never after the visitor has scrolled, clicked, touched or pressed a key.
+     Back, forward and reload keep the browser's own place. Nothing is stored or sent. */
+  (function () {
+    var nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    if (nav && nav.type !== 'navigate') return;
+    var h = '';
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+    var el = h ? document.getElementById(h) : null;
+    if (!el) return;
+    var moved = false;
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+      window.addEventListener(t, function () { moved = true; }, { once: true, passive: true });
+    });
+    var go = function () { if (!moved) el.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+    go();
+    if (document.readyState === 'complete') setTimeout(go, 400);
+    else window.addEventListener('load', function () { go(); setTimeout(go, 400); }, { once: true });
+  })();
+
   /* for the Lab (look.js: ink(color) picks the ink, null for the look's own; clear() wipes the strokes) and for
      tools/check-paper.py (color() is the last stroke's ink) */
   window.omkInk = { strokes: function () { return inkStrokes.length + (inkStroke ? 1 : 0); }, at: inkAt,
