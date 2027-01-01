@@ -32,6 +32,8 @@ headless Chrome through tools/shoot.mjs, once in each look, and checks:
 - behavior (home page): with nothing saved the page follows the system (light, then dark), T walks the four looks
   in order and the sun and moon buttons switch light and dark.
 
+- every picture on every page loads in every look (each carousel's waiting slides included, lazy ones at once):
+  a missing file, a broken srcset candidate or a failed request fails the check;
 Prints each page's counts and every failure, and exits 1 if anything fails. --root serves another checkout
 (default: this one).
 """
@@ -43,7 +45,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, ".."))
-PAGES = ["index.html", "install.html", "guide.html", "modes.html", "commands.html"]
+PAGES = ["index.html", "install.html", "guide.html", "modes.html", "commands.html", "releases.html"]
 LOOKS = ["color-light", "color-dark", "paper-light", "paper-dark"]
 
 PROBE = r"""(async () => {
@@ -182,8 +184,23 @@ PROBE = r"""(async () => {
     inks: document.querySelectorAll('canvas.lk-ink').length,
     feats: feats ? [cs(feats).opacity, feats.previousElementSibling && feats.previousElementSibling.classList.contains('is-on'),
                     feats.closest('.hero-deck') ? 'hero' : 'elsewhere', document.querySelectorAll('.hero-feats-list li').length] : null };
+  /* every picture loads: each carousel's waiting slides get their files the way site.js gives them (data-src and
+     data-srcset), lazy pictures load at once, then any picture that ends with no pixels (a missing file, a broken
+     srcset candidate, an error) is listed. Read last, so the checks above see the page as a visitor first does. */
+  document.querySelectorAll('img[data-src]').forEach((im) => {
+    im.setAttribute('srcset', im.getAttribute('data-srcset') || '');
+    im.setAttribute('src', im.getAttribute('data-src'));
+  });
+  const pics = [...document.querySelectorAll('img')].filter((im) => im.getAttribute('src') || im.getAttribute('srcset'));
+  pics.forEach((im) => { im.loading = 'eager'; });
+  const picsBy = performance.now() + 8000;
+  while (pics.some((im) => !im.complete) && performance.now() < picsBy) await new Promise((r) => setTimeout(r, 100));
+  /* a picture that gave up its file meanwhile (the lightbox's, once closed) is not counted */
+  const broken = pics.filter((im) => (im.getAttribute('src') || im.getAttribute('srcset')) && (!im.complete || !im.naturalWidth))
+    .map((im) => (im.currentSrc || im.getAttribute('src') || im.getAttribute('srcset')).split('/').pop() || im.outerHTML.slice(0, 160));
   return { theme: d.dataset.theme, mode: d.dataset.mode, page: cs(d).backgroundColor, imgs, tablets, screens, sponsors, avatars,
-           text: { n, min: +min.toFixed(2), bad: bad.slice(0, 12), nbad: bad.length }, field, pen, lab };
+           text: { n, min: +min.toFixed(2), bad: bad.slice(0, 12), nbad: bad.length }, field, pen, lab,
+           pictures: pics.length, broken };
 })()"""
 
 # Behavior on the home page: the system's preference with nothing saved, T's order, the sun and moon buttons.
@@ -233,6 +250,10 @@ def main():
         if "eval" in job and job["eval"] is BEHAVIOR:
             continue
         page, look = job["url"][len("serve:/"):], job["theme"]
+        if "error" in res:
+            bad += 1
+            print(f"{page:13} {look:11}: the probe failed: {res['error'][:300]}")
+            continue
         paper, dark = look.startswith("paper"), look.endswith("dark")
         fails = []
         if f"{res['theme']}-{res['mode']}" != look:
@@ -320,8 +341,10 @@ def main():
             fails.append("hand-written features outside the home page's hero")
         if res["text"]["nbad"]:
             fails.append(f"{res['text']['nbad']} text pieces below WCAG AA: " + "; ".join(res["text"]["bad"]))
+        for name in res["broken"]:
+            fails.append(f"a picture does not load: {name}")
         bad += len(fails)
-        print(f"{page:13} {look:11}: {len(res['imgs'])} tablet pictures, {len(res['tablets'])} tablets ({len(res['screens'])} screens), "
+        print(f"{page:13} {look:11}: {res['pictures']} pictures load, {len(res['imgs'])} tablet pictures, {len(res['tablets'])} tablets ({len(res['screens'])} screens), "
               f"{res['text']['n']} texts (lowest {res['text']['min']}:1), {len(fails)} failures"
               + "".join(f"\n    {f}" for f in fails))
     order = ["color-dark", "paper-light", "paper-dark", "color-light"]

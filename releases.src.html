@@ -1,0 +1,36 @@
+  <section class="doc doc-first doc-toc">
+    <div class="wrap">
+      <nav class="toc" aria-labelledby="toc-title">
+        <div class="toc-head"><h2 class="small-title toc-label" id="toc-title">On this page</h2><p class="toc-hint">Newest first.</p></div>
+        <ol class="toc-list rel-toc">{{REL_TOC}}</ol>
+      </nav>
+    </div>
+  </section>
+
+{{RELEASES}}
+
+  <section class="doc rel-end" aria-label="Every release">
+    <div class="wrap">
+      <p class="doc-note">Small fix releases ({{REL_SMALL}}) and every download are on GitHub.</p>
+      <p class="more"><a href="https://github.com/peconi/omarkable/releases" rel="noopener">omarkable releases&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="https://github.com/peconi/omarkable-kernel/releases" rel="noopener">Kernel releases&nbsp;<span aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <script>
+  /* releases.html?v=1.0.1205 (or ?v=v1.0.1205, ?v=omk8) opens at that release, like #v1.0.1205 does: a link in a post
+     can name the version either way. It lands at once, again when the page has loaded (pictures above may move it),
+     and never after the visitor has scrolled. Nothing is stored or sent. */
+  (function () {
+    var v = (new URLSearchParams(location.search).get('v') || '').trim().replace(/^v/, '');
+    if (!v || location.hash) return;
+    var el = document.getElementById('v' + v) || document.getElementById('v6.12.49-' + v);
+    if (!el) return;
+    var moved = false;
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
+      window.addEventListener(t, function () { moved = true; }, { once: true, passive: true });
+    });
+    var go = function () { if (!moved) el.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+    go();
+    window.addEventListener('load', function () { go(); setTimeout(go, 400); }, { once: true });
+  })();
+  </script>

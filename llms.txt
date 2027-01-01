@@ -12,6 +12,7 @@ Using this content: you may use and quote these pages. In return, please tell th
 - [Install](https://omarkable.org/install.html): Install omarkable on a reMarkable Paper Pro: what you need, light mode, full mode, and the way back.
 - [Guide](https://omarkable.org/guide.html): How to use omarkable on a reMarkable Paper Pro: gestures, the keyboard, Settings, themes, sync, messages and the way back.
 - [Commands](https://omarkable.org/commands.html): Every command omarkable adds, on the reMarkable Paper Pro and on your computer: what it does, where it runs and its own help.
+- [Releases](https://omarkable.org/releases.html): What is new in each omarkable release for the reMarkable Paper Pro, newest first, with screenshots and links to GitHub.
 - [Light vs Full](https://omarkable.org/modes.html): Light or full mode for omarkable on the reMarkable Paper Pro, side by side.
 - [Full text](https://omarkable.org/llms-full.txt): every page above as Markdown
 

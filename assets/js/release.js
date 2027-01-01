@@ -26,6 +26,9 @@
         var v = got.join('.');
         el.textContent = v;
         el.setAttribute('data-release', v);
+        /* releases.html has no entry for a release newer than the build: the label then opens the page's top */
+        var a = el.closest('[data-release-link]');
+        if (a) a.setAttribute('href', 'releases.html');
       }
     })
     .catch(function () {});

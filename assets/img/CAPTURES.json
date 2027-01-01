@@ -169,6 +169,86 @@
   "build": "v1.0.772-b8b522d",
   "size": "2160x1619"
  },
+ "rel-bar-frontlight": {
+  "captured": "2026-12-31T18:27:33Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-charging": {
+  "captured": "2026-12-31T18:27:02Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-dark-wake": {
+  "captured": "2026-12-31T18:23:35Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-lock-sun-full": {
+  "captured": "2026-12-31T18:23:52Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-lock-sun-low": {
+  "captured": "2026-12-31T18:24:15Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-lock-sun-off": {
+  "captured": "2026-12-31T18:24:10Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-osk-accents": {
+  "captured": "2026-12-31T18:25:06Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-osk-koreader": {
+  "captured": "2026-12-31T18:26:33Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-osk-landscape": {
+  "captured": "2026-12-31T18:24:54Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-osk-new-landscape": {
+  "captured": "2026-12-31T18:37:31Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-osk-new-portrait": {
+  "captured": "2026-12-31T18:38:32Z",
+  "build": "v1.0.1215-1713003",
+  "size": "1620x2161"
+ },
+ "rel-osk-old-landscape": {
+  "captured": "2026-12-31T18:37:49Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-osk-old-portrait": {
+  "captured": "2026-12-31T18:38:12Z",
+  "build": "v1.0.1215-1713003",
+  "size": "1620x2161"
+ },
+ "rel-osk-portrait": {
+  "captured": "2026-12-31T18:25:28Z",
+  "build": "v1.0.1215-1713003",
+  "size": "1620x2161"
+ },
+ "rel-pen-holder": {
+  "captured": "2026-12-31T18:27:23Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
+ "rel-settings-bar": {
+  "captured": "2026-12-31T18:26:51Z",
+  "build": "v1.0.1215-1713003",
+  "size": "2160x1619"
+ },
  "secure": {
   "captured": "2026-12-28T22:15:24Z",
   "build": "v1.0.772-b8b522d",

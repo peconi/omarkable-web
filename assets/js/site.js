@@ -372,6 +372,29 @@
       '" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
 
+  /* ---------- a picture that fails to load tries again: a dropped connection (a busy server, a phone between
+     networks) left tablets empty on the releases page, so a failed picture asks again up to three times, a little
+     later each time, with ?r=N so the browser does not reuse the failed answer. ---------- */
+  var retryImg = function (im) {
+    if (!im || im.tagName !== 'IMG') return;
+    var n = +(im.getAttribute('data-retry') || 0);
+    if (n >= 3) return;
+    im.setAttribute('data-retry', n + 1);
+    var again = function (url) { return url.replace(/\?r=\d+$/, '') + '?r=' + (n + 1); };
+    setTimeout(function () {
+      var set = im.getAttribute('srcset');
+      if (set) im.setAttribute('srcset', set.split(',').map(function (c) {
+        var p = c.trim().split(/\s+/);
+        p[0] = again(p[0]);
+        return p.join(' ');
+      }).join(', '));
+      if (im.getAttribute('src')) im.setAttribute('src', again(im.getAttribute('src')));
+    }, [600, 1500, 3000][n]);
+  };
+  document.addEventListener('error', function (e) { retryImg(e.target); }, true);
+  /* one that failed before this script ran (complete, with no pixels) */
+  document.querySelectorAll('img[src]').forEach(function (im) { if (im.complete && !im.naturalWidth) retryImg(im); });
+
   /* ---------- carousels: one drawn tablet whose screen changes (the hero and each feature) ---------- */
   var decks = [];
   function makeDeck(deck) {
@@ -403,6 +426,8 @@
       });
       dots.forEach(function (d, k) { if (k === at) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
       link.setAttribute('href', imgs[at].getAttribute('data-big'));
+      /* a portrait capture (releases.html: the tablet upright) turns the drawn tablet with it */
+      link.classList.toggle('portrait', +imgs[at].getAttribute('height') > +imgs[at].getAttribute('width'));
       cap.innerHTML = imgs[at].getAttribute('data-caption');
     };
     var d = { el: deck, go: function (step) { show(at + step); }, at: function () { return at; }, imgs: imgs };

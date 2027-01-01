@@ -45,7 +45,7 @@ REPO = os.path.join(WEB, "..", "repo")     # the product repository (--repo PATH
 # remote, else this pin (with a warning). Keep the pin at the newest release. assets/js/release.js asks GitHub
 # once per page load and shows a newer number in place when a release came out after the last rebuild.
 RELEASE_API = "repos/peconi/omarkable/releases/latest"
-RELEASE_PIN = "v1.0.7"
+RELEASE_PIN = "v1.0.1215"
 RELEASE = None                              # set by main()
 
 LIGHT = '<span class="mode-tag">Light mode</span>'
@@ -639,6 +639,57 @@ def facts_html():
     return f'      <ul class="facts" aria-label="At a glance">{items}</ul>\n'
 
 
+# The releases page's carousels (releases.html; RELEASES below): whole-screen captures from the tablet, each on the
+# release that brought what it shows. A portrait capture turns the drawn tablet (site.js) at the same height. A
+# release's "deck" is its lead picture, set into the text like an article's; "figs" puts another carousel beside the
+# highlight it shows (the key is the highlight's place in "points"). Every picture named here must exist: the build
+# stops on a missing one (missing_pictures()).
+DECKS.update({
+    "REL_1205": ("omarkable 1.0.1205", [
+        ("rel-osk-landscape", "A terminal with a short list of notes, and the new on-screen keyboard across the bottom: black "
+         "keys with white letters, Esc and Tab, Undo and Redo, Copy, Paste, Cut and All, the arrows, Ctrl, Alt, Super and "
+         "Hide.", "The new keyboard."),
+        ("rel-osk-accents", "A long press on e: the keyboard shows è, é, ê, ë, ē, ė, ę and ě to pick from.",
+         "Hold a letter for its accents."),
+        ("rel-osk-koreader", "KOReader showing chapter 1 of Pride and Prejudice across the whole screen, with the keyboard "
+         "lying over the bottom of the page.", "Over the page in KOReader."),
+        ("rel-osk-portrait", "The tablet upright: the terminal above and the keyboard below, with a top row of Esc, Tab, "
+         "Undo, Redo, Copy, Paste, All, the arrows and Hide.", "Upright, with the shortcut row."),
+    ]),
+    "REL_1205_BATT": ("omarkable 1.0.1205, Battery care", [
+        ("rel-charging", "Settings, Display and power: Charge the Marker when it is below 60 %, Only if the tablet is "
+         "above 25 %, Charging Full or Limit, Limit to 80 % or 90 %, and Overnight Off or On.", "Battery care in Settings."),
+        ("rel-pen-holder", "The battery panel over the Great Wave: the tablet at 86 % and charging, the power profiles, "
+         "and the Marker at 98 %, in its holder and not charging.", "The Marker, in its holder."),
+    ]),
+    "REL_1030": ("omarkable 1.0.1030", [
+        ("rel-lock-sun-off", "The lock screen: the omarkable mark, the PIN pad and, in the top right corner, a solid sun: "
+         "the front light is off.", "The sun, top right: light off."),
+        ("rel-lock-sun-low", "The same lock screen after one tap on the sun, now half filled: the front light on Low.",
+         "One tap: Low."),
+        ("rel-lock-sun-full", "The sun drawn hollow: the front light at Full.", "Full."),
+        ("rel-dark-wake", "A network wake: the Sleeping page stays up, with the Wake on LAN mark in its top right corner.",
+         "A network wake stays dark."),
+    ]),
+    "REL_974": ("omarkable 1.0.974", [
+        ("rel-settings-bar", "Settings on Display and power, opened below the status bar, whose clock, battery and front "
+         "light stay in view.", "Settings, below the bar."),
+    ]),
+    "REL_938": ("omarkable 1.0.938", [
+        ("rel-bar-frontlight", "The front light panel open from the bar: on at 20 %, the steps Off, Low, Medium and Full, "
+         "and Show % in status bar; the light icon in the bar is half filled.", "The front light icon and panel."),
+    ]),
+    "REL_10": ("omarkable 1.0", [
+        ("about-kanagawa", "About this tablet in color over Kanagawa's Great Wave: the omarkable mark beside the Paper "
+         "Pro's hardware and omarkable v1.0.764 running on Arch Linux ARM.", "About this tablet."),
+        ("desktop", "The status bar runs across the top of the desktop above the omarkable mark and lettering.",
+         "The omarkable desktop."),
+        ("app-grid", "A full-screen grid shows apps including Brave, DOOM, Files, KOReader, LocalSend, Neovim, Omawrite, "
+         "and Settings.", "The app grid."),
+    ]),
+})
+
+
 def rmnote_html():
     return ('      <aside class="rm-note" aria-labelledby="rm-note-title">\n'
             f'        <h2 id="rm-note-title" class="small-title">{html.escape(RMNOTE_TITLE)}</h2>'
@@ -659,6 +710,16 @@ def present(slides):
     return out
 
 
+def png_size(file):
+    """(width, height) of assets/img/FILE from its PNG header; (1440, 1080) style for a missing file."""
+    try:
+        with open(os.path.join(WEB, "assets", "img", file), "rb") as f:
+            head = f.read(24)
+        return int.from_bytes(head[16:20], "big"), int.from_bytes(head[20:24], "big")
+    except OSError:
+        return (720, 540) if file.endswith("-720.png") else (1440, 1080)
+
+
 SIZES = "(min-width: 1000px) 640px, 92vw"
 HERO_SIZES = "(min-width: 900px) 742px, 86vw"  # the hero's screen: 0.928 of --hero-tab-w (800px) in site.css
 
@@ -671,7 +732,9 @@ def deck_html(key, extra_class=""):
     for k, (name, alt, cap) in enumerate(slides):
         # The hero's slides add the full-resolution capture (NAME-2160.png, tools/capture/site-images.py) when it
         # exists, so a 2x display draws the hero's screen from the tablet's own pixels instead of upscaling 1440.
-        srcset = f"assets/img/{name}-720.png 720w, assets/img/{name}-1440.png 1440w"
+        # A portrait capture (the tablet upright, releases.html) keeps its own size: its files are 540 and 1080 wide.
+        w720, w1440, h1440 = png_size(f"{name}-720.png")[0], *png_size(f"{name}-1440.png")
+        srcset = f"assets/img/{name}-720.png {w720}w, assets/img/{name}-1440.png {w1440}w"
         if key == "HERO" and os.path.exists(os.path.join(WEB, "assets", "img", f"{name}-2160.png")):
             srcset += f", assets/img/{name}-2160.png 2160w"
         src = (f'src="assets/img/{name}-1440.png" srcset="{srcset}"'
@@ -679,7 +742,7 @@ def deck_html(key, extra_class=""):
                f'data-src="assets/img/{name}-1440.png" data-srcset="{srcset}"')
         cls = "deck-img is-on" if k == 0 else "deck-img"
         hidden = "" if k == 0 else ' aria-hidden="true"'
-        imgs.append(f'<img class="{cls}" {src} sizes="{sizes}" width="1440" height="1080" alt="{html.escape(alt)}"{hidden} '
+        imgs.append(f'<img class="{cls}" {src} sizes="{sizes}" width="{w1440}" height="{h1440}" alt="{html.escape(alt)}"{hidden} '
                     f'data-big="assets/img/{name}-1440.png" data-caption="{html.escape(cap)}">')
         if key == "HERO" and name == HERO_FEATS_SLIDE:
             # the hand-written features, right after their slide: shown only while it is on (site.css)
@@ -785,6 +848,10 @@ PAGES = {
                       "desc": "Every command omarkable adds, on the reMarkable Paper Pro and on your computer: what it does, where it runs and its own help.",
                       "h1": "Commands",
                       "lede": "Every command omarkable adds: what it does, where it runs, and the help it prints. Settings, the bar and the menus run these same commands."},
+    "releases.html": {"nav": "releases.html", "title": "Releases",
+                      "desc": "What is new in each omarkable release for the reMarkable Paper Pro, newest first, with screenshots and links to GitHub.",
+                      "h1": "Releases",
+                      "lede": "What is new in each omarkable release, newest first, with the kernel that came with it. Every entry links to its notes and code on GitHub."},
     "guide.html": {"nav": "guide.html", "title": "Guide",
                    "desc": "How to use omarkable on a reMarkable Paper Pro: gestures, the keyboard, Settings, themes, sync, messages and the way back.",
                    "h1": "Guide",
@@ -900,6 +967,7 @@ def base_slots():
     slots["DUAL_ROW"] = band_row_html(DUAL, DUAL_POINTS) + "\n" + band_row_html(SECURE, SECURE_POINTS, band=False)
     slots["RISK"] = disclaimer_html(REPO)
     slots["RELEASE"] = RELEASE
+    slots["RELEASE_HREF"] = release_href(RELEASE)
     return slots
 
 
@@ -1008,6 +1076,355 @@ def build_src_page(w, name, extra=None):
     slots.update(extra or {})
     body = fill(src, slots, page_source(name))
     return page_shell(w, name, body)
+
+
+# ---------------------------------------------------------------- the releases page
+# releases.html (the owner, 2026-12-31: "every single thing we push to GH (omarkable or omarkable-kernel) gets a small
+# little 'blog-post' like entry showcasing what's new, with link to GH, and especially, if feature is visible,
+# screenshots to it ... We do not need little ones, or quick bug fixes"). One entry per release worth a post, newest
+# first: its date, a short title, two to four sentences, a few highlights, the GitHub links and, for what can be
+# seen, one drawn tablet whose screen changes (a DECKS key, whole-screen captures from the tablet). A kernel release
+# that shipped with it is a block inside the entry with its own anchor. Every fact comes from the release's own notes
+# on GitHub (gh release view TAG). Anchors: id="v1.0.1205" (the tag), and releases.html?v=1.0.1205 scrolls there too
+# (releases.src.html's script), so a post can link straight to its release. The hero pill links to the latest
+# release's entry. Add an entry for each new release worth a post; small fix releases stay on GitHub only.
+GH = "https://github.com/peconi/omarkable"
+GH_KERNEL = "https://github.com/peconi/omarkable-kernel"
+
+
+def gh_release(tag, repo=GH):
+    return f"{repo}/releases/tag/{tag}"
+
+
+def gh_commit(sha, repo=GH):
+    return f"{repo}/commit/{sha}"
+
+
+def gh_compare(a, b, repo=GH):
+    return f"{repo}/compare/{a}...{b}"
+
+
+RELEASES = [
+    {"tag": "v1.0.1215", "date": "2026-12-31", "name": "omarkable 1.0.1215", "deck": None,
+     "title": "The new keyboard, by update",
+     "summary": "Tablets on 1.0.1205 or earlier now get the new keyboard's program with <code>omarkable update</code>, "
+                "and the charging of kernel omk8 is proven on a real tablet. What the new keyboard and Battery care do "
+                "is in <a href=\"#v1.0.1205\">1.0.1205</a>.",
+     "points": [
+         "<strong>A ready-made keyboard program.</strong> The update downloads wvkbd-omarkable 0.21.1-1 from "
+         "omarkable's releases and checks it against the sha256 it carries. Nothing is built on the tablet, and the "
+         "keyboard restarts on the new program by itself.",
+         "<strong>Then turn it on.</strong> An updated tablet keeps its keyboard settings; the release notes give the "
+         "one line that turns the new keyboard on. New installs have it on already.",
+         "<strong>Charging, proven.</strong> Asleep on a charger, about 1.4 A goes into the battery instead of 9 mA, "
+         "and the Battery care hold keeps the battery flat while the charger runs the tablet.",
+     ],
+     "links": [("Release notes", gh_release("v1.0.1215")),
+               ("Commit e5b5818", gh_commit("e5b58189716a13cd98010a49f6f02de2879756ca")),
+               ("Changes since 1.0.1205", gh_compare("v1.0.1205", "v1.0.1215")),
+               ("The keyboard's source", gh_release("wvkbd-omarkable-0.21.1-1", GH_KERNEL))]},
+    {"tag": "v1.0.1205", "date": "2026-12-31", "name": "omarkable 1.0.1205", "deck": "REL_1205", "figs": {3: "REL_1205_BATT"},
+     "title": "A new keyboard and Battery care",
+     "summary": "The on-screen keyboard is new: black keys like the reMarkable's own, accents under a long press, and "
+                "keys for Undo, Copy and Paste. In KOReader and Xournal++ it floats over the page. Battery care can "
+                "hold the tablet at 80 % overnight or stop at a limit you pick, and a tablet asleep on its charger now "
+                "keeps the charger's full current.",
+     "points": [
+         "<strong>New keyboard.</strong> Black keys with white letters, the same height at every Interface size, "
+         "Super next to Space, a Hide key, and keys for Undo, Redo, Copy, Paste, Cut and Select all.",
+         "<strong>Hold for accents.</strong> Hold a letter for its accents; hold Shift for Caps Lock.",
+         "<strong>Over the page.</strong> In KOReader, Xournal++ and the viewer the keyboard lies over the page "
+         "instead of shrinking the window.",
+         "<strong>Battery care.</strong> Settings &gt; Display &amp; power &gt; Charging: Full, with Overnight "
+         "(80 % from midnight, full by 07:00), or Limit to 80 % or 90 %.",
+         "<strong>Charging asleep, and the Marker.</strong> A sleeping tablet keeps the charger's full current. The "
+         "Marker charges the way the reMarkable OS charges it, and the battery panel shows it in its holder.",
+         "<strong>A calmer screen.</strong> Menus, windows and page turns are drawn once in their final gray or "
+         "color, and reading takes about half the power. KOReader can search all its catalogs at once.",
+     ],
+     "compare": {
+         "title": "The keyboard, before and now",
+         "pairs": [[("rel-osk-old-landscape", "Before: the original keyboard."), ("rel-osk-new-landscape", "Now: the new keyboard.")],
+                   [("rel-osk-old-portrait", "Before, upright."), ("rel-osk-new-portrait", "Now, upright.")]],
+         "alts": [("rel-osk-old-landscape", "The same terminal with the original keyboard: light gray keys over almost half "
+                   "the screen, a round X above it, Cmp and Ctr keys, no Super or shortcut keys."),
+                  ("rel-osk-new-landscape", "The same terminal with the new keyboard: black keys with white letters over less "
+                   "of the screen, Super next to Space, Undo, Redo, Copy, Paste, Cut, All and Hide."),
+                  ("rel-osk-old-portrait", "The tablet upright with the original keyboard: light gray keys and no shortcut row."),
+                  ("rel-osk-new-portrait", "The tablet upright with the new keyboard: a shortcut row of Esc, Tab, Undo, Redo, "
+                   "Copy, Paste, All, the arrows and Hide over the letters.")],
+         "note": "The same screen, captured on the tablet with the keyboard's switches off and on. The new keyboard takes "
+                 "less of the screen and is easier to read: white letters on black keys, one size at every Interface "
+                 "size. Super sits next to Space, Undo, Redo, Copy, Paste, Cut and Select all have their own keys, a long "
+                 "press gives a letter's accents, and in KOReader it floats over the page."},
+     "note": "New installs get the new keyboard and the calmer screen by default. An updated tablet keeps its "
+             "settings; the release notes say how to turn them on.",
+     "links": [("Release notes", gh_release("v1.0.1205")),
+               ("Commit c804481", gh_commit("c804481e701fb79aa7dba9d2d8276490ae750f7a")),
+               ("Changes since 1.0.1030", gh_compare("v1.0.1030", "v1.0.1205"))],
+     "kernel": {"tag": "v6.12.49-omk8", "name": "Kernel v6.12.49-omk8",
+                "text": "A sleeping tablet keeps the charger's full current, and the charger can run the tablet "
+                        "without charging or draining the battery, which Battery care uses to hold its limit.",
+                "links": [("Kernel release", gh_release("v6.12.49-omk8", GH_KERNEL)),
+                          ("Patch 0010", f"{GH_KERNEL}/blob/v6.12.49-omk8/patches/0010-usb-typec-fusb303b-keep-the-"
+                                         "charger-input-limit-through-system-sleep.patch"),
+                          ("Patch 0011", f"{GH_KERNEL}/blob/v6.12.49-omk8/patches/0011-power-supply-max77963-the-"
+                                         "buck-only-mode-as-charge-behaviour-inhibit-charge.patch")]}},
+    {"tag": "v1.0.1030", "date": "2026-12-30", "name": "omarkable 1.0.1030", "deck": "REL_1030",
+     "title": "A light switch on the lock screen",
+     "summary": "A sun in the top right corner of the lock screen sets the front light without the PIN, for when you "
+                "pick the tablet up in the dark. Asleep, the tablet now wakes only for you: the power button, opening "
+                "the Folio, or a Wake on LAN packet. A network wake stays dark and sleeps again by itself.",
+     "points": [
+         "<strong>The lock screen's sun.</strong> One step per tap: Off, Low, Medium, Full. No PIN needed, and the "
+         "level stays yours for the next wake.",
+         "<strong>Nothing else wakes it.</strong> No app, no timer and no incoming connection wakes a sleeping tablet.",
+         "<strong>A dark network wake.</strong> The screen keeps saying Sleeping, two small icons in its corner say "
+         "why it is awake, and it sleeps again 30 s after the last SSH session.",
+         "<strong><code>omarkable sleep</code></strong> puts it to sleep at once, also over SSH.",
+         "<strong>Power off</strong> clears the screen to white, with the light off.",
+         "<strong>KOReader.</strong> The online catalogs open and search again, and English dictionaries come "
+         "with it: hold a word to see its meaning.",
+     ],
+     "links": [("Release notes", gh_release("v1.0.1030")),
+               ("Commit d926932", gh_commit("d926932d3b481209f79dfa021328c47d1cabf6a6")),
+               ("Changes since 1.0.974", gh_compare("v1.0.974", "v1.0.1030"))],
+     "kernel": {"tag": "v6.12.49-omk7", "name": "Kernel v6.12.49-omk7",
+                "text": "Wake on LAN wakes the tablet on the standard magic packet only (reMarkable's driver also woke "
+                        "it on any incoming network traffic). Settings &gt; Network &gt; Wake on LAN chooses between "
+                        "the two.",
+                "links": [("Kernel release", gh_release("v6.12.49-omk7", GH_KERNEL)),
+                          ("Patch 0009", f"{GH_KERNEL}/blob/v6.12.49-omk7/patches/0009-wifi-iw61x-wake-filters-by-"
+                                         "name-magic-packet-by-default.patch")]}},
+    {"tag": "v1.0.974", "date": "2026-12-29", "name": "omarkable 1.0.974", "deck": "REL_974",
+     "title": "One press to sleep",
+     "summary": "The power button now locks the tablet and puts it to sleep in one press, with the front light off. "
+                "On the wake the light comes back at your level, with the lock screen up. Settings opens below the "
+                "status bar, and the on-screen keyboard waits until you tap a search line.",
+     "points": [
+         "<strong>The power button</strong> shows the lock and the Sleeping screen and turns the light off at once. "
+         "Left alone at the lock for 30 s after a wake, the tablet sleeps again.",
+         "<strong>Settings opens below the status bar,</strong> so the clock, battery and front light stay on "
+         "screen and work while it is open.",
+         "<strong>Menus and the Apps grid</strong> no longer pop up the keyboard, and a round X above the keyboard "
+         "puts it away.",
+         "<strong>Graphics acceleration On</strong> now really draws with the GPU. Settings asks first and says why "
+         "software drawing is the default on this panel.",
+     ],
+     "links": [("Release notes", gh_release("v1.0.974")),
+               ("Commit 4e56fbc", gh_commit("4e56fbca9341450c84a32980a6d1cd7bcf4c3bbe")),
+               ("Changes since 1.0.938", gh_compare("v1.0.938", "v1.0.974"))]},
+    {"tag": "v1.0.938", "date": "2026-12-29", "name": "omarkable 1.0.938", "deck": "REL_938",
+     "title": "Icons that show their state",
+     "summary": "The front light and battery icons in the bar now show their state at a glance, and each can show its "
+                "percent. reMarkable sync works on any network, Brave comes with the 1Password extension, and "
+                "KOReader opens books in book mode. Versions now carry the build number: 1.0.938 came after 1.0.7.",
+     "points": [
+         "<strong>Front light icon:</strong> solid when off, half filled when on, hollow at full. "
+         "<strong>Battery:</strong> fills in tenths and gets a bolt on the charger.",
+         "<strong>Percent toggles</strong> at the bottom of the battery and front light panels.",
+         "<strong>reMarkable sync</strong> works away from the network the tablet was installed on.",
+         "<strong>Sleep goes in every time,</strong> the first sleep after a restart included.",
+         "<strong>Files:</strong> a finger tap selects and a hold opens the menu, a temporary patch of upstream's "
+         "fix until Omarchy's Folio carries it.",
+     ],
+     "links": [("Release notes", gh_release("v1.0.938")),
+               ("Commit ea49037", gh_commit("ea490377d2730b35399fa2e9b89b2abcf8f3673a")),
+               ("Changes since 1.0.7", gh_compare("v1.0.7", "v1.0.938")),
+               ("The Folio package", gh_release("folio-0.8.7-1.1", GH_KERNEL)),
+               ("omacom/folio#660", "https://github.com/omacom/folio/pull/660")]},
+    {"tag": "v1.0.7", "date": "2026-12-29", "name": "omarkable 1.0.7", "deck": None,
+     "title": "File pickers, and a lighter start",
+     "summary": "Apps that open and save files through the desktop's document portal now get their file picker. The "
+                "portal needs FUSE, which the new kernel omk6 brings. The lock screen and the desktop also arrive "
+                "sooner after a restart.",
+     "points": [
+         "<strong>App file pickers work</strong> on omarkable's kernel: run <code>omarkable update --kernel</code> "
+         "after the update.",
+         "<strong>A lighter session start:</strong> fewer helper programs at start, the reMarkable sync waits, and "
+         "Omarchy Shell starts once the lock screen has drawn.",
+         "<strong>The first restart after an update</strong> is no longer slower than the others.",
+     ],
+     "links": [("Release notes", gh_release("v1.0.7")),
+               ("Commit f1c823b", gh_commit("f1c823b456960a4e0eda93a12c13213aa1b2fc76")),
+               ("Changes since 1.0.2", gh_compare("v1.0.2", "v1.0.7"))],
+     "kernel": {"tag": "v6.12.49-omk6", "name": "Kernel v6.12.49-omk6",
+                "text": "FUSE as a module, so the document portal can mount and app file pickers work. Built with "
+                        "GCC 16.1 on the project's own arm64 build host.",
+                "links": [("Kernel release", gh_release("v6.12.49-omk6", GH_KERNEL)),
+                          ("Commit 28c28ed", gh_commit("28c28ed65dae18078fe23c1c6ba14ff427768ee1", GH_KERNEL))]}},
+    {"tag": "v1.0.2", "date": "2026-12-28", "name": "omarkable 1.0.2", "deck": None,
+     "title": "Super and a finger",
+     "summary": "Hold Super and drag a window with a finger, the same as with the pen. Pressing Ctrl + Alt + the "
+                "reMarkable key twice on the Type Folio restarts into the reMarkable OS, and the same chord there "
+                "brings you back.",
+     "points": [
+         "<strong>Super + finger</strong> moves windows.",
+         "<strong>Ctrl + Alt + the reMarkable key, twice within 5 seconds,</strong> takes the same path as Go to "
+         "reMarkable in the power menu, with the same checks.",
+         "<strong>A palm on the glass</strong> never starts a gesture.",
+         "<strong>A double tap on the status bar</strong> switches it between Transparent and Solid.",
+     ],
+     "links": [("Release notes", gh_release("v1.0.2")),
+               ("Commit 08cea51", gh_commit("08cea51230458d7d94ed3f0729768c1f2f4bcb31")),
+               ("Changes since 1.0", gh_compare("v1.0", "v1.0.2"))]},
+    {"tag": "v1.0", "date": "2026-12-28", "name": "omarkable 1.0", "deck": "REL_10",
+     "title": "Omarchy on Paper Pro",
+     "summary": "The first release. omarkable brings an Omarchy-style Linux desktop to the reMarkable Paper Pro: Arch "
+                "Linux ARM and Omarchy Shell on a keyboard-first tiling desktop, with terminal and pen apps tuned for "
+                "color e-ink and the Type Folio. Full mode is a dual boot: the reMarkable OS stays on the other slot "
+                "with your notebooks.",
+     "points": [
+         "<strong>One command</strong> installs or removes it over USB-C from a Mac or Linux computer.",
+         "<strong>Omarchy Shell on e-ink:</strong> the bar, the menu and its panels, a touch app grid, Settings and "
+         "a PIN lock.",
+         "<strong>Eight e-ink themes</strong> with real artwork, each in paper and color.",
+         "<strong>Apps:</strong> KOReader, Xournal++, Brave, Files, Neovim, LocalSend, Claude Code, Codex and more. "
+         "And DOOM.",
+         "<strong>Its own kernel,</strong> built from reMarkable's published source, with VPN drivers, USB storage "
+         "and Wake on LAN.",
+     ],
+     "links": [("Release notes", gh_release("v1.0")),
+               ("Commit 04ce08b", gh_commit("04ce08b2ac5ccd0638f2b29300a5edd7ed7a0393")),
+               ("Install", "install.html")],
+     "kernel": {"tag": "v6.12.49-omk5", "name": "Kernel v6.12.49-omk5",
+                "text": "omarkable's first public kernel, built from reMarkable's published source of OS 3.29.1.0, "
+                        "with Bluetooth that recovers after an off and on.",
+                "links": [("Kernel release", gh_release("v6.12.49-omk5", GH_KERNEL)),
+                          ("Commit f41c7c8", gh_commit("f41c7c8a67ab504584e68cd958a8a845d7a4ac14", GH_KERNEL))]}},
+]
+# Small fix releases, on GitHub only (named once at the end of the page).
+RELEASES_SMALL = "1.0.1 and 1.0.3 to 1.0.6"
+
+
+def release_date(d):
+    y, m, day = (int(x) for x in d.split("-"))
+    months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+              "November", "December"]
+    return f"{months[m - 1]} {day}, {y}"
+
+
+def release_entry(tag):
+    return next((r for r in RELEASES if r["tag"].lstrip("v") == (tag or "").lstrip("v")), None)
+
+
+def release_href(release):
+    """The hero pill's link: the latest release's entry on releases.html, or the page's top when it has none yet."""
+    return f"releases.html#v{release}" if release_entry(release) else "releases.html"
+
+
+def links_html(links, cls="more rel-links"):
+    sep = '<span class="more-sep" aria-hidden="true"> · </span>'
+    items = []
+    for label, url in links:
+        rel = ' rel="noopener"' if url.startswith("http") else ""
+        items.append(f'<a href="{html.escape(url)}"{rel}>{html.escape(label)}'
+                     f'&nbsp;<span aria-hidden="true">→</span></a>')
+    return f'<p class="{cls}">{sep.join(items)}</p>'
+
+
+def releases_html():
+    """One article per release (the owner, 2026-12-31: "the image was embedded like in articles"): the date and
+    version, the title, then the words flow around the release's lead picture (a carousel floated right, as an
+    article sets a picture into its text) and on under it at the full width, so no column stands empty beside a tall
+    tablet; a second carousel ("figs") floats beside the highlight it shows. On narrow screens each picture sits
+    in the text at the full width, the lead one under the title."""
+    out = []
+    for r in RELEASES:
+        tag, k = r["tag"], r.get("kernel")
+        has_deck = bool(r["deck"]) and bool(present(DECKS[r["deck"]][1]))
+        if r["deck"] and not has_deck:
+            MISSING.update(sl[0] for sl in DECKS[r["deck"]][1])
+        label = html.escape(r["name"]) + (f' <span class="rel-plus">with kernel {html.escape(k["tag"].rsplit("-", 1)[1])}</span>'
+                                          if k else "")
+        figs = {i: key for i, key in r.get("figs", {}).items() if present(DECKS[key][1])}
+        lists, cur = [], []
+        for i, p in enumerate(r["points"]):
+            if i in figs and cur:
+                lists.append(cur)
+                cur = []
+            cur.append((i, p))
+        lists.append(cur)
+        body = []
+        for part in lists:
+            if part and part[0][0] in figs:
+                body.append(f"        {deck_html(figs[part[0][0]], ' rel-media rel-float rel-float-more')}\n")
+            more = " rel-points-more" if body else ""
+            body.append(f'        <ul class="rel-points{more}">' + "".join(f"<li>{p}</li>" for _, p in part) + "</ul>\n")
+        kernel = ""
+        if k:
+            kernel = (f'        <div class="rel-kernel" id="{k["tag"]}">\n'
+                      f'          <h3 class="small-title"><a class="rel-anchor" href="#{k["tag"]}">{html.escape(k["name"])}</a></h3>\n'
+                      f'          <p>{k["text"]}</p>\n          {links_html(k["links"], "more rel-links rel-klinks")}\n'
+                      f'        </div>\n')
+        note = f'        <p class="note rel-note">{r["note"]}</p>\n' if r.get("note") else ""
+        media = f"        {deck_html(r['deck'], ' rel-media rel-float')}\n" if has_deck else ""
+        compare = compare_html(r["compare"]) if r.get("compare") else ""
+        out.append(
+            f'  <section id="{tag}" class="show rel{"" if has_deck else " rel-solo"}" aria-labelledby="{tag}-title">\n'
+            f'    <div class="wrap">\n'
+            f'      <article class="rel-body">\n'
+            f'        <p class="rel-meta"><span class="eyebrow"><time datetime="{r["date"]}">{release_date(r["date"])}</time></span>'
+            f' <a class="rel-ver rel-anchor" href="#{tag}">{label}</a></p>\n'
+            f'        <h2 id="{tag}-title" class="show-title">{html.escape(r["title"])}</h2>\n'
+            f'{media}'
+            f'        <p class="benefit">{r["summary"]}</p>\n'
+            f'{"".join(body)}{note}{compare}'
+            f'        {links_html(r["links"])}\n{kernel}'
+            f'      </article>\n'
+            f'    </div>\n  </section>\n')
+    return "\n".join(out)
+
+
+def compare_html(c):
+    """Before and now (the owner, 2026-12-31: the original and the new keyboard side by side, the same screen and
+    orientation): two real captures per pair, each in its own drawn tablet with a short label, then one line."""
+    rows = []
+    for pair in c["pairs"]:
+        figs = []
+        for name, label in pair:
+            w, h = png_size(f"{name}-1440.png")
+            alt = next(a for n, a in c["alts"] if n == name)
+            figs.append(f'<figure class="rel-fig"><a class="tablet zoom{" portrait" if h > w else ""}" href="assets/img/{name}-1440.png">'
+                        f'<span class="screen"><img src="assets/img/{name}-1440.png" srcset="assets/img/{name}-720.png {w // 2}w, '
+                        f'assets/img/{name}-1440.png {w}w" sizes="(min-width: 1000px) 540px, 90vw" width="{w}" height="{h}" '
+                        f'loading="lazy" alt="{html.escape(alt)}"></span></a><figcaption>{html.escape(label)}</figcaption></figure>')
+        up = " rel-pair-up" if png_size(f"{pair[0][0]}-1440.png")[1] > png_size(f"{pair[0][0]}-1440.png")[0] else ""
+        rows.append(f'\n          <div class="rel-pair{up}">{"".join(figs)}</div>')
+    return (f'        <div class="rel-compare">\n          <h3 class="small-title">{html.escape(c["title"])}</h3>{"".join(rows)}\n'
+            f'          <p class="note rel-compare-note">{c["note"]}</p>\n        </div>\n')
+
+
+def missing_pictures(texts):
+    """Every picture a built page asks for (src, srcset, a carousel's data-src and data-srcset, the lightbox's
+    data-big, a link to a picture) is a file in this checkout, and every release picture (DECKS' rel-* slides and the
+    before-and-now pairs) exists: a page never shows an empty tablet. Returns (page, path) pairs."""
+    out = []
+    for page, text in texts.items():
+        if not page.endswith(".html"):
+            continue
+        refs = set(re.findall(r'(?:src|data-src|data-big|href)="(assets/[^"#?]+\.(?:png|jpe?g|svg|webp|gif))"', text))
+        for m in re.findall(r'(?:srcset|data-srcset)="([^"]+)"', text):
+            refs.update(c.strip().split()[0] for c in m.split(",") if c.strip())
+        out += [(page, ref) for ref in sorted(refs) if ref.startswith("assets/") and not os.path.exists(os.path.join(WEB, ref))]
+    for key, (_, slides) in DECKS.items():
+        if key.startswith("REL_"):
+            out += [("releases.html", f"assets/img/{n}-{w}.png") for n, _, _ in slides for w in (720, 1440)
+                    if not os.path.exists(os.path.join(WEB, "assets", "img", f"{n}-{w}.png"))]
+    for r in RELEASES:
+        for pair in (r.get("compare") or {}).get("pairs", []):
+            out += [("releases.html", f"assets/img/{n}-{w}.png") for n, _ in pair for w in (720, 1440)
+                    if not os.path.exists(os.path.join(WEB, "assets", "img", f"{n}-{w}.png"))]
+    return sorted(set(out))
+
+
+def releases_toc_html():
+    return "".join(f'<li><a href="#{r["tag"]}"><span>{html.escape(r["tag"].lstrip("v"))}</span>'
+                   f'<small>{html.escape(r["title"])}</small></a></li>' for r in RELEASES)
+
+
+def releases_slots():
+    return {"RELEASES": releases_html(), "REL_TOC": releases_toc_html(), "REL_SMALL": RELEASES_SMALL}
 
 
 # ---------------------------------------------------------------- the commands page
@@ -1147,6 +1564,7 @@ SEO_FILES = [
     ("guide.html", "guide.html", "weekly", "0.8"),
     ("modes.html", "modes.html", "monthly", "0.6"),
     ("commands.html", "commands.html", "weekly", "0.6"),
+    ("releases.html", "releases.html", "weekly", "0.6"),
     ("llms.txt", "llms.txt", "weekly", "0.5"),
     ("llms-full.txt", "llms-full.txt", "weekly", "0.5"),
 ]
@@ -1188,7 +1606,7 @@ NOT_FOUND = {"nav": "", "title": "Page not found",
              "lede": "There is no page at this address. It may have moved, or the link has a typo."}
 NOT_FOUND_BODY = """  <section class="doc doc-first" aria-label="Where to go">
     <div class="wrap">
-      <p class="more"><a href="index.html">Home&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="install.html">Install&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="guide.html">Guide&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="commands.html">Commands&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="modes.html">Light vs Full&nbsp;<span aria-hidden="true">→</span></a></p>
+      <p class="more"><a href="index.html">Home&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="install.html">Install&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="guide.html">Guide&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="commands.html">Commands&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="releases.html">Releases&nbsp;<span aria-hidden="true">→</span></a><span class="more-sep" aria-hidden="true"> · </span><a href="modes.html">Light vs Full&nbsp;<span aria-hidden="true">→</span></a></p>
     </div>
   </section>
 """
@@ -1295,7 +1713,7 @@ def plain(s):
 def llms_txt():
     pages = [("Home", "", "what omarkable is and does, its speed, dual boot, security, the three install steps and "
               "the FAQ")] + [(PAGES[f]["title"], f, plain(PAGES[f]["desc"]))
-                             for f in ("install.html", "guide.html", "commands.html", "modes.html")]
+                             for f in ("install.html", "guide.html", "commands.html", "releases.html", "modes.html")]
     faq = "\n".join(f"- {plain(q)} {plain(a)}" for q, a in FAQ)
     speed = "; ".join(f"{plain(v)} {plain(k)[:1].lower()}{plain(k)[1:]}" for v, k in SPEED)
     guide = "\n".join(f"  - [{t}]({REPO_URL}/blob/main/docs/guide/{n}.md)" for n, t in GUIDE_DOCS)
@@ -1563,9 +1981,15 @@ def main():
         os.path.join(WEB, "install.html"): build_src_page(w, "install.html"),
         os.path.join(WEB, "guide.html"): build_src_page(w, "guide.html"),
         os.path.join(WEB, "commands.html"): build_src_page(w, "commands.html", commands_slots(repo)),
+        os.path.join(WEB, "releases.html"): build_src_page(w, "releases.html", releases_slots()),
     }
     outputs.update(seo_outputs(w, outputs))
     outputs[os.path.join(WEB, "assets", "favicon.svg")] = FAVICON
+    missing = missing_pictures({os.path.relpath(p, WEB): t for p, t in outputs.items()})
+    for page, ref in missing:
+        print(f"missing picture: {page} asks for {ref}, which is not in the checkout")
+    if missing:
+        sys.exit(1)
     changed = []
     for path, text in outputs.items():
         old = open(path, encoding="utf-8").read() if os.path.exists(path) else None

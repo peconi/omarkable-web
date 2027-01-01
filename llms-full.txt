@@ -6,7 +6,7 @@
 
 Page: Home (https://omarkable.org/)
 
-Version 1.0.1215 · Dual boot with the reMarkable OS
+[Version 1.0.1215](https://omarkable.org/releases.html#v1.0.1215) · Dual boot with the reMarkable OS
 
 Omarchy on Paper Pro
 
@@ -2117,3 +2117,181 @@ Every command answers `--help` with the text above. Helpers and services that ot
 [The command reference in the code](https://github.com/peconi/omarkable/blob/main/docs/commands.md)
 
 [Guide](https://omarkable.org/guide.html)
+
+---
+
+Page: Releases (https://omarkable.org/releases.html)
+
+# Releases
+
+What is new in each omarkable release, newest first, with the kernel that came with it. Every entry links to its notes and code on GitHub.
+
+December 31, 2026 omarkable 1.0.1215
+
+## The new keyboard, by update
+
+Tablets on 1.0.1205 or earlier now get the new keyboard's program with `omarkable update`, and the charging of kernel omk8 is proven on a real tablet. What the new keyboard and Battery care do is in 1.0.1205.
+
+- A ready-made keyboard program. The update downloads wvkbd-omarkable 0.21.1-1 from omarkable's releases and checks it against the sha256 it carries. Nothing is built on the tablet, and the keyboard restarts on the new program by itself.
+
+- Then turn it on. An updated tablet keeps its keyboard settings; the release notes give the one line that turns the new keyboard on. New installs have it on already.
+
+- Charging, proven. Asleep on a charger, about 1.4 A goes into the battery instead of 9 mA, and the Battery care hold keeps the battery flat while the charger runs the tablet.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0.1215)[Commit e5b5818](https://github.com/peconi/omarkable/commit/e5b58189716a13cd98010a49f6f02de2879756ca)[Changes since 1.0.1205](https://github.com/peconi/omarkable/compare/v1.0.1205...v1.0.1215)[The keyboard's source](https://github.com/peconi/omarkable-kernel/releases/tag/wvkbd-omarkable-0.21.1-1)
+
+December 31, 2026 omarkable 1.0.1205 with kernel omk8
+
+## A new keyboard and Battery care
+
+The on-screen keyboard is new: black keys like the reMarkable's own, accents under a long press, and keys for Undo, Copy and Paste. In KOReader and Xournal++ it floats over the page. Battery care can hold the tablet at 80 % overnight or stop at a limit you pick, and a tablet asleep on its charger now keeps the charger's full current.
+
+- New keyboard. Black keys with white letters, the same height at every Interface size, Super next to Space, a Hide key, and keys for Undo, Redo, Copy, Paste, Cut and Select all.
+
+- Hold for accents. Hold a letter for its accents; hold Shift for Caps Lock.
+
+- Over the page. In KOReader, Xournal++ and the viewer the keyboard lies over the page instead of shrinking the window.
+
+- Battery care. Settings > Display & power > Charging: Full, with Overnight (80 % from midnight, full by 07:00), or Limit to 80 % or 90 %.
+
+- Charging asleep, and the Marker. A sleeping tablet keeps the charger's full current. The Marker charges the way the reMarkable OS charges it, and the battery panel shows it in its holder.
+
+- A calmer screen. Menus, windows and page turns are drawn once in their final gray or color, and reading takes about half the power. KOReader can search all its catalogs at once.
+
+New installs get the new keyboard and the calmer screen by default. An updated tablet keeps its settings; the release notes say how to turn them on.
+
+### The keyboard, before and now
+
+The same screen, captured on the tablet with the keyboard's switches off and on. The new keyboard takes less of the screen and is easier to read: white letters on black keys, one size at every Interface size. Super sits next to Space, Undo, Redo, Copy, Paste, Cut and Select all have their own keys, a long press gives a letter's accents, and in KOReader it floats over the page.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0.1205)[Commit c804481](https://github.com/peconi/omarkable/commit/c804481e701fb79aa7dba9d2d8276490ae750f7a)[Changes since 1.0.1030](https://github.com/peconi/omarkable/compare/v1.0.1030...v1.0.1205)
+
+### Kernel v6.12.49-omk8
+
+A sleeping tablet keeps the charger's full current, and the charger can run the tablet without charging or draining the battery, which Battery care uses to hold its limit.
+
+[Kernel release](https://github.com/peconi/omarkable-kernel/releases/tag/v6.12.49-omk8)[Patch 0010](https://github.com/peconi/omarkable-kernel/blob/v6.12.49-omk8/patches/0010-usb-typec-fusb303b-keep-the-charger-input-limit-through-system-sleep.patch)[Patch 0011](https://github.com/peconi/omarkable-kernel/blob/v6.12.49-omk8/patches/0011-power-supply-max77963-the-buck-only-mode-as-charge-behaviour-inhibit-charge.patch)
+
+December 30, 2026 omarkable 1.0.1030 with kernel omk7
+
+## A light switch on the lock screen
+
+A sun in the top right corner of the lock screen sets the front light without the PIN, for when you pick the tablet up in the dark. Asleep, the tablet now wakes only for you: the power button, opening the Folio, or a Wake on LAN packet. A network wake stays dark and sleeps again by itself.
+
+- The lock screen's sun. One step per tap: Off, Low, Medium, Full. No PIN needed, and the level stays yours for the next wake.
+
+- Nothing else wakes it. No app, no timer and no incoming connection wakes a sleeping tablet.
+
+- A dark network wake. The screen keeps saying Sleeping, two small icons in its corner say why it is awake, and it sleeps again 30 s after the last SSH session.
+
+- `omarkable sleep` puts it to sleep at once, also over SSH.
+
+- Power off clears the screen to white, with the light off.
+
+- KOReader. The online catalogs open and search again, and English dictionaries come with it: hold a word to see its meaning.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0.1030)[Commit d926932](https://github.com/peconi/omarkable/commit/d926932d3b481209f79dfa021328c47d1cabf6a6)[Changes since 1.0.974](https://github.com/peconi/omarkable/compare/v1.0.974...v1.0.1030)
+
+### Kernel v6.12.49-omk7
+
+Wake on LAN wakes the tablet on the standard magic packet only (reMarkable's driver also woke it on any incoming network traffic). Settings > Network > Wake on LAN chooses between the two.
+
+[Kernel release](https://github.com/peconi/omarkable-kernel/releases/tag/v6.12.49-omk7)[Patch 0009](https://github.com/peconi/omarkable-kernel/blob/v6.12.49-omk7/patches/0009-wifi-iw61x-wake-filters-by-name-magic-packet-by-default.patch)
+
+December 29, 2026 omarkable 1.0.974
+
+## One press to sleep
+
+The power button now locks the tablet and puts it to sleep in one press, with the front light off. On the wake the light comes back at your level, with the lock screen up. Settings opens below the status bar, and the on-screen keyboard waits until you tap a search line.
+
+- The power button shows the lock and the Sleeping screen and turns the light off at once. Left alone at the lock for 30 s after a wake, the tablet sleeps again.
+
+- Settings opens below the status bar, so the clock, battery and front light stay on screen and work while it is open.
+
+- Menus and the Apps grid no longer pop up the keyboard, and a round X above the keyboard puts it away.
+
+- Graphics acceleration On now really draws with the GPU. Settings asks first and says why software drawing is the default on this panel.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0.974)[Commit 4e56fbc](https://github.com/peconi/omarkable/commit/4e56fbca9341450c84a32980a6d1cd7bcf4c3bbe)[Changes since 1.0.938](https://github.com/peconi/omarkable/compare/v1.0.938...v1.0.974)
+
+December 29, 2026 omarkable 1.0.938
+
+## Icons that show their state
+
+The front light and battery icons in the bar now show their state at a glance, and each can show its percent. reMarkable sync works on any network, Brave comes with the 1Password extension, and KOReader opens books in book mode. Versions now carry the build number: 1.0.938 came after 1.0.7.
+
+- Front light icon: solid when off, half filled when on, hollow at full. Battery: fills in tenths and gets a bolt on the charger.
+
+- Percent toggles at the bottom of the battery and front light panels.
+
+- reMarkable sync works away from the network the tablet was installed on.
+
+- Sleep goes in every time, the first sleep after a restart included.
+
+- Files: a finger tap selects and a hold opens the menu, a temporary patch of upstream's fix until Omarchy's Folio carries it.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0.938)[Commit ea49037](https://github.com/peconi/omarkable/commit/ea490377d2730b35399fa2e9b89b2abcf8f3673a)[Changes since 1.0.7](https://github.com/peconi/omarkable/compare/v1.0.7...v1.0.938)[The Folio package](https://github.com/peconi/omarkable-kernel/releases/tag/folio-0.8.7-1.1)[omacom/folio#660](https://github.com/omacom/folio/pull/660)
+
+December 29, 2026 omarkable 1.0.7 with kernel omk6
+
+## File pickers, and a lighter start
+
+Apps that open and save files through the desktop's document portal now get their file picker. The portal needs FUSE, which the new kernel omk6 brings. The lock screen and the desktop also arrive sooner after a restart.
+
+- App file pickers work on omarkable's kernel: run `omarkable update --kernel` after the update.
+
+- A lighter session start: fewer helper programs at start, the reMarkable sync waits, and Omarchy Shell starts once the lock screen has drawn.
+
+- The first restart after an update is no longer slower than the others.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0.7)[Commit f1c823b](https://github.com/peconi/omarkable/commit/f1c823b456960a4e0eda93a12c13213aa1b2fc76)[Changes since 1.0.2](https://github.com/peconi/omarkable/compare/v1.0.2...v1.0.7)
+
+### Kernel v6.12.49-omk6
+
+FUSE as a module, so the document portal can mount and app file pickers work. Built with GCC 16.1 on the project's own arm64 build host.
+
+[Kernel release](https://github.com/peconi/omarkable-kernel/releases/tag/v6.12.49-omk6)[Commit 28c28ed](https://github.com/peconi/omarkable-kernel/commit/28c28ed65dae18078fe23c1c6ba14ff427768ee1)
+
+December 28, 2026 omarkable 1.0.2
+
+## Super and a finger
+
+Hold Super and drag a window with a finger, the same as with the pen. Pressing Ctrl + Alt + the reMarkable key twice on the Type Folio restarts into the reMarkable OS, and the same chord there brings you back.
+
+- Super + finger moves windows.
+
+- Ctrl + Alt + the reMarkable key, twice within 5 seconds, takes the same path as Go to reMarkable in the power menu, with the same checks.
+
+- A palm on the glass never starts a gesture.
+
+- A double tap on the status bar switches it between Transparent and Solid.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0.2)[Commit 08cea51](https://github.com/peconi/omarkable/commit/08cea51230458d7d94ed3f0729768c1f2f4bcb31)[Changes since 1.0](https://github.com/peconi/omarkable/compare/v1.0...v1.0.2)
+
+December 28, 2026 omarkable 1.0 with kernel omk5
+
+## Omarchy on Paper Pro
+
+The first release. omarkable brings an Omarchy-style Linux desktop to the reMarkable Paper Pro: Arch Linux ARM and Omarchy Shell on a keyboard-first tiling desktop, with terminal and pen apps tuned for color e-ink and the Type Folio. Full mode is a dual boot: the reMarkable OS stays on the other slot with your notebooks.
+
+- One command installs or removes it over USB-C from a Mac or Linux computer.
+
+- Omarchy Shell on e-ink: the bar, the menu and its panels, a touch app grid, Settings and a PIN lock.
+
+- Eight e-ink themes with real artwork, each in paper and color.
+
+- Apps: KOReader, Xournal++, Brave, Files, Neovim, LocalSend, Claude Code, Codex and more. And DOOM.
+
+- Its own kernel, built from reMarkable's published source, with VPN drivers, USB storage and Wake on LAN.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0)[Commit 04ce08b](https://github.com/peconi/omarkable/commit/04ce08b2ac5ccd0638f2b29300a5edd7ed7a0393)[Install](https://omarkable.org/install.html)
+
+### Kernel v6.12.49-omk5
+
+omarkable's first public kernel, built from reMarkable's published source of OS 3.29.1.0, with Bluetooth that recovers after an off and on.
+
+[Kernel release](https://github.com/peconi/omarkable-kernel/releases/tag/v6.12.49-omk5)[Commit f41c7c8](https://github.com/peconi/omarkable-kernel/commit/f41c7c8a67ab504584e68cd958a8a845d7a4ac14)
+
+Small fix releases (1.0.1 and 1.0.3 to 1.0.6) and every download are on GitHub.
+
+[omarkable releases](https://github.com/peconi/omarkable/releases)[Kernel releases](https://github.com/peconi/omarkable-kernel/releases)
