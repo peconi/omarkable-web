@@ -283,13 +283,17 @@
   </section>
 
   <script>
-  /* releases.html?v=1.0.1205 (or ?v=v1.0.1205, ?v=omk8) opens at that release, like #v1.0.1205 does: a link in a post
-     can name the version either way. It lands at once, again when the page has loaded (pictures above may move it),
-     and never after the visitor has scrolled. Nothing is stored or sent. */
+  /* releases.html?v=1.0.1205 (or ?v=v1.0.1205, ?v=omk8) and releases.html#v1.0.1205 open at that release: a link in a
+     post can name the version either way. It lands at once, again when the page has loaded (pictures above may move it),
+     and never after the visitor has scrolled. The browser's own jump to #v... is not enough on a fresh load: the page's
+     smooth scrolling and its pictures loading stop it short. Nothing is stored or sent. */
   (function () {
     var v = (new URLSearchParams(location.search).get('v') || '').trim().replace(/^v/, '');
-    if (!v || location.hash) return;
-    var el = document.getElementById('v' + v) || document.getElementById('v6.12.49-' + v);
+    var h = '';
+    try { h = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+    var el = null;
+    if (h) { if (/^v[0-9]/.test(h)) el = document.getElementById(h); }
+    else if (v) el = document.getElementById('v' + v) || document.getElementById('v6.12.49-' + v);
     if (!el) return;
     var moved = false;
     ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (t) {
