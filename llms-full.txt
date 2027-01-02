@@ -6,7 +6,7 @@
 
 Page: Home (https://omarkable.org/)
 
-[Version 1.0.1355](https://omarkable.org/releases.html#v1.0.1355) · Dual boot with the reMarkable OS
+[Version 1.0.1419](https://omarkable.org/releases.html#v1.0.1419) · Dual boot with the reMarkable OS
 
 Omarchy on Paper Pro
 
@@ -30,7 +30,7 @@ Get started [GitHub](https://github.com/peconi/omarkable) [](https://github.com/
 
 - Developer Mode reMarkable built it into the Paper Pro. It gives the installer all the access it needs.
 
-- Not a jailbreak omarkable uses no exploits, modifies no bootloaders and bypasses no signature checks.
+- Not a jailbreak omarkable uses no exploits, ships no bootloader of its own and bypasses no signature checks.
 
 - Thank you To reMarkable, for keeping the Paper Pro open instead of locking it down.
 
@@ -166,7 +166,7 @@ Your home folder, settings and synced notebooks stay on reMarkable’s encrypted
 
 - reMarkable OS Never overwritten.
 
-- Developer Mode reMarkable’s own switch. No fuse or bootloader change.
+- Developer Mode reMarkable’s own switch. No fuse or secure-boot change.
 
 ## Install in three steps
 
@@ -1583,6 +1583,8 @@ omarkable root (the booted slot, or the light chroot through `omarkable update` 
                                  Omarchy's supported update (as the desktop's user; root hands it to that user);
                                  --refresh first moves every package to the channel's versions (pacman -Syyuu,
                                  marked as Omarchy's), once after the package sources changed
+                                 (in full mode, while the files are locked by a reMarkable passcode not
+                                 typed yet, it runs once right after the unlock)
   omarkable-update system-channel [stable|rc|edge]   the packages' channel (Omarchy's; default stable)
   omarkable update --kernel              a newly pinned kernel (full mode): the existing kernel choice,
                                  with its plan, the typed confirmation and one armed attempt
@@ -1682,7 +1684,8 @@ not pass on (packages/proprietary.txt: 1Password, Claude Code) and lists it in
 that list, so they fetch those from their official sources exactly as the on-tablet install does
 ([omarchy] for the packages). In full mode the large apps land on the
 data partition by omarkable-storage's pacman hooks. The computer's installer runs it after the first
-start when the tablet is online; offline, run it later on the tablet. After a reinstall that kept
+start when the tablet is online; offline, run it later on the tablet. While full mode's files are
+locked (a reMarkable passcode not typed yet) it waits and runs once right after the unlock. After a reinstall that kept
 full mode's data, an earlier install's copy of such an app there (no package owns it, so pacman
 would refuse it as conflicting files) is set aside first and deleted once the package is installed.
 
@@ -1759,6 +1762,13 @@ data-apps.txt (Codex and 1Password, too large for the slot).
                                       desktop from its temporary home to the real one; at most 3
                                       wrong passcodes, then it asks for retry (the reMarkable locks
                                       after 7). Exit 6 wrong passcode (and a line left=N), 7 too many
+  omarkable-storage locked            exit 0 while the home belongs on the data partition and that is
+                                      not open (the reMarkable passcode not typed yet, a temporary home)
+  omarkable-storage after-unlock add system [refresh] | add left-out
+                                      what `omarkable update --system` and `omarkable-left-out` do while
+                                      the files are locked: keep the job for after the unlock
+  omarkable-storage after-unlock run  start the kept jobs once the files are open (the unlock and
+                                      ensure-home do this): each runs once, in the background
   omarkable-storage bar               one short warning for the bar (empty when all is well)
   omarkable-storage boot | shutdown   omarkable-storage.service (at start and at shutdown)
   omarkable-storage ensure-home       the session's last check before it starts the desktop
@@ -1976,6 +1986,13 @@ Options:
                        kernel (full/kernel-pin.env), downloaded once from its GitHub release over
                        https, or from OMK_KERNEL_DIR; a start that fails falls back to the reMarkable
                        OS. stock is reMarkable's own kernel, byte for byte
+  --bootloader-align yes|no|ask
+                       full mode only: when full mode's bootloader differs from the reMarkable OS's
+                       (after a reMarkable update), copy the reMarkable OS's own into full mode, so
+                       your reMarkable passcode opens your files there (docs/bootloader-align.md).
+                       ask (the default) asks once, default yes; a run with --yes copies only with
+                       yes. Only a bootloader omarkable lists byte for byte (full/lib/imx-boot.sha256)
+                       is copied. no is remembered on the tablet for later switches
   -n, --dry-run        show what would happen; change nothing here or on the tablet
                        (read-only checks of the tablet still run when key login works)
   -y, --yes            answer yes to confirmations (never to the typed ones: FULL, OFF/KEEP); leaves
@@ -1995,6 +2012,7 @@ Options:
 
 For scripts and tests without a terminal, the typed answers can come from the environment:
   OMK_CONFIRM_FULL=FULL  OMK_AUTO_UPDATE=off|keep   (never set them for someone else's tablet)
+  OMK_BOOTLOADER_ALIGN=yes|no|ask   the same as --bootloader-align
   OMK_KERNEL_DIR=DIR     omarkable's kernel files from DIR instead of a download (checked the same way)
 
 Exit codes:
@@ -2041,8 +2059,8 @@ Modes:
                  is installed, because --full needs them.
   --full         leave full mode for good. If the tablet runs full mode, it first restarts into the
                  reMarkable OS (type reMarkable). Then, on the reMarkable side: the spare slot
-                 gets the reMarkable OS back (from the backup made before full mode was
-                 written, or a copy of the running reMarkable slot when there is none), checked;
+                 gets the reMarkable OS back (from a backup of it, when one holds the reMarkable
+                 OS, else a copy of the running reMarkable slot), checked;
                  the reMarkable's automatic updates go back to the value they had; full mode's
                  files (/home/root/omarkable/full) are removed (type RESTORE root_b).
   --all          --full, then --light (type REMOVE): nothing of omarkable is left on the tablet.
@@ -2053,6 +2071,11 @@ Options:
   --host HOST    the tablet's address (default 10.11.99.1, the USB-C cable)
   --key FILE     SSH key to use (default ~/.ssh/omarkable_ed25519)
   --wait SECONDS how long to wait for the tablet (default 180) and for a restart (default 420)
+  --from running|backup
+                 with --full or --all: where the spare slot's reMarkable OS comes from. running:
+                 a copy of the reMarkable slot that runs now (always possible); backup: the oldest
+                 backup that holds the reMarkable OS (refused when none does). Default: that
+                 backup when there is one, else running; a backup holding omarkable is never used.
   -v, --verbose  print more detail
   -h, --help     show this help
 
@@ -2153,6 +2176,32 @@ Page: Releases (https://omarkable.org/releases.html)
 # Releases
 
 What's new in omarkable, newest first. Each entry links to the notes and code on GitHub and covers the new kernel if one shipped.
+
+January 1, 2027 omarkable 1.0.1419
+
+## Passcodes in full mode on 3.30
+
+On reMarkable OS 3.30, your passcode now opens your files in full mode. The installer now starts full mode through the same bootloader as your reMarkable OS by default, after one question (default yes). Every switch into full mode keeps it that way.
+
+- Thanks to Peter Skaronis. Peter (GitHub [@Peterskaronis](https://github.com/Peterskaronis), X [@skaronis](https://x.com/skaronis)) sent the first full mode report on 3.30. His report and his passcode hand-over in [pull request #2](https://github.com/peconi/omarkable/pull/2) led to this fix.
+
+- What reMarkable changed. In 3.30, OP-TEE, the secure part of your tablet that holds reMarkable's key store, stores your passcode in a newer form (PBKDF2). Each system slot starts through its own bootloader, which carries OP-TEE, and an update writes the new one only into the slot it installs. So full mode kept 3.29's OP-TEE, which counted even the right passcode as wrong. We read this as a security upgrade, not a move against omarkable.
+
+- What we changed. Full mode can now start through the same bootloader as your reMarkable OS. omarkable first saves full mode's boot partition, then copies reMarkable's own signed bootloader area into it from the reMarkable OS's boot partition. It reads back and checks every byte and makes sure nothing outside that area changed.
+
+- The way back. `bootloader restore` puts the saved bootloader back. omarkable ships no bootloader of its own and changes no fuses or secure-boot state.
+
+- Passcode tries. If the bootloaders differ and you've ever set a passcode, full mode makes no attempt and uses none of your tries. The screen says your files are safe. Choose Skip to start with a temporary home folder.
+
+- Installs and wipes. The wipe now finishes in one run after a reMarkable update or an omarkable reinstall. If full mode needs your reMarkable OS's bootloader and you don't approve the copy, the installer stops before it writes anything.
+
+- Tested on a Paper Pro. 3.29.1.0 (production) and 3.30.0.121 (beta).
+
+- Supported. 3.26.0.68, 3.27.0.97, 3.27.1.0, 3.27.3.0, 3.28.0.172 and 3.29.0.153 (all production). We've checked each release's own files but haven't started these versions on a tablet yet.
+
+- Our recommendation. We recommend reMarkable's production releases over its betas. We follow every reMarkable release, betas included, and aim to test omarkable within 24 hours of each release.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0.1419)[Commit a225431](https://github.com/peconi/omarkable/commit/a2254312ee7614c4d7829e3799f86ce526214824)[Changes since 1.0.1355](https://github.com/peconi/omarkable/compare/v1.0.1355...v1.0.1419)[How the bootloader copy works](https://github.com/peconi/omarkable/blob/main/docs/bootloader-align.md)
 
 January 1, 2027 omarkable 1.0.1355
 

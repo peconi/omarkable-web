@@ -27,7 +27,7 @@
 <meta name="twitter:image" content="https://omarkable.org/assets/img/og-card.png">
 <meta name="twitter:image:alt" content="The omarkable mark and wordmark over a drawn Paper Pro showing About this tablet in omarkable over Kanagawa&#39;s Great Wave.">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://omarkable.org/#website", "url": "https://omarkable.org/", "name": "omarkable", "inLanguage": "en"}, {"@type": ["SoftwareApplication", "SoftwareSourceCode"], "@id": "https://omarkable.org/#software", "name": "omarkable", "url": "https://omarkable.org/", "description": "A keyboard-first Linux desktop for reMarkable Paper Pro, with the original OS and your notebooks a reboot away.", "operatingSystem": "Linux", "applicationCategory": "DesktopEnhancementApplication", "availableOnDevice": "reMarkable Paper Pro", "softwareVersion": "1.0.1355", "license": "https://github.com/peconi/omarkable/blob/main/LICENSE", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://github.com/peconi/omarkable/releases", "codeRepository": "https://github.com/peconi/omarkable", "image": "https://omarkable.org/assets/img/og-card.png", "author": {"@type": "Person", "name": "Petar Smilajkov", "url": "https://github.com/peconi"}, "screenshot": "https://omarkable.org/assets/img/about-kanagawa-1440.png"}]}
+{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://omarkable.org/#website", "url": "https://omarkable.org/", "name": "omarkable", "inLanguage": "en"}, {"@type": ["SoftwareApplication", "SoftwareSourceCode"], "@id": "https://omarkable.org/#software", "name": "omarkable", "url": "https://omarkable.org/", "description": "A keyboard-first Linux desktop for reMarkable Paper Pro, with the original OS and your notebooks a reboot away.", "operatingSystem": "Linux", "applicationCategory": "DesktopEnhancementApplication", "availableOnDevice": "reMarkable Paper Pro", "softwareVersion": "1.0.1419", "license": "https://github.com/peconi/omarkable/blob/main/LICENSE", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "downloadUrl": "https://github.com/peconi/omarkable/releases", "codeRepository": "https://github.com/peconi/omarkable", "image": "https://omarkable.org/assets/img/og-card.png", "author": {"@type": "Person", "name": "Petar Smilajkov", "url": "https://github.com/peconi"}, "screenshot": "https://omarkable.org/assets/img/about-kanagawa-1440.png"}]}
 </script>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -96,7 +96,7 @@
 
   <section class="hero" id="top" aria-labelledby="hero-title">
     <div class="wrap hero-in">
-      <p class="pill pill-split"><span class="dot" aria-hidden="true"></span><span><a class="pill-link" href="releases.html#v1.0.1355" data-release-link>Version <span data-release="1.0.1355">1.0.1355</span></a> · <a class="pill-link" href="#dualboot">Dual boot with the reMarkable OS</a></span></p>
+      <p class="pill pill-split"><span class="dot" aria-hidden="true"></span><span><a class="pill-link" href="releases.html#v1.0.1419" data-release-link>Version <span data-release="1.0.1419">1.0.1419</span></a> · <a class="pill-link" href="#dualboot">Dual boot with the reMarkable OS</a></span></p>
 
       <div class="lockup">
         <div class="mark-box" data-wink-trigger aria-hidden="true">
@@ -151,7 +151,7 @@
 
       <aside class="rm-note" aria-labelledby="rm-note-title">
         <h2 id="rm-note-title" class="small-title">Built the way reMarkable made possible</h2>
-        <ul class="points-list"><li><strong>What we ship</strong><span>We ship no reMarkable files, binaries, firmware or proprietary code.</span></li><li><strong>Display &amp; kernel</strong><span>We use the display engine on your tablet and the Linux kernel source reMarkable publishes.</span></li><li><strong>Developer Mode</strong><span>reMarkable built it into the Paper Pro. It gives the installer all the access it needs.</span></li><li><strong>Not a jailbreak</strong><span>omarkable uses no exploits, modifies no bootloaders and bypasses no signature checks.</span></li><li><strong>Thank you</strong><span>To reMarkable, for keeping the Paper Pro open instead of locking it down.</span></li></ul>
+        <ul class="points-list"><li><strong>What we ship</strong><span>We ship no reMarkable files, binaries, firmware or proprietary code.</span></li><li><strong>Display &amp; kernel</strong><span>We use the display engine on your tablet and the Linux kernel source reMarkable publishes.</span></li><li><strong>Developer Mode</strong><span>reMarkable built it into the Paper Pro. It gives the installer all the access it needs.</span></li><li><strong>Not a jailbreak</strong><span>omarkable uses no exploits, ships no bootloader of its own and bypasses no signature checks.</span></li><li><strong>Thank you</strong><span>To reMarkable, for keeping the Paper Pro open instead of locking it down.</span></li></ul>
       </aside>
     </div>
   </section>
@@ -388,7 +388,7 @@
         <p class="eyebrow">Secure by design</p>
         <h2 id="secure-title" class="show-title">Keep the key on the chip</h2>
         <p class="benefit">Your home folder, settings and synced notebooks stay on reMarkable’s encrypted data partition.</p>
-        <ul class="points-list"><li><strong>Hardware key</strong><span>At each start, OP-TEE, the tablet’s secure environment, unlocks the partition with the chip’s key.</span></li><li><strong>Never copied</strong><span>omarkable never extracts or copies the key.</span></li><li><strong>reMarkable OS</strong><span>Never overwritten.</span></li><li><strong>Developer Mode</strong><span>reMarkable’s own switch. No fuse or bootloader change.</span></li></ul>
+        <ul class="points-list"><li><strong>Hardware key</strong><span>At each start, OP-TEE, the tablet’s secure environment, unlocks the partition with the chip’s key.</span></li><li><strong>Never copied</strong><span>omarkable never extracts or copies the key.</span></li><li><strong>reMarkable OS</strong><span>Never overwritten.</span></li><li><strong>Developer Mode</strong><span>reMarkable’s own switch. No fuse or secure-boot change.</span></li></ul>
       </div>
       <figure class="show-media deck" data-deck aria-roledescription="carousel" aria-label="Screenshots: Secure by design">
           <a class="tablet zoom" href="assets/img/secure-1440.png" data-deck-link><span class="screen"><img class="deck-img is-on" src="assets/img/secure-1440.png" srcset="assets/img/secure-720.png 720w, assets/img/secure-1440.png 1440w" loading="lazy" sizes="(min-width: 1000px) 640px, 92vw" width="1440" height="1080" alt="A terminal showing the home folder mounted from reMarkable&#x27;s encrypted data partition (findmnt and lsblk)." data-big="assets/img/secure-1440.png" data-caption="Your home, on the encrypted partition."></span></a>

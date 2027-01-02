@@ -54,7 +54,7 @@ REPO = PUBLIC_PRODUCT                       # the product checkout this build re
 # remote, else this pin (with a warning). Keep the pin at the newest release. assets/js/release.js asks GitHub
 # once per page load and shows a newer number in place when a release came out after the last rebuild.
 RELEASE_API = "repos/peconi/omarkable/releases/latest"
-RELEASE_PIN = "v1.0.1355"
+RELEASE_PIN = "v1.0.1419"
 RELEASE = None                              # set by main()
 
 LIGHT = '<span class="mode-tag">Light mode</span>'
@@ -238,15 +238,16 @@ SPEED = [
 # Built the way reMarkable made possible: near the top, under the headline row (the operator, 2026-12-26: important
 # for everyone). Words with Astra; each claim checked in the product: no
 # reMarkable files or proprietary code (tools/check-no-vendor-files.sh, bridge/THIRD_PARTY.md), the engine loaded from
-# the tablet (docs/bridge.md), the kernel from reMarkable's published source (omarkable-kernel), never writes the
-# bootloaders, fuses or secure-boot state (full/install-full.sh). Not "no bootloader unlock": Developer Mode is itself
-# reMarkable's unlock.
+# the tablet (docs/bridge.md), the kernel from reMarkable's published source (omarkable-kernel), ships no bootloader of
+# its own and never changes fuses or secure-boot state (full/install-full.sh; since the bootloader alignment release it
+# copies reMarkable's own signed bootloader between reMarkable's boot partitions, docs/bootloader-align.md section 7).
+# Not "no bootloader unlock": Developer Mode is itself reMarkable's unlock.
 RMNOTE_TITLE = "Built the way reMarkable made possible"
 RMNOTE_POINTS = [
     ("What we ship", "We ship no reMarkable files, binaries, firmware or proprietary code."),
     ("Display & kernel", "We use the display engine on your tablet and the Linux kernel source reMarkable publishes."),
     ("Developer Mode", "reMarkable built it into the Paper Pro. It gives the installer all the access it needs."),
-    ("Not a jailbreak", "omarkable uses no exploits, modifies no bootloaders and bypasses no signature checks."),
+    ("Not a jailbreak", "omarkable uses no exploits, ships no bootloader of its own and bypasses no signature checks."),
     ("Thank you", "To reMarkable, for keeping the Paper Pro open instead of locking it down."),
 ]
 
@@ -579,7 +580,7 @@ SECURE_POINTS = [
     ("Hardware key", "At each start, OP-TEE, the tablet’s secure environment, unlocks the partition with the chip’s key."),
     ("Never copied", "omarkable never extracts or copies the key."),
     ("reMarkable OS", "Never overwritten."),
-    ("Developer Mode", "reMarkable’s own switch. No fuse or bootloader change."),
+    ("Developer Mode", "reMarkable’s own switch. No fuse or secure-boot change."),
 ]
 
 # Try it (light mode), as the owner labeled it: what it lacks next to Full (docs/modes.json Kernel, Memory bus, CPU and
@@ -1119,6 +1120,49 @@ def gh_compare(a, b, repo=GH):
 
 
 RELEASES = [
+    # omarkable 1.0.1419: the bootloader alignment release (released 2027-01-01, public commit a225431; lane relpost drafted it,
+    # lane release11b filled it). Worded with Astra (omk-relpost astra-r1 draft, astra-r2 fact check, astra-r3 cut) from the lanes' ready files
+    # (dev330c, offtest, oldcompat, bootcheck, bootalign2) and docs/bootloader-align.md at private main c6fb553.
+    # Summary (lane release11, Astra r1 piece C): the installer copies by default after one question (private main
+    # 0029d45, alignux), replacing relpost's typed-command summary.
+    {"tag": "v1.0.1419", "date": "2027-01-01", "name": "omarkable 1.0.1419", "deck": None,
+     "title": "Passcodes in full mode on 3.30",
+     "summary": "On reMarkable OS 3.30, your passcode now opens your files in full mode. The installer now starts full "
+                "mode through the same bootloader as your reMarkable OS by default, after one question (default yes). "
+                "Every switch into full mode keeps it that way.",
+     "points": [
+         "<strong>Thanks to Peter Skaronis.</strong> Peter (GitHub <a href=\"https://github.com/Peterskaronis\">"
+         "@Peterskaronis</a>, X <a href=\"https://x.com/skaronis\">@skaronis</a>) sent the first full mode report on "
+         "3.30. His report and his passcode hand-over in <a href=\"https://github.com/peconi/omarkable/pull/2\">pull "
+         "request #2</a> led to this fix.",
+         "<strong>What reMarkable changed.</strong> In 3.30, OP-TEE, the secure part of your tablet that holds "
+         "reMarkable's key store, stores your passcode in a newer form (PBKDF2). Each system slot starts through its "
+         "own bootloader, which carries OP-TEE, and an update writes the new one only into the slot it installs. So "
+         "full mode kept 3.29's OP-TEE, which counted even the right passcode as wrong. We read this as a security "
+         "upgrade, not a move against omarkable.",
+         "<strong>What we changed.</strong> Full mode can now start through the same bootloader as your reMarkable "
+         "OS. omarkable first saves full mode's boot partition, then copies reMarkable's own signed bootloader area "
+         "into it from the reMarkable OS's boot partition. It reads back and checks every byte and makes sure nothing "
+         "outside that area changed.",
+         "<strong>The way back.</strong> <code>bootloader restore</code> puts the saved bootloader back. omarkable "
+         "ships no bootloader of its own and changes no fuses or secure-boot state.",
+         "<strong>Passcode tries.</strong> If the bootloaders differ and you've ever set a passcode, full mode makes "
+         "no attempt and uses none of your tries. The screen says your files are safe. Choose Skip to start with a "
+         "temporary home folder.",
+         "<strong>Installs and wipes.</strong> The wipe now finishes in one run after a reMarkable update or an "
+         "omarkable reinstall. If full mode needs your reMarkable OS's bootloader and you don't approve the copy, "
+         "the installer stops before it writes anything.",
+         "<strong>Tested on a Paper Pro.</strong> 3.29.1.0 (production) and 3.30.0.121 (beta).",
+         "<strong>Supported.</strong> 3.26.0.68, 3.27.0.97, 3.27.1.0, 3.27.3.0, 3.28.0.172 and 3.29.0.153 (all "
+         "production). We've checked each release's own files but haven't started these versions on a tablet yet.",
+         "<strong>Our recommendation.</strong> We recommend reMarkable's production releases over its betas. We "
+         "follow every reMarkable release, betas included, and aim to test omarkable within 24 hours of each "
+         "release.",
+     ],
+     "links": [("Release notes", gh_release("v1.0.1419")),
+               ("Commit a225431", gh_commit("a2254312ee7614c4d7829e3799f86ce526214824")),
+               ("Changes since 1.0.1355", gh_compare("v1.0.1355", "v1.0.1419")),
+               ("How the bootloader copy works", "https://github.com/peconi/omarkable/blob/main/docs/bootloader-align.md")]},
     # omarkable 1.0.1355 (released 2027-01-01, public commit f214c85 on GitHub's merge of pull request 2, b771d1c =
     # private release/1.0.x a420ce4 + NBASE: main up to 4ae8328, the safe first screen's copy 6532b0b, without the
     # bootloader alignment). Worded with Astra (omk-release10 astra-r1, piece D) from the release notes.
