@@ -54,7 +54,7 @@ REPO = PUBLIC_PRODUCT                       # the product checkout this build re
 # remote, else this pin (with a warning). Keep the pin at the newest release. assets/js/release.js asks GitHub
 # once per page load and shows a newer number in place when a release came out after the last rebuild.
 RELEASE_API = "repos/peconi/omarkable/releases/latest"
-RELEASE_PIN = "v1.0.1457"
+RELEASE_PIN = "v1.0.1469"
 RELEASE = None                              # set by main()
 
 LIGHT = '<span class="mode-tag">Light mode</span>'
@@ -1120,6 +1120,30 @@ def gh_compare(a, b, repo=GH):
 
 
 RELEASES = [
+    # omarkable 1.0.1469: the small follow-up to 1.0.1457 (released 2027-01-02, public commit 7961ff7; lane release13 drafted
+    # and filled it). Worded with Astra (omk-release13 astra-r1 draft, astra-r2 fact check) from the lanes' ready files
+    # (powerkey, rel13fix, rel13b).
+    {"tag": "v1.0.1469", "date": "2027-01-02", "name": "omarkable 1.0.1469", "deck": None,
+     "title": "Fixes for sleep, updates and Tailscale",
+     "summary": "A small follow-up to 1.0.1457. The display helper cleans up after itself during sleep and restarts, "
+                "and system updates and Tailscale handle interruptions and failed moves more safely. Only your "
+                "tablet needs the update.",
+     "points": [
+         "<strong>Cleaner sleep.</strong> Finished background processes are cleaned up at once while your tablet goes "
+         "to sleep or wakes briefly with the screen dark. A display helper restarted then tells its suspend helper to "
+         "stop.",
+         "<strong>Safer update locks.</strong> When a root-started system update reaches its 2-hour limit and pacman "
+         "stops on its interrupt, omarkable leaves any pacman lock in place. It checks its lock folder before "
+         "changing the folder's permissions.",
+         "<strong>Tailscale starts again.</strong> In full mode, if moving its login to the data partition fails, "
+         "Tailscale starts once more on its old copy. The next start tries the move again.",
+         "<strong>Tested on a Paper Pro.</strong> 3.29.1.0 (production) and 3.30.0.121 (beta). The base image is "
+         "rebuilt with this release.",
+     ],
+     "links": [("Release notes", gh_release("v1.0.1469")),
+               ("Commit 7961ff7", gh_commit("7961ff70302a2fce931532e8ed983280e9368c61")),
+               ("Changes since 1.0.1457", gh_compare("v1.0.1457", "v1.0.1469")),
+               ("Updates", "https://github.com/peconi/omarkable/blob/main/docs/guide/updates.md")]},
     # omarkable 1.0.1457: the release after 1.0.1419 (released 2027-01-02, public commit b3129bc; lane release12 drafted and
     # filled it). Worded with Astra (omk-release12 astra-r1) from the lanes' ready files (wipefix2, wipefix3, leftout,
     # rel12fix, tsstate, f5b, rel12lows, rel12m, rel12s; device runs qpath and smoke12).
