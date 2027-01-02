@@ -841,7 +841,9 @@ omarkable root (the booted slot, or the light chroot through `omarkable update` 
   omarkable update --rollback [--yes]    back to the version before the last update (run it again
                                  to return); the previous files are kept until the next update
   omarkable update --system [--yes] [--refresh]   Omarchy and the system packages: runs `omarchy update`,
-                                 Omarchy&#x27;s supported update (as the desktop&#x27;s user; root hands it to that user);
+                                 Omarchy&#x27;s supported update, as the desktop&#x27;s user; started as root (the
+                                 installer, sudo) it runs only the package transaction (pacman -Syu past
+                                 Omarchy&#x27;s guard) and leaves Omarchy&#x27;s own steps to its next update;
                                  --refresh first moves every package to the channel&#x27;s versions (pacman -Syyuu,
                                  marked as Omarchy&#x27;s), once after the package sources changed
                                  (in full mode, while the files are locked by a reMarkable passcode not
@@ -873,7 +875,9 @@ apply puts the kept files back. /home/omk is never touched.
 Exit: 0 done (or up to date), 1 failed, 2 usage, 3 refused (not root, unknown or bad channel, a dirty
 or broken payload, another update running), 4 the repository cannot be reached (offline, or private).
 Test hooks: OMK_UPDATE_TEST_ROOT (prefix of every system path, no root needed), OMK_UPDATE_URL,
-OMK_UPDATE_APPLY, OMK_UPDATE_KERNEL_CMD, OMK_UPDATE_KERNEL_URL, OMK_UPDATE_OMARCHY_CMD, OMK_UPDATE_UI=plain.</code></pre>
+OMK_UPDATE_APPLY, OMK_UPDATE_KERNEL_CMD, OMK_UPDATE_KERNEL_URL, OMK_UPDATE_OMARCHY_CMD, OMK_UPDATE_UI=plain,
+OMK_UPDATE_TEST_ROOT_RUN=1 (a root-started run in the test root), OMK_UPDATE_PACMAN_CMD, OMK_UPDATE_NOTIFY_LOG.
+Settings: OMK_UPDATE_SYSTEM_TIMEOUT, OMK_UPDATE_SYSTEM_KILL_AFTER, OMK_UPDATE_SYSTEM_LOCK_WAIT (seconds).</code></pre>
         </div>
         <div class="cmd" id="omarkable-pkg">
           <h3><code>omarkable-pkg</code></h3>
@@ -928,7 +932,7 @@ export LC_ALL=C</code></pre>
         </div>
         <div class="cmd" id="omarkable-left-out">
           <h3><code>omarkable-left-out</code></h3>
-          <p>Install what a base image left out (1Password, Claude Code) from their official sources. <span class="cmd-where">Tablet: full mode</span></p>
+          <p>Install the default apps a base image or an install left out, from their official sources. <span class="cmd-where">Tablet: full mode</span></p>
           <pre class="cmd-usage" tabindex="0" aria-label="omarkable-left-out --help"><code>omarkable-left-out: install what a base image left out (docs/images.md section 4b). A base image built
 with --proprietary leave-out (tools/image/build.sh, the default) carries no third-party software we may
 not pass on (packages/proprietary.txt: 1Password, Claude Code) and lists it in
@@ -945,7 +949,13 @@ would refuse it as conflicting files) is set aside first and deleted once the pa
   omarkable-left-out --yes     install without asking
   omarkable-left-out --check   only show it (exit 0 when nothing is pending, 1 when something is)
 Environment: OMK_ROOT (a scratch root for the tests; empty on a tablet), OMK_USER (default omk).
-When every installer succeeds the list becomes image-left-out.done.</code></pre>
+When every installer succeeds the list becomes image-left-out.done.
+It also compares the default app set itself (apps/defaults: default.txt and the &quot;default&quot; rows of
+omarchy-repo.txt) with the installed packages, whatever the install method, and installs what is
+missing with the same installer: an install on the tablet writes no image-left-out.txt, so a default
+app its slot lacked (Tailscale, the GitHub and 1Password CLIs, 97dda21) went unnoticed and --check
+said nothing was left out. Names the defaults installer found in no configured repository
+(/var/lib/omarkable/apps-defaults.skipped) are not counted.</code></pre>
         </div>
         <div class="cmd" id="omarkable-keys">
           <h3><code>omarkable-keys</code></h3>
@@ -985,8 +995,9 @@ it the way the reMarkable OS does at every start: the stock tee-supplicant and h
 run from the reMarkable slot mounted read-only, load the stock key, and dm-crypt maps the
 partition with it (never `keystore init` or `homecryptor`, which can provision keys or encrypt).
 Only omarkable/ on that partition is written: full-home/omk is bound to /home/omk,
-full-cache/pacman to /var/cache/pacman/pkg, and full-apps/&lt;dir&gt; to each app directory in
-data-apps.txt (Codex and 1Password, too large for the slot).
+full-cache/pacman to /var/cache/pacman/pkg, full-apps/&lt;dir&gt; to each app directory in
+data-apps.txt (Codex and 1Password, too large for the slot), and full-state/var/lib/tailscale to
+/var/lib/tailscale (Tailscale&#x27;s node and login, kept across reinstalls).
 
   omarkable-storage status [--json]   where the home lives, free space, what is left in the slot
   omarkable-storage setup             move /home/omk to the data partition (plan; then
@@ -1020,6 +1031,9 @@ data-apps.txt (Codex and 1Password, too large for the slot).
                                       bound file the transaction replaces
   omarkable-storage apps-post         pacman hook after it: move a file entry pacman wrote into
                                       the slot to the data partition, bind it
+  omarkable-storage state-ready       tailscaled.service&#x27;s condition: exit 0 once Tailscale&#x27;s state
+                                      (kept on the data partition) is bound, 1 while the files are
+                                      locked (tailscaled then starts after the unlock)
 
 The start never hangs and never stops the desktop: every step has a time limit, and when the
 data partition cannot be used the session gets a small temporary home (tmpfs) and the bar says
@@ -1288,7 +1302,7 @@ Modes:
                  gets the reMarkable OS back (from a backup of it, when one holds the reMarkable
                  OS, else a copy of the running reMarkable slot), checked;
                  the reMarkable&#x27;s automatic updates go back to the value they had; full mode&#x27;s
-                 files (/home/root/omarkable/full) are removed (type RESTORE root_b).
+                 files (/home/root/omarkable/full) are removed (type RESTORE and the slot the plan names).
   --all          --full, then --light (type REMOVE): nothing of omarkable is left on the tablet.
 
 Options:
@@ -1299,9 +1313,10 @@ Options:
   --wait SECONDS how long to wait for the tablet (default 180) and for a restart (default 420)
   --from running|backup
                  with --full or --all: where the spare slot&#x27;s reMarkable OS comes from. running:
-                 a copy of the reMarkable slot that runs now (always possible); backup: the oldest
-                 backup that holds the reMarkable OS (refused when none does). Default: that
-                 backup when there is one, else running; a backup holding omarkable is never used.
+                 a copy of the reMarkable slot that runs now (always possible); backup: a backup
+                 that holds the reMarkable OS, the one of the spare slot&#x27;s bootloader release,
+                 else the newest (refused when none does). Default: that backup when there is
+                 one, else running; a backup holding omarkable is never used.
   -v, --verbose  print more detail
   -h, --help     show this help
 

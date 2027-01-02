@@ -6,7 +6,7 @@
 
 Page: Home (https://omarkable.org/)
 
-[Version 1.0.1419](https://omarkable.org/releases.html#v1.0.1419) · Dual boot with the reMarkable OS
+[Version 1.0.1457](https://omarkable.org/releases.html#v1.0.1457) · Dual boot with the reMarkable OS
 
 Omarchy on Paper Pro
 
@@ -1580,7 +1580,9 @@ omarkable root (the booted slot, or the light chroot through `omarkable update` 
   omarkable update --rollback [--yes]    back to the version before the last update (run it again
                                  to return); the previous files are kept until the next update
   omarkable update --system [--yes] [--refresh]   Omarchy and the system packages: runs `omarchy update`,
-                                 Omarchy's supported update (as the desktop's user; root hands it to that user);
+                                 Omarchy's supported update, as the desktop's user; started as root (the
+                                 installer, sudo) it runs only the package transaction (pacman -Syu past
+                                 Omarchy's guard) and leaves Omarchy's own steps to its next update;
                                  --refresh first moves every package to the channel's versions (pacman -Syyuu,
                                  marked as Omarchy's), once after the package sources changed
                                  (in full mode, while the files are locked by a reMarkable passcode not
@@ -1612,7 +1614,9 @@ apply puts the kept files back. /home/omk is never touched.
 Exit: 0 done (or up to date), 1 failed, 2 usage, 3 refused (not root, unknown or bad channel, a dirty
 or broken payload, another update running), 4 the repository cannot be reached (offline, or private).
 Test hooks: OMK_UPDATE_TEST_ROOT (prefix of every system path, no root needed), OMK_UPDATE_URL,
-OMK_UPDATE_APPLY, OMK_UPDATE_KERNEL_CMD, OMK_UPDATE_KERNEL_URL, OMK_UPDATE_OMARCHY_CMD, OMK_UPDATE_UI=plain.
+OMK_UPDATE_APPLY, OMK_UPDATE_KERNEL_CMD, OMK_UPDATE_KERNEL_URL, OMK_UPDATE_OMARCHY_CMD, OMK_UPDATE_UI=plain,
+OMK_UPDATE_TEST_ROOT_RUN=1 (a root-started run in the test root), OMK_UPDATE_PACMAN_CMD, OMK_UPDATE_NOTIFY_LOG.
+Settings: OMK_UPDATE_SYSTEM_TIMEOUT, OMK_UPDATE_SYSTEM_KILL_AFTER, OMK_UPDATE_SYSTEM_LOCK_WAIT (seconds).
 ```
 
 ### `omarkable-pkg`
@@ -1674,7 +1678,7 @@ export LC_ALL=C
 
 ### `omarkable-left-out`
 
-Install what a base image left out (1Password, Claude Code) from their official sources. Tablet: full mode
+Install the default apps a base image or an install left out, from their official sources. Tablet: full mode
 
 ```
 omarkable-left-out: install what a base image left out (docs/images.md section 4b). A base image built
@@ -1694,6 +1698,12 @@ would refuse it as conflicting files) is set aside first and deleted once the pa
   omarkable-left-out --check   only show it (exit 0 when nothing is pending, 1 when something is)
 Environment: OMK_ROOT (a scratch root for the tests; empty on a tablet), OMK_USER (default omk).
 When every installer succeeds the list becomes image-left-out.done.
+It also compares the default app set itself (apps/defaults: default.txt and the "default" rows of
+omarchy-repo.txt) with the installed packages, whatever the install method, and installs what is
+missing with the same installer: an install on the tablet writes no image-left-out.txt, so a default
+app its slot lacked (Tailscale, the GitHub and 1Password CLIs, 97dda21) went unnoticed and --check
+said nothing was left out. Names the defaults installer found in no configured repository
+(/var/lib/omarkable/apps-defaults.skipped) are not counted.
 ```
 
 ### `omarkable-keys`
@@ -1742,8 +1752,9 @@ it the way the reMarkable OS does at every start: the stock tee-supplicant and h
 run from the reMarkable slot mounted read-only, load the stock key, and dm-crypt maps the
 partition with it (never `keystore init` or `homecryptor`, which can provision keys or encrypt).
 Only omarkable/ on that partition is written: full-home/omk is bound to /home/omk,
-full-cache/pacman to /var/cache/pacman/pkg, and full-apps/<dir> to each app directory in
-data-apps.txt (Codex and 1Password, too large for the slot).
+full-cache/pacman to /var/cache/pacman/pkg, full-apps/<dir> to each app directory in
+data-apps.txt (Codex and 1Password, too large for the slot), and full-state/var/lib/tailscale to
+/var/lib/tailscale (Tailscale's node and login, kept across reinstalls).
 
   omarkable-storage status [--json]   where the home lives, free space, what is left in the slot
   omarkable-storage setup             move /home/omk to the data partition (plan; then
@@ -1777,6 +1788,9 @@ data-apps.txt (Codex and 1Password, too large for the slot).
                                       bound file the transaction replaces
   omarkable-storage apps-post         pacman hook after it: move a file entry pacman wrote into
                                       the slot to the data partition, bind it
+  omarkable-storage state-ready       tailscaled.service's condition: exit 0 once Tailscale's state
+                                      (kept on the data partition) is bound, 1 while the files are
+                                      locked (tailscaled then starts after the unlock)
 
 The start never hangs and never stops the desktop: every step has a time limit, and when the
 data partition cannot be used the session gets a small temporary home (tmpfs) and the bar says
@@ -2062,7 +2076,7 @@ Modes:
                  gets the reMarkable OS back (from a backup of it, when one holds the reMarkable
                  OS, else a copy of the running reMarkable slot), checked;
                  the reMarkable's automatic updates go back to the value they had; full mode's
-                 files (/home/root/omarkable/full) are removed (type RESTORE root_b).
+                 files (/home/root/omarkable/full) are removed (type RESTORE and the slot the plan names).
   --all          --full, then --light (type REMOVE): nothing of omarkable is left on the tablet.
 
 Options:
@@ -2073,9 +2087,10 @@ Options:
   --wait SECONDS how long to wait for the tablet (default 180) and for a restart (default 420)
   --from running|backup
                  with --full or --all: where the spare slot's reMarkable OS comes from. running:
-                 a copy of the reMarkable slot that runs now (always possible); backup: the oldest
-                 backup that holds the reMarkable OS (refused when none does). Default: that
-                 backup when there is one, else running; a backup holding omarkable is never used.
+                 a copy of the reMarkable slot that runs now (always possible); backup: a backup
+                 that holds the reMarkable OS, the one of the spare slot's bootloader release,
+                 else the newest (refused when none does). Default: that backup when there is
+                 one, else running; a backup holding omarkable is never used.
   -v, --verbose  print more detail
   -h, --help     show this help
 
@@ -2176,6 +2191,30 @@ Page: Releases (https://omarkable.org/releases.html)
 # Releases
 
 What's new in omarkable, newest first. Each entry links to the notes and code on GitHub and covers the new kernel if one shipped.
+
+January 2, 2027 omarkable 1.0.1457
+
+## System updates without the password wait
+
+The system update after you unlock your files no longer waits at a hidden password prompt. Every install method now ends with the same apps, and Tailscale stays signed in when you reinstall full mode.
+
+- No password wait. The update after you unlock your files, and the one the computer's installer runs at its end, now update only the system packages. Choose Omarchy menu > Update > Omarchy to finish Omarchy's own steps with your PIN.
+
+- Wipes use the right backup. The uninstaller recognizes older backups of reMarkable OS 3.26 to 3.28. It prefers the one that matches the spare slot's bootloader, else the newest.
+
+- Damaged backups are refused. A backup that doesn't match its checksum after a second read is never written. The message says how to copy the running reMarkable OS instead.
+
+- The same apps everywhere. Installing on the tablet now ends with Tailscale, GitHub CLI and 1Password CLI, like the base image. `omarkable-left-out --check` shows anything missing from the default app set.
+
+- Tailscale stays signed in. Its login and node key now live on the data partition. Reinstall full mode and your tablet comes back as the same device on your tailnet.
+
+- The keep-aligned question. When the bootloaders already match and you haven't chosen yet, the installer asks once whether to keep full mode on the reMarkable OS's bootloader after future reMarkable updates. It remembers your answer.
+
+- Clearer texts and times. The installer's times are measured: about 14 minutes with light mode installed, about 30 on a fresh tablet, and about 5 to 14 more to back up the spare slot first.
+
+- Tested on a Paper Pro. 3.29.1.0 (production) and 3.30.0.121 (beta). The base image is rebuilt with this release.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0.1457)[Commit b3129bc](https://github.com/peconi/omarkable/commit/b3129bc0568de25ff4fad9f5079c8bfb2d05a0ec)[Changes since 1.0.1419](https://github.com/peconi/omarkable/compare/v1.0.1419...v1.0.1457)[Updates](https://github.com/peconi/omarkable/blob/main/docs/guide/updates.md)
 
 January 1, 2027 omarkable 1.0.1419
 

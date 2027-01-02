@@ -54,7 +54,7 @@ REPO = PUBLIC_PRODUCT                       # the product checkout this build re
 # remote, else this pin (with a warning). Keep the pin at the newest release. assets/js/release.js asks GitHub
 # once per page load and shows a newer number in place when a release came out after the last rebuild.
 RELEASE_API = "repos/peconi/omarkable/releases/latest"
-RELEASE_PIN = "v1.0.1419"
+RELEASE_PIN = "v1.0.1457"
 RELEASE = None                              # set by main()
 
 LIGHT = '<span class="mode-tag">Light mode</span>'
@@ -1120,6 +1120,39 @@ def gh_compare(a, b, repo=GH):
 
 
 RELEASES = [
+    # omarkable 1.0.1457: the release after 1.0.1419 (released 2027-01-02, public commit b3129bc; lane release12 drafted and
+    # filled it). Worded with Astra (omk-release12 astra-r1) from the lanes' ready files (wipefix2, wipefix3, leftout,
+    # rel12fix, tsstate, f5b, rel12lows, rel12m, rel12s; device runs qpath and smoke12).
+    {"tag": "v1.0.1457", "date": "2027-01-02", "name": "omarkable 1.0.1457", "deck": None,
+     "title": "System updates without the password wait",
+     "summary": "The system update after you unlock your files no longer waits at a hidden password prompt. Every "
+                "install method now ends with the same apps, and Tailscale stays signed in when you reinstall full "
+                "mode.",
+     "points": [
+         "<strong>No password wait.</strong> The update after you unlock your files, and the one the computer's "
+         "installer runs at its end, now update only the system packages. Choose Omarchy menu &gt; Update &gt; "
+         "Omarchy to finish Omarchy's own steps with your PIN.",
+         "<strong>Wipes use the right backup.</strong> The uninstaller recognizes older backups of reMarkable OS "
+         "3.26 to 3.28. It prefers the one that matches the spare slot's bootloader, else the newest.",
+         "<strong>Damaged backups are refused.</strong> A backup that doesn't match its checksum after a second read "
+         "is never written. The message says how to copy the running reMarkable OS instead.",
+         "<strong>The same apps everywhere.</strong> Installing on the tablet now ends with Tailscale, GitHub CLI and "
+         "1Password CLI, like the base image. <code>omarkable-left-out --check</code> shows anything missing from the default app set.",
+         "<strong>Tailscale stays signed in.</strong> Its login and node key now live on the data partition. "
+         "Reinstall full mode and your tablet comes back as the same device on your tailnet.",
+         "<strong>The keep-aligned question.</strong> When the bootloaders already match and you haven't chosen yet, "
+         "the installer asks once "
+         "whether to keep full mode on the reMarkable OS's bootloader after future reMarkable updates. It remembers "
+         "your answer.",
+         "<strong>Clearer texts and times.</strong> The installer's times are measured: about 14 minutes with light "
+         "mode installed, about 30 on a fresh tablet, and about 5 to 14 more to back up the spare slot first.",
+         "<strong>Tested on a Paper Pro.</strong> 3.29.1.0 (production) and 3.30.0.121 (beta). The base image is "
+         "rebuilt with this release.",
+     ],
+     "links": [("Release notes", gh_release("v1.0.1457")),
+               ("Commit b3129bc", gh_commit("b3129bc0568de25ff4fad9f5079c8bfb2d05a0ec")),
+               ("Changes since 1.0.1419", gh_compare("v1.0.1419", "v1.0.1457")),
+               ("Updates", "https://github.com/peconi/omarkable/blob/main/docs/guide/updates.md")]},
     # omarkable 1.0.1419: the bootloader alignment release (released 2027-01-01, public commit a225431; lane relpost drafted it,
     # lane release11b filled it). Worded with Astra (omk-relpost astra-r1 draft, astra-r2 fact check, astra-r3 cut) from the lanes' ready files
     # (dev330c, offtest, oldcompat, bootcheck, bootalign2) and docs/bootloader-align.md at private main c6fb553.
