@@ -6,7 +6,7 @@
 
 Page: Home (https://omarkable.org/)
 
-[Version 1.0.1469](https://omarkable.org/releases.html#v1.0.1469) · Dual boot with the reMarkable OS
+[Version 1.0.1474](https://omarkable.org/releases.html#v1.0.1474) · Dual boot with the reMarkable OS
 
 Omarchy on Paper Pro
 
@@ -2191,6 +2191,20 @@ Page: Releases (https://omarkable.org/releases.html)
 # Releases
 
 What's new in omarkable, newest first. Each entry links to the notes and code on GitHub and covers the new kernel if one shipped.
+
+January 2, 2027 omarkable 1.0.1474
+
+## Sleep that survives a display service restart
+
+A small follow-up to 1.0.1469. A tablet you put to sleep stays asleep when omarkable's display service restarts, for example during an update. Also a Tailscale fix for a failed state move. Only your tablet needs the update.
+
+- Your tablet stays asleep. The display service remembers how your tablet was put to sleep. After a restart, an app's wake lock no longer keeps it awake behind the Sleeping page.
+
+- Tailscale waits for its state. In full mode, Tailscale no longer starts on a partly removed copy of its login and node key after a failed move. It waits for the verified copy.
+
+- Tested on a Paper Pro. 3.29.1.0 (production) and 3.30.0.121 (beta). The base image is rebuilt with this release.
+
+[Release notes](https://github.com/peconi/omarkable/releases/tag/v1.0.1474)[Commit ab573a8](https://github.com/peconi/omarkable/commit/ab573a83ae40cb9a6f4b3c984539471f22d4d1a8)[Changes since 1.0.1469](https://github.com/peconi/omarkable/compare/v1.0.1469...v1.0.1474)[Updates](https://github.com/peconi/omarkable/blob/main/docs/guide/updates.md)
 
 January 2, 2027 omarkable 1.0.1469
 

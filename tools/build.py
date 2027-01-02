@@ -54,7 +54,7 @@ REPO = PUBLIC_PRODUCT                       # the product checkout this build re
 # remote, else this pin (with a warning). Keep the pin at the newest release. assets/js/release.js asks GitHub
 # once per page load and shows a newer number in place when a release came out after the last rebuild.
 RELEASE_API = "repos/peconi/omarkable/releases/latest"
-RELEASE_PIN = "v1.0.1469"
+RELEASE_PIN = "v1.0.1474"
 RELEASE = None                              # set by main()
 
 LIGHT = '<span class="mode-tag">Light mode</span>'
@@ -1120,6 +1120,26 @@ def gh_compare(a, b, repo=GH):
 
 
 RELEASES = [
+    # omarkable 1.0.1474: the small follow-up to 1.0.1469 (released 2027-01-02, public commit ab573a8; lane release14 drafted
+    # and filled it). Worded with Astra (omk-release14 astra-r1 draft, astra-r2 fact check) from the lanes' ready files
+    # (sleepmark, bootcheck12).
+    {"tag": "v1.0.1474", "date": "2027-01-02", "name": "omarkable 1.0.1474", "deck": None,
+     "title": "Sleep that survives a display service restart",
+     "summary": "A small follow-up to 1.0.1469. A tablet you put to sleep stays asleep when omarkable's "
+                "display service restarts, for example during an update. Also a Tailscale fix for a failed "
+                "state move. Only your tablet needs the update.",
+     "points": [
+         "<strong>Your tablet stays asleep.</strong> The display service remembers how your tablet was put to"
+         " sleep. After a restart, an app's wake lock no longer keeps it awake behind the Sleeping page.",
+         "<strong>Tailscale waits for its state.</strong> In full mode, Tailscale no longer starts on a "
+         "partly removed copy of its login and node key after a failed move. It waits for the verified copy.",
+         "<strong>Tested on a Paper Pro.</strong> 3.29.1.0 (production) and 3.30.0.121 (beta). The base image"
+         " is rebuilt with this release.",
+     ],
+     "links": [("Release notes", gh_release("v1.0.1474")),
+               ("Commit ab573a8", gh_commit("ab573a83ae40cb9a6f4b3c984539471f22d4d1a8")),
+               ("Changes since 1.0.1469", gh_compare("v1.0.1469", "v1.0.1474")),
+               ("Updates", "https://github.com/peconi/omarkable/blob/main/docs/guide/updates.md")]},
     # omarkable 1.0.1469: the small follow-up to 1.0.1457 (released 2027-01-02, public commit 7961ff7; lane release13 drafted
     # and filled it). Worded with Astra (omk-release13 astra-r1 draft, astra-r2 fact check) from the lanes' ready files
     # (powerkey, rel13fix, rel13b).

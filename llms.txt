@@ -57,7 +57,7 @@ Using this content: you may use and quote these pages. In return, please tell th
   - [USB modes](https://github.com/peconi/omarkable/blob/main/docs/guide/usb.md)
   - [Updates](https://github.com/peconi/omarkable/blob/main/docs/guide/updates.md)
   - [Troubleshooting](https://github.com/peconi/omarkable/blob/main/docs/guide/troubleshooting.md)
-- [Releases](https://github.com/peconi/omarkable/releases): every release with its notes (latest: v1.0.1469)
+- [Releases](https://github.com/peconi/omarkable/releases): every release with its notes (latest: v1.0.1474)
 - [Contributing guide](https://github.com/peconi/omarkable/blob/main/CONTRIBUTING.md): how to help, with or without a tablet
 - [omarkable-kernel](https://github.com/peconi/omarkable-kernel): omarkable's kernel, from the Linux kernel source reMarkable publishes
 
